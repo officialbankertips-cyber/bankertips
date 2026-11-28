@@ -1104,8 +1104,33 @@ html.bt-install-required #bankertipsAppGate{
 })();
 </script>
 
+<style id="bt-soccer-loader-styles">
+/* Banker Tips animated football launch screen */
+#btSoccerLoader{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#123c62 0%,#071b32 58%,#041222 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
+#btSoccerLoader.bt-loader-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#btSoccerLoader .bt-loader-inner{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;text-align:center}
+#btSoccerLoader .bt-loader-brand{font:900 1.25rem/1.2 system-ui,sans-serif;letter-spacing:.16em;color:#fff}
+#btSoccerLoader .bt-loader-brand span{color:#54b8ff}
+#btSoccerLoader .bt-football-wrap{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ffffff20,#ffffff05);border:1px solid #ffffff24;box-shadow:0 12px 42px #0005,inset 0 1px #ffffff30}
+#btSoccerLoader .bt-football{font-size:58px;line-height:1;display:block;filter:drop-shadow(0 7px 8px #0008);animation:btFootballSpin 1.15s linear infinite}
+#btSoccerLoader .bt-loader-caption{font:600 .88rem/1.4 system-ui,sans-serif;color:#d7eaff;letter-spacing:.025em}
+#btSoccerLoader .bt-loader-track{width:168px;height:4px;border-radius:99px;overflow:hidden;background:#ffffff25}
+#btSoccerLoader .bt-loader-progress{height:100%;width:38%;border-radius:99px;background:linear-gradient(90deg,#35a9f5,#a6ddff);animation:btLoaderProgress 1.25s ease-in-out infinite}
+@keyframes btFootballSpin{to{transform:rotate(360deg)}}
+@keyframes btLoaderProgress{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
+@media(prefers-reduced-motion:reduce){#btSoccerLoader .bt-football,#btSoccerLoader .bt-loader-progress{animation:none}#btSoccerLoader .bt-football{transform:none}}
+</style>
 </head>
 <body data-theme="light">
+<div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
+ <div class="bt-loader-inner">
+  <div class="bt-loader-brand">BANKER <span>TIPS</span></div>
+  <div class="bt-football-wrap"><span class="bt-football" aria-hidden="true">⚽</span></div>
+  <div class="bt-loader-caption">Preparing your tips experience...</div>
+  <div class="bt-loader-track" aria-hidden="true"><div class="bt-loader-progress"></div></div>
+ </div>
+</div>
+
 
 <div id="bankertipsAppGate" role="dialog" aria-modal="true" aria-labelledby="btGateTitle">
   <div class="bt-gate-card">
@@ -2206,6 +2231,18 @@ body{letter-spacing:normal;text-rendering:auto;-webkit-font-smoothing:auto}
 
 
 
+
+<script id="bt-soccer-loader-controller">
+(function(){
+ const loader=document.getElementById('btSoccerLoader'); if(!loader)return;
+ let hidden=false; const started=Date.now();
+ function hideLoader(){if(hidden)return;hidden=true;const wait=Math.max(0,900-(Date.now()-started));setTimeout(()=>{loader.classList.add('bt-loader-hidden');setTimeout(()=>loader.remove(),450);},wait);}
+ if(document.readyState==='complete')hideLoader();
+ else window.addEventListener('load',hideLoader,{once:true});
+ // Safety fallback for slow or failed third-party resources.
+ setTimeout(hideLoader,7000);
+})();
+</script>
 </body></html>`);
   w.document.close();
 }
