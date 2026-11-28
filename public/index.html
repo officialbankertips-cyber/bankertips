@@ -3934,7 +3934,7 @@ header,.site-header,.topbar,.main-header{
   function hideLoader(){
     if (hidden) return;
     hidden = true;
-    const delay = Math.max(0, 900 - (Date.now() - started));
+    const delay = Math.max(0, 3000 - (Date.now() - started));
     setTimeout(() => {
       loader.classList.add('bt-loader-hidden');
       setTimeout(() => loader.remove(), 450);
@@ -3942,8 +3942,8 @@ header,.site-header,.topbar,.main-header{
   }
   if (document.readyState === 'complete') hideLoader();
   else window.addEventListener('load', hideLoader, { once: true });
-  // Never leave a blank launch screen if a third-party resource hangs.
-  setTimeout(hideLoader, 6000);
+  // Keep the launch screen visible for up to 3 seconds, even if loading finishes early.
+  setTimeout(hideLoader, 3000);
 })();
 </script>
 </body>
