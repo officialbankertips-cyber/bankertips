@@ -28,5 +28,11 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "sports",
+    "entertainment"
   ]
 }
