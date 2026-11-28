@@ -1414,6 +1414,17 @@ html.bt-install-required #bankertipsAppGate{
   </section>
   <section class="section" id="adminWebsiteAnalyticsSection">
    <div class="section-head"><div><h2><i class="fa-solid fa-chart-line"></i> Website Analytics</h2><p>Private traffic statistics. Administrator visits are excluded from tracking.</p></div><button class="btn secondary small" type="button" id="visitorAnalyticsReload"><i class="fa-solid fa-rotate"></i> Refresh analytics</button></div>
+   <div class="section-head" style="margin-top:18px"><div><h3><i class="fa-solid fa-mobile-screen-button"></i> Web App Downloads</h3><p>Unique browsers that tapped Download and installations confirmed by the browser.</p></div></div>
+   <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
+    <div class="summary-tile"><strong id="appDownloadUsers">—</strong><span>Download button users</span></div>
+    <div class="summary-tile"><strong id="appConfirmedInstalls">—</strong><span>Confirmed app installs</span></div>
+    <div class="summary-tile"><strong id="appDownloadsToday">—</strong><span>Download users today</span></div>
+    <div class="summary-tile"><strong id="appInstallsToday">—</strong><span>Installs today</span></div>
+   </div>
+   <div class="notice" id="appInstallAnalyticsNotice" role="status">App installation statistics load with website analytics.</div>
+   <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
+    <div class="summary-tile"><strong id="appInstallConversion">—</strong><span>Install conversion</span></div>
+   </div>
    <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
     <div class="summary-tile"><strong id="visitorTotalViews">—</strong><span>Total page views</span></div>
     <div class="summary-tile"><strong id="visitorUniqueTotal">—</strong><span>Unique visitors</span></div>
@@ -2548,7 +2559,15 @@ async function loadPerformanceStats(){try{const d=await api('/api/stats/performa
 async function loadVisitorAnalytics(){
   const notice=$('visitorAnalyticsNotice');
   try{
-    const d=await api('/api/admin/visitors');
+    const [d, appStats]=await Promise.all([api('/api/admin/visitors'),api('/api/admin/app-installs')]);
+    const appFmt=v=>Number(v||0).toLocaleString();
+    $('appDownloadUsers').textContent=appFmt(appStats.downloadUsers);
+    $('appConfirmedInstalls').textContent=appFmt(appStats.installedDevices);
+    $('appDownloadsToday').textContent=appFmt(appStats.todayDownloads);
+    $('appInstallsToday').textContent=appFmt(appStats.todayInstalls);
+    $('appInstallConversion').textContent=appFmt(appStats.conversionRate)+'%';
+    const appNotice=$('appInstallAnalyticsNotice');
+    if(appNotice)appNotice.textContent=appStats.note||'App installation statistics loaded.';
     const fmt=v=>Number(v||0).toLocaleString();
     $('visitorTotalViews').textContent=fmt(d.totals?.pageViews);
     $('visitorUniqueTotal').textContent=fmt(d.totals?.uniqueVisitors);
@@ -2560,6 +2579,8 @@ async function loadVisitorAnalytics(){
     $('visitorTopPagesRows').innerHTML=pages.length?pages.map(x=>`<tr><td>${escapeHTML(x.path)}</td><td>${fmt(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="2">No page views recorded yet.</td></tr>';
     if(notice)notice.textContent=d.note||'Visitor analytics loaded.';
   }catch(e){
+    const appNotice=$('appInstallAnalyticsNotice');
+    if(appNotice)appNotice.textContent='App installation statistics could not be loaded. Check that the updated backend has been deployed.';
     if(notice)notice.textContent=e.message||'Visitor analytics unavailable.';
     $('visitorDailyRows').innerHTML='<tr><td colspan="3">Analytics could not be loaded. Please refresh.</td></tr>';
   }
@@ -3841,7 +3862,11 @@ header,.site-header,.topbar,.main-header{
   window.addEventListener('beforeinstallprompt',function(event){
     event.preventDefault(); deferredPrompt=event; window.__btDeferredInstallPrompt=event;
   });
+  function trackAppInstallEvent(eventName){
+    try{fetch('/api/analytics/app-install',{method:'POST',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({event:eventName})}).catch(function(){});}catch(_){}
+  }
   window.__btInstallBankerTips=async function(source){
+    trackAppInstallEvent('download_click');
     var button=source==='header'?document.getElementById('installAppButton'):installButton;
     if(button)button.disabled=true;
     try{
@@ -3865,6 +3890,7 @@ header,.site-header,.topbar,.main-header{
   var headerButton=document.getElementById('installAppButton');
   if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
   window.addEventListener('appinstalled',function(){
+    trackAppInstallEvent('installed');
     showInstructions('<strong>Banker Tips is installed.</strong><br>Open it from your phone’s home screen.');
     installButton.querySelector('span').textContent='App Installed';
     installButton.disabled=true;
