@@ -259,6 +259,17 @@ const visitorPresenceSchema = new mongoose.Schema({
 visitorPresenceSchema.index({ lastSeen: 1 }, { expireAfterSeconds: 15 *  60 });
 const VisitorPresence = mongoose.model("VisitorPresence", visitorPresenceSchema);
 
+// Anonymous PWA installation funnel. One record per browser identifier keeps
+// repeat taps/reloads from inflating the device counters.
+const appInstallSchema = new mongoose.Schema({
+  visitorId: { type: String, required: true, unique: true },
+  downloadClickedAt: { type: Date, default: null },
+  installedAt: { type: Date, default: null },
+  updatedAt: { type: Date, default: Date.now }
+}, { versionKey: false });
+appInstallSchema.index({ updatedAt: 1 });
+const AppInstall = mongoose.model("AppInstall", appInstallSchema);
+
 async function recordAudit(req, action, entityType, entityId, summary) {
   try { await AuditLog.create({ actor: req.user?._id || null, actorEmail: req.user?.email || "system", action, entityType, entityId: String(entityId || ""), summary }); }
   catch (err) { console.error("Audit log write failed:", err.message); }
@@ -433,6 +444,9 @@ function cleanTipInput(body) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) throw new Error("Date must be a valid calendar date in YYYY-MM-DD format.");
   if (!homeTeam || !awayTeam || !match || !tip || !Number.isFinite(odds) || odds < 1 || odds > 1000) {
     throw new Error("Match must include both teams, a tip, and valid odds. Enter it as Home Team - Away Team.");
+  }
+  if (type === "two_plus" && odds < 2) {
+    throw new Error("2+ Odds selections must have decimal odds of 2.00 or higher.");
   }
   if (!result) throw new Error("Invalid result.");
   const time = String(body.time || "").trim();
@@ -1008,19 +1022,12 @@ app.get("/api/tips", async (req, res) => {
       }
     }
     const now = new Date();
-    let tips = await Tip.find({ type, date, $or: [
+    const tips = await Tip.find({ type, date, ...(type === "two_plus" ? { odds: { $gte: 2 } } : {}), $or: [
       { publicationStatus: { $exists: false } },
       { publicationStatus: "published" },
       { publicationStatus: "scheduled", publishAt: { $lte: now } }
-    ] }).sort({ createdAt: 1, _id: 1 }).lean();
-    let accumulator = null;
-    if (type === "two_plus") {
-      const totalOdds = tips.reduce((product, item) => product * Number(item.odds || 1), 1);
-      accumulator = { legCount: tips.length, totalOdds: Number(totalOdds.toFixed(2)), ready: tips.length >= 2 && totalOdds >= 2 };
-      // Only expose a complete multi-match accumulator to eligible members.
-      if (!accumulator.ready) tips = [];
-    }
-    res.json({ success: true, authorized: true, tips: tips.map(publicTip), ...(accumulator ? { accumulator } : {}) });
+    ] }).sort({ createdAt: 1 }).lean();
+    res.json({ success: true, authorized: true, tips: tips.map(publicTip) });
   } catch (err) {
     console.error("Tips error:", err.message);
     res.status(500).json({ success: false, message: "Could not load tips." });
@@ -1057,7 +1064,7 @@ app.get("/api/tips/history", async (req, res) => {
       }
       authorized = true;
     }
-    const tips = await Tip.find({ type, $or: [
+    const tips = await Tip.find({ type, ...(type === "two_plus" ? { odds: { $gte: 2 } } : {}), $or: [
       { publicationStatus: { $exists: false } },
       { publicationStatus: "published" },
       { publicationStatus: "scheduled", publishAt: { $lte: new Date() } }
@@ -1222,6 +1229,75 @@ app.post("/api/analytics/visit", apiLimiter, async (req, res) => {
   } catch (err) {
     console.error("Visitor tracking failed:", err.message);
     return res.status(204).end(); // Analytics must never interrupt the website.
+  }
+});
+
+// Record anonymous PWA download-button usage and confirmed browser installs.
+app.post("/api/analytics/app-install", apiLimiter, async (req, res) => {
+  try {
+    const token = req.cookies?.[COOKIE_NAME];
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const account = await User.findById(decoded.sub).select("role").lean();
+        if (account?.role === "admin") return res.status(204).end();
+      } catch (_) { /* Invalid sessions are treated as anonymous visitors. */ }
+    }
+    const eventType = String(req.body?.event || "");
+    if (!["download_click", "installed"].includes(eventType)) return res.status(400).json({ success: false, message: "Invalid installation event." });
+    let visitorId = req.cookies?.bt_visitor_id;
+    if (!visitorId || !/^[a-f0-9]{64}$/.test(visitorId)) {
+      visitorId = crypto.randomBytes(32).toString("hex");
+      res.cookie("bt_visitor_id", visitorId, {
+        httpOnly: true, secure: process.env.NODE_ENV === "production",
+        sameSite: "lax", maxAge: 365 * 24 * 60 * 60 * 1000, path: "/"
+      });
+    }
+    const now = new Date();
+    const field = eventType === "installed" ? "installedAt" : "downloadClickedAt";
+    await AppInstall.updateOne(
+      { visitorId },
+      { $setOnInsert: { visitorId }, $min: { [field]: now }, $set: { updatedAt: now } },
+      { upsert: true }
+    );
+    return res.status(204).end();
+  } catch (err) {
+    console.error("PWA installation analytics failed:", err.message);
+    return res.status(204).end(); // Analytics must never interrupt installation.
+  }
+});
+
+app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const now = new Date();
+    const since30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const todayParts = nairobiDateParts(now);
+    const sinceToday = new Date(Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day, -3, 0, 0, 0));
+    const [downloadUsers, installedDevices, todayDownloads, todayInstalls, daily] = await Promise.all([
+      AppInstall.countDocuments({ downloadClickedAt: { $ne: null } }),
+      AppInstall.countDocuments({ installedAt: { $ne: null } }),
+      AppInstall.countDocuments({ downloadClickedAt: { $gte: sinceToday } }),
+      AppInstall.countDocuments({ installedAt: { $gte: sinceToday } }),
+      AppInstall.aggregate([
+        { $match: { $or: [{ downloadClickedAt: { $gte: since30 } }, { installedAt: { $gte: since30 } }] } },
+        { $project: { downloadDay: { $cond: [{ $gte: ["$downloadClickedAt", since30] }, { $dateToString: { date: "$downloadClickedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] }, installDay: { $cond: [{ $gte: ["$installedAt", since30] }, { $dateToString: { date: "$installedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] } } },
+        { $project: { events: [{ type: "download", date: "$downloadDay" }, { type: "install", date: "$installDay" }] } },
+        { $unwind: "$events" }, { $match: { "events.date": { $ne: null } } },
+        { $group: { _id: { date: "$events.date", type: "$events.type" }, count: { $sum: 1 } } },
+        { $sort: { "_id.date": 1 } }
+      ])
+    ]);
+    const dailyMap = new Map();
+    for (const row of daily) {
+      const date = row._id.date;
+      if (!dailyMap.has(date)) dailyMap.set(date, { date, downloadUsers: 0, installedDevices: 0 });
+      dailyMap.get(date)[row._id.type === "install" ? "installedDevices" : "downloadUsers"] = row.count;
+    }
+    res.set("Cache-Control", "no-store");
+    return res.json({ success: true, downloadUsers, installedDevices, todayDownloads, todayInstalls, conversionRate: downloadUsers ? Math.round(installedDevices / downloadUsers * 1000) / 10 : 0, daily: [...dailyMap.values()], note: "Counts are unique anonymous browser identifiers. Confirmed installs are recorded when the browser fires its appinstalled event; manual home-screen additions may not be reported by every browser." });
+  } catch (err) {
+    console.error("Admin app installation analytics failed:", err.message);
+    return res.status(500).json({ success: false, message: "App installation statistics are temporarily unavailable." });
   }
 });
 
