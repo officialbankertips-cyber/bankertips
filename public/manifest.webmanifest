@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f6fb",
-  "theme_color": "#075985",
+  "background_color": "#071b32",
+  "theme_color": "#071b32",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -23,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "/images/bankertips-512.png",
+      "src": "/images/bankertips-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
