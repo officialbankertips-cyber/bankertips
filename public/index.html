@@ -2232,17 +2232,6 @@ body{letter-spacing:normal;text-rendering:auto;-webkit-font-smoothing:auto}
 
 
 
-<script id="bt-soccer-loader-controller">
-(function(){
- const loader=document.getElementById('btSoccerLoader'); if(!loader)return;
- let hidden=false; const started=Date.now();
- function hideLoader(){if(hidden)return;hidden=true;const wait=Math.max(0,900-(Date.now()-started));setTimeout(()=>{loader.classList.add('bt-loader-hidden');setTimeout(()=>loader.remove(),450);},wait);}
- if(document.readyState==='complete')hideLoader();
- else window.addEventListener('load',hideLoader,{once:true});
- // Safety fallback for slow or failed third-party resources.
- setTimeout(hideLoader,7000);
-})();
-</script>
 </body></html>`);
   w.document.close();
 }
@@ -3932,6 +3921,29 @@ header,.site-header,.topbar,.main-header{
     installButton.querySelector('span').textContent='App Installed';
     installButton.disabled=true;
   });
+})();
+</script>
+
+<!-- Run the loader controller in the main page, not inside the preview iframe template. -->
+<script id="bt-soccer-loader-controller">
+(function(){
+  const loader = document.getElementById('btSoccerLoader');
+  if (!loader) return;
+  let hidden = false;
+  const started = Date.now();
+  function hideLoader(){
+    if (hidden) return;
+    hidden = true;
+    const delay = Math.max(0, 900 - (Date.now() - started));
+    setTimeout(() => {
+      loader.classList.add('bt-loader-hidden');
+      setTimeout(() => loader.remove(), 450);
+    }, delay);
+  }
+  if (document.readyState === 'complete') hideLoader();
+  else window.addEventListener('load', hideLoader, { once: true });
+  // Never leave a blank launch screen if a third-party resource hangs.
+  setTimeout(hideLoader, 6000);
 })();
 </script>
 </body>
