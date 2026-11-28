@@ -16,6 +16,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075985">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/bankertips-192.png">
+<link rel="apple-touch-icon" href="/images/bankertips-192.png">
 <script id="bankertips-early-install-prompt">
 /* Capture the native PWA install event before the page's other scripts run. */
 (function () {
@@ -26,7 +28,7 @@
   });
 })();
 </script>
-<link rel="apple-touch-icon" href="/images/bankertipslogo.png">
+
 <meta name="description" content="Explore daily football predictions, match results, tips history and premium membership with Banker Tips.">
 <title>Banker Tips — Football Intelligence & Match Insights</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2680,7 +2682,9 @@ loadVipPricing();
 $('adminAdsRows')?.addEventListener('click',handleAdminAdAction);
 
 let adminTipsCache=[];
-let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installAppButton').style.display='inline-grid';});$('installAppButton').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installAppButton').style.display='none';});
+let installPrompt=window.__btDeferredInstallPrompt||null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;window.__btDeferredInstallPrompt=e;const b=$('installAppButton');if(b)b.style.display='inline-grid';});
+/* The shared install handler is attached once by the installed-app gate below. */
 async function enableBankerPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){alert('Push notifications are not supported by this browser.');return;}const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Please allow notifications in your browser settings.');return;}const keyResponse=await fetch('/api/push/public-key',{credentials:'include'});const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.message||'Push notifications are not configured on the server yet.');const registration=await navigator.serviceWorker.ready;const applicationServerKey=Uint8Array.from(atob(keyData.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});const saved=await fetch('/api/push/subscribe',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscription)});const savedData=await saved.json();if(!saved.ok)throw new Error(savedData.message||'Could not save notification settings.');$('notifyButton').classList.add('push-enabled');$('notifyButton').innerHTML='<i class="fa-solid fa-bell"></i>';alert('Banker Tips push notifications are enabled on this device.');}catch(e){console.warn('Push setup:',e);alert(e.message||'Could not enable notifications.');}}
 $('notifyButton').addEventListener('click',enableBankerPush);
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('PWA service worker registration failed',e)));}
@@ -3817,78 +3821,54 @@ header,.site-header,.topbar,.main-header{
 </script>
 <script id="bankertips-installed-app-gate">
 (function(){
-  var root=document.documentElement;
   var gate=document.getElementById('bankertipsAppGate');
   var installButton=document.getElementById('btGateInstall');
   var instructions=document.getElementById('btGateInstructions');
-  if(!gate || !installButton) return;
-
+  if(!gate||!installButton||!instructions)return;
   var deferredPrompt=window.__btDeferredInstallPrompt||null;
-  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent) &&
-    !(/windows/i.test(navigator.userAgent));
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var isAndroid=/android/i.test(navigator.userAgent);
-
-  window.addEventListener('beforeinstallprompt',function(event){
-    event.preventDefault();
-    deferredPrompt=event;
-    window.__btDeferredInstallPrompt=event;
-    installButton.querySelector('span').textContent='Install Banker Tips App';
-  });
-
   function showInstructions(message){
     instructions.innerHTML=message;
     instructions.classList.add('show');
+    instructions.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-
-  installButton.addEventListener('click',async function(){
-    installButton.disabled=true;
-    try{
-      if(deferredPrompt){
-        deferredPrompt.prompt();
-        var choice=await deferredPrompt.userChoice;
-        deferredPrompt=null;
-        window.__btDeferredInstallPrompt=null;
-        if(choice && choice.outcome==='accepted'){
-          showInstructions('<strong>Installation started.</strong><br>After installation, open Banker Tips from your phone home screen to access the tips.');
-        }else{
-          showInstructions('<strong>Installation was not completed.</strong><br>Choose Install again when you are ready to add Banker Tips to your phone.');
-        }
-      }else if(isIOS){
-        showInstructions('<strong>Install on iPhone or iPad:</strong><br>1. Open this page in Safari.<br>2. Tap the Share button.<br>3. Select <strong>Add to Home Screen</strong>.<br>4. Tap <strong>Add</strong>, then launch Banker Tips using the new home-screen icon.');
-      }else if(isAndroid){
-        showInstructions('<strong>Finish installing Banker Tips on Android:</strong><br>1. Open this page directly in <strong>Google Chrome</strong> (not inside WhatsApp, Facebook or another in-app browser).<br>2. Tap Chrome’s menu (⋮) in the top-right corner.<br>3. Choose <strong>Install app</strong>. If that option is not shown, choose <strong>Add to Home screen</strong>.<br>4. Confirm the installation, then launch Banker Tips from the new home-screen icon.<br><br><em>If Chrome does not show either option, the website’s PWA manifest or service worker may need to be corrected on the server.</em>');
-      }else{
-        showInstructions('<strong>Install the Web App:</strong><br>Open this page in a supported mobile browser and use its menu or Share option to choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>. Then launch Banker Tips from the installed app icon.');
-      }
-    }catch(error){
-      showInstructions('Your browser could not start installation. Use the browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.');
-    }finally{
-      installButton.disabled=false;
-    }
+  function manualInstructions(){
+    if(isIOS) return '<strong>Install on iPhone or iPad</strong><br>1. Open this page in Safari.<br>2. Tap the Share icon.<br>3. Choose <strong>Add to Home Screen</strong>.<br>4. Tap <strong>Add</strong>, then open Banker Tips from your Home Screen.';
+    if(isAndroid) return '<strong>Install Banker Tips on Android</strong><br>1. Open this page in <strong>Google Chrome</strong> (not inside WhatsApp, Facebook or another app).<br>2. Tap Chrome’s menu <strong>⋮</strong>.<br>3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>4. Confirm, then open Banker Tips from your phone’s app screen.<br><br>If neither option appears, Chrome has not marked this website as installable yet.';
+    return '<strong>Install Banker Tips</strong><br>Open this page in Chrome, Edge or another supported browser. Open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.';
+  }
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault(); deferredPrompt=event; window.__btDeferredInstallPrompt=event;
   });
-
+  window.__btInstallBankerTips=async function(source){
+    var button=source==='header'?document.getElementById('installAppButton'):installButton;
+    if(button)button.disabled=true;
+    try{
+      deferredPrompt=deferredPrompt||window.__btDeferredInstallPrompt||null;
+      if(deferredPrompt){
+        var promptEvent=deferredPrompt;
+        deferredPrompt=null; window.__btDeferredInstallPrompt=null;
+        await promptEvent.prompt();
+        var result=await promptEvent.userChoice;
+        if(result&&result.outcome==='accepted') showInstructions('<strong>Installation accepted.</strong><br>Follow the browser confirmation, then open Banker Tips from your home screen.');
+        else showInstructions('<strong>Installation was cancelled.</strong><br>You can tap the install button again whenever you are ready.');
+      }else{
+        showInstructions(manualInstructions());
+      }
+    }catch(err){
+      console.warn('Banker Tips installation could not start:',err);
+      showInstructions(manualInstructions());
+    }finally{if(button)button.disabled=false;}
+  };
+  installButton.addEventListener('click',function(){window.__btInstallBankerTips('gate');});
+  var headerButton=document.getElementById('installAppButton');
+  if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
   window.addEventListener('appinstalled',function(){
-    showInstructions('<strong>Banker Tips has been installed.</strong><br>Open the Banker Tips icon from your phone home screen.');
+    showInstructions('<strong>Banker Tips is installed.</strong><br>Open it from your phone’s home screen.');
     installButton.querySelector('span').textContent='App Installed';
     installButton.disabled=true;
   });
-
-  // Keep the website locked in normal browser tabs. Installed standalone mode
-  // is the only mode allowed to reveal the actual platform.
-  function enforceGate(){
-    var standalone=window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.navigator.standalone===true;
-    root.classList.toggle('bt-install-required',!standalone);
-  }
-  enforceGate();
-  ['pageshow','focus'].forEach(function(name){window.addEventListener(name,enforceGate);});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)enforceGate();});
-  try{
-    var media=window.matchMedia('(display-mode: standalone)');
-    if(media.addEventListener) media.addEventListener('change',enforceGate);
-    else if(media.addListener) media.addListener(enforceGate);
-  }catch(e){}
 })();
 </script>
 </body>
