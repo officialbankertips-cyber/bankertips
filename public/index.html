@@ -16,6 +16,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075985">
 <link rel="manifest" href="/manifest.webmanifest">
+<script id="bankertips-early-install-prompt">
+/* Capture the native PWA install event before the page's other scripts run. */
+(function () {
+  window.__btDeferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    window.__btDeferredInstallPrompt = event;
+  });
+})();
+</script>
 <link rel="apple-touch-icon" href="/images/bankertipslogo.png">
 <meta name="description" content="Explore daily football predictions, match results, tips history and premium membership with Banker Tips.">
 <title>Banker Tips — Football Intelligence & Match Insights</title>
@@ -3813,7 +3823,7 @@ header,.site-header,.topbar,.main-header{
   var instructions=document.getElementById('btGateInstructions');
   if(!gate || !installButton) return;
 
-  var deferredPrompt=null;
+  var deferredPrompt=window.__btDeferredInstallPrompt||null;
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent) &&
     !(/windows/i.test(navigator.userAgent));
   var isAndroid=/android/i.test(navigator.userAgent);
@@ -3821,6 +3831,7 @@ header,.site-header,.topbar,.main-header{
   window.addEventListener('beforeinstallprompt',function(event){
     event.preventDefault();
     deferredPrompt=event;
+    window.__btDeferredInstallPrompt=event;
     installButton.querySelector('span').textContent='Install Banker Tips App';
   });
 
@@ -3836,6 +3847,7 @@ header,.site-header,.topbar,.main-header{
         deferredPrompt.prompt();
         var choice=await deferredPrompt.userChoice;
         deferredPrompt=null;
+        window.__btDeferredInstallPrompt=null;
         if(choice && choice.outcome==='accepted'){
           showInstructions('<strong>Installation started.</strong><br>After installation, open Banker Tips from your phone home screen to access the tips.');
         }else{
@@ -3844,7 +3856,7 @@ header,.site-header,.topbar,.main-header{
       }else if(isIOS){
         showInstructions('<strong>Install on iPhone or iPad:</strong><br>1. Open this page in Safari.<br>2. Tap the Share button.<br>3. Select <strong>Add to Home Screen</strong>.<br>4. Tap <strong>Add</strong>, then launch Banker Tips using the new home-screen icon.');
       }else if(isAndroid){
-        showInstructions('<strong>Install on Android:</strong><br>1. Open this page in Chrome.<br>2. Tap the browser menu (⋮).<br>3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>4. Confirm, then open Banker Tips from your home screen.');
+        showInstructions('<strong>Finish installing Banker Tips on Android:</strong><br>1. Open this page directly in <strong>Google Chrome</strong> (not inside WhatsApp, Facebook or another in-app browser).<br>2. Tap Chrome’s menu (⋮) in the top-right corner.<br>3. Choose <strong>Install app</strong>. If that option is not shown, choose <strong>Add to Home screen</strong>.<br>4. Confirm the installation, then launch Banker Tips from the new home-screen icon.<br><br><em>If Chrome does not show either option, the website’s PWA manifest or service worker may need to be corrected on the server.</em>');
       }else{
         showInstructions('<strong>Install the Web App:</strong><br>Open this page in a supported mobile browser and use its menu or Share option to choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>. Then launch Banker Tips from the installed app icon.');
       }
