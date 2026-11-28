@@ -1093,8 +1093,15 @@ html.bt-install-required #bankertipsAppGate{
 @media(max-width:380px){#bankertipsAppGate .bt-gate-card{padding:25px 18px 20px;border-radius:22px}}
 </style>
 <script id="bankertips-installed-app-detection">
-/* Direct launch: do not block the website with the install/landing gate.
-   The animated Banker Tips loading screen is now the first screen shown. */
+(function(){
+  var standalone = false;
+  try {
+    standalone = window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true;
+  } catch(e) {}
+  if (!standalone) document.documentElement.classList.add('bt-install-required');
+})();
 </script>
 
 <style id="bt-soccer-loader-styles">
@@ -3935,8 +3942,8 @@ header,.site-header,.topbar,.main-header{
   }
   if (document.readyState === 'complete') hideLoader();
   else window.addEventListener('load', hideLoader, { once: true });
-  // Keep the launch screen visible for up to 3 seconds, even if loading finishes early.
-  setTimeout(hideLoader, 3000);
+  // Never leave a blank launch screen if a third-party resource hangs.
+  setTimeout(hideLoader, 6000);
 })();
 </script>
 </body>
