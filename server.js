@@ -693,14 +693,51 @@ app.get("/api/push/public-key", (req, res) => {
   if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY || !webpush) return res.status(503).json({ success:false, message:"Push notifications are not configured yet. Add VAPID keys and install web-push on the server." });
   res.set("Cache-Control", "public, max-age=3600"); res.json({ success:true, publicKey:process.env.VAPID_PUBLIC_KEY });
 });
-app.post("/api/push/subscribe", async (req, res) => {
-  try { const sub=req.body; if(!sub || typeof sub.endpoint!=="string" || !sub.endpoint.startsWith("https://") || !sub.keys?.p256dh || !sub.keys?.auth) return res.status(400).json({success:false,message:"Invalid push subscription."});
-    let user=null; const token=req.cookies?.[COOKIE_NAME]; if(token){try{const decoded=jwt.verify(token,JWT_SECRET);user=decoded.sub;}catch(_){}}
-    await PushSubscription.findOneAndUpdate({endpoint:sub.endpoint},{$set:{subscription:sub,user,updatedAt:new Date()},$setOnInsert:{createdAt:new Date()}},{upsert:true,new:true});
-    res.status(201).json({success:true,message:"Push subscription saved."});
-  } catch(err){console.error("Push subscription save failed:",err.message);res.status(500).json({success:false,message:"Could not save notification subscription."});}
+app.post("/api/push/subscribe", csrfCheck, async (req, res) => {
+  try {
+    const sub = req.body;
+    let endpoint;
+    try { endpoint = new URL(String(sub?.endpoint || "")); } catch (_) { endpoint = null; }
+    if (!sub || !endpoint || endpoint.protocol !== "https:" || endpoint.href.length > 2048 ||
+        typeof sub.keys?.p256dh !== "string" || sub.keys.p256dh.length > 200 ||
+        typeof sub.keys?.auth !== "string" || sub.keys.auth.length > 200) {
+      return res.status(400).json({ success: false, message: "Invalid push subscription." });
+    }
+    let user = null;
+    const token = req.cookies?.[COOKIE_NAME];
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const account = await User.findById(decoded.sub).select("_id").lean();
+        if (account) user = account._id;
+      } catch (_) { /* Anonymous push subscriptions are supported. */ }
+    }
+    await PushSubscription.findOneAndUpdate(
+      { endpoint: endpoint.href },
+      { $set: { subscription: { endpoint: endpoint.href, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, user, updatedAt: new Date() },
+        $setOnInsert: { createdAt: new Date() } },
+      { upsert: true, new: true, runValidators: true }
+    );
+    return res.status(201).json({ success: true, message: "Push subscription saved." });
+  } catch (err) {
+    console.error("Push subscription save failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not save notification subscription." });
+  }
 });
-app.post("/api/push/unsubscribe", async (req,res)=>{try{const endpoint=String(req.body?.endpoint||"");if(endpoint)await PushSubscription.deleteOne({endpoint});res.json({success:true});}catch(_){res.status(500).json({success:false,message:"Could not remove subscription."});}});
+app.post("/api/push/unsubscribe", csrfCheck, async (req, res) => {
+  try {
+    let endpoint;
+    try { endpoint = new URL(String(req.body?.endpoint || "")); } catch (_) { endpoint = null; }
+    if (!endpoint || endpoint.protocol !== "https:" || endpoint.href.length > 2048) {
+      return res.status(400).json({ success: false, message: "Invalid push subscription endpoint." });
+    }
+    await PushSubscription.deleteOne({ endpoint: endpoint.href });
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("Push subscription removal failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not remove subscription." });
+  }
+});
 app.post("/api/admin/notifications/broadcast", requireAuth, requireAdmin, csrfCheck, async (req,res)=>{try{const title=String(req.body?.title||"Banker Tips update").trim().slice(0,80);const body=String(req.body?.body||"").trim().slice(0,180);if(!body)return res.status(400).json({success:false,message:"Enter a notification message."});await sendPushToAll({title,body,url:"/"});await recordAudit(req,"notification.broadcast","push","all",title);res.json({success:true,message:"Notification sent to subscribed devices."});}catch(err){res.status(500).json({success:false,message:"Could not send notifications."});}});
 
 function fixturePayload(doc){const x=doc.toObject?doc.toObject():doc;return {id:String(x._id||x.id),league:x.league||"",homeTeam:x.homeTeam,awayTeam:x.awayTeam,date:x.date,time:x.time||"",status:x.status,homeScore:x.homeScore??null,awayScore:x.awayScore??null};}

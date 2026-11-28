@@ -1,0 +1,19 @@
+BANKER TIPS UPGRADE PACKAGE
+
+Files:
+- server.js: updated backend (push subscription endpoints now validate payloads and apply origin checks)
+- public/index.html: complete existing frontend retained
+- public/manifest.webmanifest: normalized PWA manifest for Android standalone install
+- public/service-worker.js: cache version v4, update-friendly static asset caching, same-origin notification navigation
+- package.json: original dependencies retained; adds `npm run check`
+
+IMPORTANT:
+1. Keep your existing /images directory in public, including:
+   bankertips-192.png
+   bankertips-512.png
+   bankertips-maskable-512.png
+2. Keep your existing Render environment variables and MongoDB database.
+3. The Android-generated PWA splash screen is static and is based on the manifest background and app icon. A spinning football animation can only run after the app page loads.
+4. Kenya OptimaPay STK initiation timeout/reconciliation is intentionally not rewritten here: the uploaded server only exposes status lookup using checkout_request_id. The official Kenya API documentation or a confirmed response sample is needed to implement safe lookup by merchant reference without risking false payment activation or duplicate prompts.
+5. ADMIN_PASSWORD is applied to the configured ADMIN_EMAIL account at every server startup. Change that environment variable in Render to rotate the bootstrap admin password.
+6. Deploy the folder structure as shown. The Express server serves static files from `public/`.
