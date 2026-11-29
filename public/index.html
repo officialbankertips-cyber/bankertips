@@ -1904,8 +1904,8 @@ async function loadTwoPlus({silent=false} = {}) {
     if (notice) {
       const accumulator = data.accumulator || null;
       notice.textContent = accumulator?.ready
-        ? `Todays · ${accumulator.legCount}· Total Odds ${Number(accumulator.totalOdds).toFixed(2)} (Target 2+ Odds).`
-        : selections.length < 2
+        ? `Todays  ${accumulator.legCount}· Total Odds ${Number(accumulator.totalOdds).toFixed(2)}.`
+        : selections.length <
           ? `Add at least two different match selections for ${prettyDate(date)}. Combined odds must reach 2.00–2.99.`
           : `Current combined odds: ${Number(accumulator?.totalOdds || calculateTotalOdds(selections) || 0).toFixed(2)}. Adjust the selections so the total is 2.00–2.99 and every match is different.`;
     }
