@@ -1216,6 +1216,120 @@ html.bt-install-required #bankertipsAppGate{
 @keyframes btLoaderProgress{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
 @media(prefers-reduced-motion:reduce){#btSoccerLoader .bt-football,#btSoccerLoader .bt-loader-progress{animation:none}#btSoccerLoader .bt-football{transform:none}}
 </style>
+
+<style id="bankertips-table-heading-spacing-fix">
+/* Consistent page-heading rhythm */
+main.wrap > .panel > .section-head,
+.panel > .section-head,
+.section > .section-head,
+.panel .section-head {
+  gap:16px;
+  margin:0 0 18px;
+}
+.section-head h1,
+.section-head h2,
+.section-head h3,
+.panel > h1,
+.panel > h2 {
+  margin:0;
+  color:var(--ink);
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.section-head h1,.panel > h1{font-size:clamp(1.55rem,3vw,2rem)}
+.section-head h2,.panel > h2{font-size:clamp(1.2rem,2.4vw,1.5rem)}
+.section-head h3{font-size:1.05rem}
+.section-head p{margin:6px 0 0;max-width:720px;line-height:1.55;color:var(--muted)}
+/* Uniform table spacing: remove the inconsistent artificial gaps between cells */
+.table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.tips-table,
+#adminPanel table,
+#paymentPanel table,
+.admin-layout table,
+.admin-members table,
+.payment-history-card table,
+.membership-table{
+  border-collapse:separate!important;
+  border-spacing:0!important;
+  width:100%;
+}
+.tips-table{min-width:610px}
+.tips-table thead th,
+#adminPanel table thead th,
+#paymentPanel table thead th,
+.admin-layout table thead th,
+.admin-members table thead th,
+.payment-history-card table thead th,
+.membership-table thead th{
+  padding:14px 16px!important;
+  line-height:1.35;
+  vertical-align:middle;
+  white-space:normal;
+}
+.tips-table tbody td,
+#adminPanel table tbody td,
+#paymentPanel table tbody td,
+.admin-layout table tbody td,
+.admin-members table tbody td,
+.payment-history-card table tbody td,
+.membership-table tbody td{
+  padding:14px 16px!important;
+  line-height:1.45;
+  vertical-align:middle;
+}
+.tips-table tbody tr:last-child td,
+#adminPanel table tbody tr:last-child td,
+#paymentPanel table tbody tr:last-child td,
+.admin-layout table tbody tr:last-child td,
+.admin-members table tbody tr:last-child td,
+.payment-history-card table tbody tr:last-child td,
+.membership-table tbody tr:last-child td{border-bottom:0}
+.card:has(table){min-width:0}
+.admin-members .table-scroll{margin:14px 16px 16px}
+.admin-members .section-head{padding:18px 18px 0!important;margin-bottom:12px}
+.admin-members .table-scroll table{min-width:680px}
+.membership-table{min-width:900px}
+.membership-table th,.membership-table td{padding:13px 14px!important}
+.history-day-card .tips-table{min-width:610px;border-spacing:0!important}
+.history-day-card .tips-table th{padding:13px 15px!important}
+.history-day-card .tips-table td{padding:13px 15px!important}
+/* Better spacing for date controls and section action buttons */
+.section-head .tip-date-control{margin-left:auto}
+.section-head .btn{flex:0 0 auto}
+[data-theme="dark"] .section-head h1,
+[data-theme="dark"] .section-head h2,
+[data-theme="dark"] .section-head h3,
+[data-theme="dark"] .panel > h1,
+[data-theme="dark"] .panel > h2{color:var(--ink)}
+@media(max-width:700px){
+  .section-head{align-items:flex-start;gap:10px;margin-bottom:14px!important}
+  .section-head h1,.panel > h1{font-size:1.55rem}
+  .section-head h2,.panel > h2{font-size:1.22rem}
+  .section-head p{font-size:.8rem;line-height:1.5}
+  .section-head .tip-date-control{margin-left:0}
+  .tips-table{min-width:0}
+  .tips-table thead{display:none}
+  .tips-table,.tips-table tbody{display:block;width:100%}
+  .tips-table tbody tr{margin:0!important;padding:14px 15px!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+  .tips-table tbody tr:first-child{border-top:0}
+  .tips-table tbody td{padding:3px 0!important;line-height:1.4}
+  .admin-members .section-head{padding:16px 14px 0!important}
+  .admin-members .table-scroll{margin:12px 12px 14px}
+  .admin-members .table-scroll table,
+  .payment-history-card table,
+  .membership-table{min-width:680px}
+  .history-day-card .tips-table{min-width:0}
+  .history-day-card .tips-table tbody tr{padding:12px 13px!important}
+  .history-day-card .tips-table tbody td{padding:2px 0!important}
+}
+@media(max-width:380px){
+  .section-head h2,.panel > h2{font-size:1.12rem}
+  .tips-table tbody tr{padding:12px!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
