@@ -1267,7 +1267,7 @@ html.bt-install-required #bankertipsAppGate{
    <div><span class="two-plus-kicker">EXCLUSIVE · RESTRICTED ACCESS</span><h1><i class="fa-solid fa-bolt"></i> 2+ Odds</h1><p>Build a daily accumulator from multiple different match selections.</p></div>
    <div class="two-plus-hero-mark"><i class="fa-solid fa-lock"></i></div>
   </div>
-  <div class="section-head two-plus-toolbar"><div><h2>2+ Odds Accumulator</h2><p id="twoPlusSubheading">Verifying your membership permissions…</p></div><div class="tip-date-control"><label for="twoPlusDate">Match date</label><input type="date" id="twoPlusDate" class="tip-date-picker" aria-label="Choose 2+ Odds date"></div></div>
+  <div class="section-head two-plus-toolbar"><div><h2>2+ Odds </h2><p id="twoPlusSubheading">Verifying your membership permissions…</p></div><div class="tip-date-control"><label for="twoPlusDate">Match date</label><input type="date" id="twoPlusDate" class="tip-date-picker" aria-label="Choose 2+ Odds date"></div></div>
   <div class="card"><div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Prediction</th><th>Leg Odds</th><th>Result</th></tr></thead><tbody id="twoPlusRows"><tr><td colspan="5">Verifying access…</td></tr></tbody></table></div><div class="notice" id="twoPlusNotice">This accumulator combines multiple match predictions. Combined odds must be between 2.00 and 2.99, using at least two different matches.</div></div>
   <div class="two-plus-footnote"><i class="fa-solid fa-shield-halved"></i><span>Access is checked securely by the server on every request. Weekly and Monthly memberships must be active and unexpired.</span></div>
   <div class="form-actions"><button class="btn ghost" type="button" data-panel="premiumPanel"><i class="fa-solid fa-arrow-left"></i> Back to VIP Tips</button><button class="btn secondary" type="button" id="refreshTwoPlus"><i class="fa-solid fa-rotate"></i> Refresh selections</button></div>
@@ -1839,11 +1839,11 @@ async function loadTwoPlus({silent=false} = {}) {
     const data = await api(`/api/tips?type=two_plus&date=${encodeURIComponent(date)}`);
     const selections = Array.isArray(data.tips) ? data.tips : [];
     renderTipRows(selections, 'twoPlusRows');
-    if (subheading) subheading.textContent = currentUser?.role === 'admin' ? 'Administrator access verified' : `${packageLabel(currentUser.selectedPackage)} membership verified`;
+    if (subheading) subheading.textContent = currentUser?.role === 'admin' ? 'Access Verified' : `${packageLabel(currentUser.selectedPackage)} membership verified`;
     if (notice) {
       const accumulator = data.accumulator || null;
       notice.textContent = accumulator?.ready
-        ? `Accumulator ready · ${accumulator.legCount} different matches · Combined odds ${Number(accumulator.totalOdds).toFixed(2)} (target 2.00–2.99).`
+        ? `Today's Accumulator  · ${accumulator.legCount} Combined odds ${Number(accumulator.totalOdds).toFixed(2)} (Target 2+ Odds).`
         : selections.length < 2
           ? `Add at least two different match selections for ${prettyDate(date)}. Combined odds must reach 2.00–2.99.`
           : `Current combined odds: ${Number(accumulator?.totalOdds || calculateTotalOdds(selections) || 0).toFixed(2)}. Adjust the selections so the total is 2.00–2.99 and every match is different.`;
