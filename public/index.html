@@ -74,6 +74,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 12px}
 .visitor-counter-title i{color:var(--blue);font-size:.95rem}
 .visitor-counter-description,.visitor-counter-help{margin:0;color:var(--muted);font-size:.76rem;line-height:1.5}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;justify-content:center;gap:0;background:var(--surface);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0f172a0b}.bottom-nav button{border:0;background:transparent;color:var(--muted);font-size:.72rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;max-width:180px;padding:5px}.bottom-nav button i{font-size:1.15rem}.bottom-nav button.active{color:var(--blue)}
+.bottom-nav>a{position:relative;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:800;display:flex;flex:1;max-width:180px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px}.bottom-nav>a i{font-size:1.15rem}.bottom-nav>a.active{color:var(--blue)}
 .modal{display:flex;visibility:hidden;opacity:0;pointer-events:none;position:fixed;inset:0;z-index:100;background:#071321b8;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center;transition:opacity .22s ease,visibility .22s ease}.modal.open{visibility:visible;opacity:1;pointer-events:auto}.modal-box{position:relative;width:min(460px,100%);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 25px 80px #0003;transform:translateY(12px) scale(.985);transition:transform .22s ease}.modal.open .modal-box{transform:translateY(0) scale(1)}.modal-box h2{font:700 1.45rem system-ui, sans-serif;margin:0 40px 6px 0}.modal-box>p{color:var(--muted);font-size:.88rem;margin:0 0 17px}.close{position:absolute;right:15px;top:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;width:36px;height:36px}.modal-box .btn{width:100%;margin-top:14px}
 @media(max-width:700px){
 .tips-table{min-width:0;table-layout:auto}
@@ -98,7 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 12px}
 @media(max-width:420px){
  .hero{padding:22px 18px}.hero h1{font-size:1.8rem}.hero p{font-size:.9rem}
  .section-head h2{font-size:1.25rem}.card{border-radius:15px}
- .bottom-nav button{font-size:.66rem;padding:6px 2px}.bottom-nav button i{font-size:1.05rem}
+ .bottom-nav button,.bottom-nav>a{font-size:.66rem;padding:6px 2px}.bottom-nav button i,.bottom-nav>a i{font-size:1.05rem}
  .tips-table tbody tr{padding:13px 12px}
  .status{font-size:.7rem;padding:4px 8px}.odds{font-size:.84rem;padding:4px 8px}
 }
@@ -171,10 +172,11 @@ main.wrap{padding-top:25px}
 .banner{background:linear-gradient(115deg,#eaf5ff,#f7fbff);border-color:#d8eaf8;border-radius:20px;padding:23px}
 .bottom-nav{justify-content:stretch;gap:3px;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-top:1px solid #e2eaf3;padding:8px max(9px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(15,38,66,.07)}
 .bottom-nav button{position:relative;max-width:none;gap:5px;padding:7px 4px;color:#8492a5;border-radius:13px;font-size:.69rem;letter-spacing:-.01em}.bottom-nav button i{font-size:1.12rem}.bottom-nav button.active{color:#0879c9;background:#eaf5ff}.bottom-nav button.active:before{content:"";position:absolute;top:-8px;left:35%;right:35%;height:3px;background:#0879c9;border-radius:0 0 4px 4px}
+.bottom-nav>a{position:relative;max-width:none;gap:5px;padding:7px 4px;color:#8492a5;border-radius:13px;font-size:.69rem;letter-spacing:-.01em}.bottom-nav>a i{font-size:1.12rem}.bottom-nav>a.active{color:#0879c9;background:#eaf5ff}.bottom-nav>a.active:before{content:"";position:absolute;top:-8px;left:35%;right:35%;height:3px;background:#0879c9;border-radius:0 0 4px 4px}
 .modal-box{box-shadow:0 25px 90px rgba(4,22,42,.25);border-radius:24px}footer{padding-bottom:25px}
 @media(min-width:701px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 32px));border:1px solid #e2eaf3;border-bottom:0;border-radius:20px 20px 0 0}.bottom-nav button{padding:9px 12px}.hero{min-height:280px}.hero-icon{margin-right:20px}}
 @media(max-width:700px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}.header-inner{min-height:70px}.brand-mark{width:42px;height:42px}.brand-name{font-size:1.08rem}.brand-tagline{font-size:.52rem}main.wrap{padding-top:15px}.hero{min-height:0;padding:26px 21px;border-radius:22px}.hero h1{font-size:2.05rem}.hero p{font-size:.88rem;line-height:1.65}.hero .btn{margin-top:18px}.section{margin-top:26px}.section-head{flex-direction:row;align-items:center}.section-head h2{font-size:1.25rem}.section-head p{font-size:.78rem}.date-chip{font-size:.72rem;padding:6px 9px;max-width:45%;text-align:center}.tips-table tbody tr{padding:16px 15px}.tips-table tbody td:nth-child(2){font-size:.98rem}.grid-3{gap:11px}.info-card{padding:18px}.banner{padding:20px}}
-@media(max-width:360px){.brand-tagline{letter-spacing:.09em}.hero h1{font-size:1.8rem}.bottom-nav button{font-size:.62rem}}
+@media(max-width:360px){.brand-tagline{letter-spacing:.09em}.hero h1{font-size:1.8rem}.bottom-nav button,.bottom-nav>a{font-size:.62rem}}
 
 
 /* Professional membership, payment and tips-table polish */
@@ -558,7 +560,7 @@ h1,h2,h3,h4,.brand-name,.package-price,.profile-name,.history-day-title h3{font-
   .modal-box{padding:clamp(18px,5vw,24px)}
   .modal-box h2{font-size:clamp(1.25rem,5vw,1.5rem);line-height:1.25}
   .modal-box>p{font-size:clamp(.82rem,3.3vw,.9rem);line-height:1.55}
-  .bottom-nav button{font-size:clamp(.61rem,2.7vw,.7rem);line-height:1.25}
+  .bottom-nav button,.bottom-nav>a{font-size:clamp(.61rem,2.7vw,.7rem);line-height:1.25}
   .admin-members .table-scroll thead th{font-size:11px}
   .admin-members .table-scroll tbody td{font-size:13px}
 }
@@ -1029,6 +1031,16 @@ img{max-width:100%}
 .account-admin-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:15px 17px;border:1px solid #c9dff0;border-radius:15px;background:var(--soft)}.account-admin-shortcut>div{display:flex;flex-direction:column;gap:3px}.account-admin-shortcut strong{font-size:.9rem}.account-admin-shortcut span{font-size:.76rem;color:var(--muted)}
 [data-theme=dark] .two-plus-entry-card{background:linear-gradient(115deg,#102b40,#111e30);border-color:#29475f}[data-theme=dark] .two-plus-entry-copy p{color:#a1b1c4}
 @media(max-width:700px){.two-plus-entry-card{align-items:flex-start;flex-wrap:wrap;padding:16px}.two-plus-entry-copy{flex:1 1 calc(100% - 64px)}.two-plus-entry-card>.btn{width:100%}.two-plus-hero{border-radius:18px}.two-plus-hero-mark{font-size:2.5rem;padding:0}.account-admin-shortcut{align-items:stretch;flex-direction:column}.account-admin-shortcut .btn{width:100%}}
+
+/* Dedicated 2+ Odds destination and bottom-navigation item */
+#twoPlusPanel{max-width:1120px;margin-inline:auto;padding-bottom:24px}
+#twoPlusPanel .two-plus-hero{min-height:190px;position:relative;overflow:hidden}
+#twoPlusPanel .two-plus-hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:7%;top:-105px;box-shadow:0 0 0 24px #ffffff08,0 0 0 50px #ffffff06;pointer-events:none}
+#twoPlusPanel .two-plus-toolbar{align-items:end}
+#twoPlusPanel .card{overflow:hidden;border-radius:18px}
+#twoPlusPanel .tips-table th{white-space:nowrap}
+#twoPlusPanel .two-plus-footnote{border:1px solid var(--line)}
+@media(max-width:700px){#twoPlusPanel .two-plus-hero{min-height:160px}#twoPlusPanel .two-plus-toolbar{align-items:stretch}#twoPlusPanel .two-plus-toolbar .tip-date-control{width:100%}#twoPlusPanel .two-plus-toolbar .tip-date-picker{width:100%}.bottom-nav>a{min-width:0}}
 </style>
 
 <style id="bankertips-device-native-font">
@@ -1498,10 +1510,10 @@ html.bt-install-required #bankertipsAppGate{
 </footer>
 <a class="telegram-float" href="https://t.me/BankerATM" target="_blank" rel="noopener noreferrer" aria-label="Join the Banker Tips Telegram Channel" title="Join Telegram Channel"><i class="fa-brands fa-telegram" aria-hidden="true"></i><span class="telegram-label">Join Telegram</span></a>
 <nav class="bottom-nav" aria-label="Main navigation">
- <button class="active" data-panel="freePanel"><i class="fa-solid fa-house"></i><span>Home</span></button>
- <button data-panel="premiumPanel" id="bottomVip"><i class="fa-solid fa-crown"></i><span>VIP Tips</span></button>
- <button data-panel="historyPanel" id="bottomResults"><i class="fa-solid fa-chart-column"></i><span>Results</span></button>
- <button data-panel="paymentPanel" id="bottomAccount"><i class="fa-solid fa-user-circle"></i><span>Account</span></button>
+ <button class="active" type="button" data-panel="freePanel"><i class="fa-solid fa-house"></i><span>Home</span></button>
+ <button type="button" data-panel="premiumPanel" id="bottomVip"><i class="fa-solid fa-crown"></i><span>VIP Tips</span></button>
+ <a href="/2-plus-odds" data-route="/2-plus-odds" id="bottomTwoPlus" aria-label="Open restricted 2+ Odds page"><i class="fa-solid fa-bolt"></i><span>2+ Odds</span></a>
+ <button type="button" data-panel="paymentPanel" id="bottomAccount"><i class="fa-solid fa-user-circle"></i><span>Account</span></button>
 </nav>
 
 <div class="modal registration-modal auth-modal" id="registerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="registerTitle"><div class="modal-box auth-modal-box"><button class="close" data-close="registerModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div class="auth-layout auth-register-layout"><div class="auth-content"><div class="auth-mobile-brand"><span class="auth-mark"><i class="fa-solid fa-crown"></i></span><span>BANKER TIPS <small>VIP MEMBERSHIP</small></span></div><span class="auth-eyebrow">CREATE YOUR ACCOUNT</span><h2 id="registerTitle">Join Banker Tips</h2><p class="auth-intro">Create your account, select your country and VIP plan, then continue to secure mobile-money checkout.</p><div class="reg-step" aria-hidden="true"><span class="active"></span><span class="active"></span><span></span></div><form id="registerForm"><input type="hidden" id="selectedPackage" value=""><input type="hidden" id="regCountry" value="KE"><div class="field"><label for="regCountrySelect">Select your country</label><select id="regCountrySelect" class="form-control" required><option value="KE">🇰🇪 Kenya · KES</option><option value="TZ">🇹🇿 Tanzania · TZS</option><option value="UG">🇺🇬 Uganda · UGX</option></select></div><div class="reg-price-note" id="regCountryNote"><i class="fa-solid fa-shield-halved"></i> Kenya checkout · Secure M-Pesa payment</div><div class="field"><label for="regPhone" id="regPhoneLabel">M-Pesa phone number</label><input type="tel" id="regPhone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0712345678 or 254712345678" required><small class="subtext" id="regPhoneHelp">Enter a Kenyan Safaricom number, e.g. 0712345678.</small></div><div class="field" id="regProviderWrap" style="display:none;margin-top:12px"><label for="regProvider">Tanzania mobile-money network</label><select id="regProvider" class="form-control"><option value="">Select network</option><option value="VODACOM">Vodacom</option><option value="YAS">YAS</option><option value="AIRTEL">Airtel</option><option value="HALOTEL">Halotel</option></select><small class="subtext">Choose the network registered to the mobile number.</small></div><div class="field" style="margin-top:15px"><label>Choose your VIP package</label></div><div class="reg-plan-grid"><button type="button" class="reg-plan" data-reg-package="daily"><strong>Daily VIP</strong><small data-package-price="daily">KSh 250</small><small>1 day</small></button><button type="button" class="reg-plan" data-reg-package="weekly"><strong>Weekly VIP</strong><small data-package-price="weekly">KSh 1,500</small><small>7 days</small></button><button type="button" class="reg-plan" data-reg-package="monthly"><strong>Monthly VIP</strong><small data-package-price="monthly">KSh 3,500</small><small>30 days</small></button></div><div class="reg-price-note" id="regPriceNote"><i class="fa-solid fa-circle-info"></i> Choose a package to see your subscription selection before checkout.</div><div class="field" style="margin-top:14px"><label for="regEmail">Email address</label><input type="email" id="regEmail" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div><div class="field" style="margin-top:12px"><label for="regPassword">Create password</label><input type="password" id="regPassword" autocomplete="new-password" minlength="10" maxlength="128" placeholder="At least 10 characters" required><span class="subtext">Use at least 10 characters.</span></div><button class="btn auth-submit" type="submit" id="registerSubmit"><i class="fa-solid fa-arrow-right"></i> Create account &amp; continue to payment</button><div class="msg" id="registerMessage" role="status"></div><div class="flow-footnote"><i class="fa-solid fa-lock"></i><span>Your VIP access stays locked until payment is verified. Never share your mobile-money PIN.</span></div></form><p class="auth-switch-mobile">Already have an account? <button type="button" data-switch-auth="login">Sign in</button></p></div><aside class="auth-side auth-side-register"><div class="auth-side-content"><span class="auth-side-icon"><i class="fa-solid fa-trophy"></i></span><span class="auth-eyebrow">SMARTER FOOTBALL INSIGHTS</span><h2>Make every pick count.</h2><p>Unlock premium football predictions, membership updates and your VIP account in one place.</p><div class="auth-benefit"><i class="fa-solid fa-circle-check"></i> Exclusive VIP selections</div><div class="auth-benefit"><i class="fa-solid fa-shield-halved"></i> Secure mobile-money checkout</div><div class="auth-benefit"><i class="fa-solid fa-clock"></i> Clear membership validity</div><div class="auth-side-bottom">Already a member? <button type="button" data-switch-auth="login">Sign in</button></div></div></aside></div></div></div>
@@ -1605,6 +1617,7 @@ function setPanel(panelId) {
   }
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===panelId));
   document.querySelectorAll('.bottom-nav [data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===panelId));
+  const twoPlusNav=document.getElementById('bottomTwoPlus'); if(twoPlusNav) twoPlusNav.classList.toggle('active',panelId==='twoPlusPanel');
   $('topLinks').classList.remove('open');
   $('menuToggle').setAttribute('aria-expanded','false');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -2763,7 +2776,7 @@ loadPerformanceStats();
   if(route.auth){const modal=document.getElementById(route.auth);if(modal){modal.classList.add('route-standalone-auth');modal.classList.add('open');modal.setAttribute('aria-hidden','false');if(route.auth==='registerModal'){const pkg=url.searchParams.get('package')||url.searchParams.get('plan')||'';if(['daily','weekly','monthly'].includes(pkg)){registrationPackage=pkg;const f=document.getElementById('selectedPackage');if(f)f.value=pkg;updateRegistrationFlow()}else if(!['daily','weekly','monthly'].includes(registrationPackage)){registrationPackage='';updateRegistrationFlow()}}}}
   else if(route.panel==='contact'){const c=ensureContact();c.classList.add('active','route-enter')}
   else {if(route.panel==='adminPanel'&&String(currentUser?.role||'').toLowerCase()!=='admin'){routeTo('/login',{replace:true});navigating=false;return}if(typeof setPanel==='function')setPanel(route.panel);const panel=document.getElementById(route.panel);if(panel){panel.classList.add('route-enter');setTimeout(()=>panel.classList.remove('route-enter'),240)}if(route.panel==='paymentPanel')sectionFilter(route.section||'account');else sectionFilter('all')}
-  document.querySelectorAll('[data-route]').forEach(a=>{const active=norm(a.getAttribute('href'))===path;a.toggleAttribute('aria-current',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.title=route.title;const nav=document.getElementById('topLinks');if(nav)nav.classList.remove('open');const menu=document.getElementById('menuToggle');if(menu)menu.setAttribute('aria-expanded','false');
+  document.querySelectorAll('[data-route]').forEach(a=>{const active=norm(a.getAttribute('href'))===path;a.toggleAttribute('aria-current',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(a.id==='bottomTwoPlus')a.classList.toggle('active',active)});document.title=route.title;const nav=document.getElementById('topLinks');if(nav)nav.classList.remove('open');const menu=document.getElementById('menuToggle');if(menu)menu.setAttribute('aria-expanded','false');
   if(!opts.noHistory){if(opts.replace)history.replaceState({route:path},'',url.pathname+url.search);else history.pushState({route:path},'',url.pathname+url.search)}trackPageView(url.pathname);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>{if(loading)loading.hidden=true;navigating=false},220);
  }
  window.navigateBankerTips=routeTo;
