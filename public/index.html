@@ -1320,11 +1320,6 @@ html.bt-install-required #bankertipsAppGate{
  <section class="panel" id="premiumPanel">
   <div class="section-head"><div><h2><i class="fa-solid fa-crown" style="color:var(--blue)"></i> VIP Premium Tips</h2><p id="vipSubheading">Checking membership access…</p></div><div class="tip-date-control"><label for="vipTipDate">Match date</label><input type="date" id="vipTipDate" class="tip-date-picker" aria-label="Choose VIP tips date"></div></div>
   <div class="card"><div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Tip</th><th>Odds</th><th>Result</th></tr></thead><tbody id="premiumRows"><tr><td colspan="5">Verifying access…</td></tr></tbody></table></div><div class="history-separator vip-history-separator premium-bottom-crown" role="separator" aria-label="End of VIP Premium tips"><span></span><i class="fa-solid fa-crown" aria-hidden="true"></i><span></span></div><div class="notice" id="premiumNotice">VIP selections appear here after your membership is approved.</div></div><div class="form-actions vip-history-actions"><button class="btn" type="button" id="copyVipTicket"><i class="fa-solid fa-copy"></i> Copy VIP Ticket</button><button class="btn secondary" type="button" id="vipHistoryButton"><i class="fa-solid fa-clock-rotate-left"></i> VIP Tips History</button><button class="btn ghost" type="button" data-panel="freePanel"><i class="fa-solid fa-house"></i> Home / Free Tips</button></div>
-  <div class="two-plus-entry-card">
-   <div class="two-plus-entry-icon"><i class="fa-solid fa-lock-open"></i></div>
-   <div class="two-plus-entry-copy"><span class="two-plus-kicker">EXCLUSIVE MEMBERS AREA</span><h3>2+ Odds</h3><p>Access today's 2+ Odds</p></div>
-   <button class="btn" type="button" data-panel="twoPlusPanel">Open 2+ Odds <i class="fa-solid fa-arrow-right"></i></button>
-  </div>
  </section>
 
  <section class="panel" id="twoPlusPanel">
@@ -4099,5 +4094,33 @@ header,.site-header,.topbar,.main-header{
 [data-theme="dark"] #premiumPanel .tips-table .total-odds-value{background:#102b3d!important;color:#bceaff!important}
 </style>
 
+
+<style id="vip-premium-table-dark-mode-fix">
+/* VIP Premium Tips table follows the platform Day/Night theme */
+[data-theme="dark"]{
+  --table-blue-pale:#14283b;
+  --table-blue-cell:#19354b;
+  --table-blue-border:#31556f;
+  --table-blue-text:#d6eafa;
+}
+[data-theme="dark"] #premiumPanel .tips-table{background:var(--surface)!important}
+[data-theme="dark"] #premiumPanel .tips-table tbody tr,
+[data-theme="dark"] #premiumPanel .tips-table tbody tr:nth-child(even){background:var(--table-blue-pale)!important;border-color:var(--table-blue-border)!important}
+[data-theme="dark"] #premiumPanel .tips-table tbody td,
+[data-theme="dark"] #premiumPanel .tips-table tbody tr:nth-child(even) td{background:var(--table-blue-pale)!important;color:var(--table-blue-text)!important;border-color:var(--table-blue-border)!important}
+[data-theme="dark"] #premiumPanel .tips-table tbody td:nth-child(2),
+[data-theme="dark"] #premiumPanel .tips-table .match{color:#e5f3ff!important}
+[data-theme="dark"] #premiumPanel .tips-table tbody td:nth-child(1),
+[data-theme="dark"] #premiumPanel .tips-table tbody td:nth-child(3),
+[data-theme="dark"] #premiumPanel .tips-table .subtext{color:#a9c6dc!important}
+[data-theme="dark"] #premiumPanel .tips-table .odds{background:#193e56!important;color:#a9e1ff!important;border-color:#376985!important}
+[data-theme="dark"] #premiumPanel .tips-table .pending{background:#493719!important;color:#fcd34d!important}
+[data-theme="dark"] #premiumPanel .tips-table .won{background:#153c2b!important;color:#86efac!important}
+[data-theme="dark"] #premiumPanel .tips-table .lost{background:#481e27!important;color:#fca5a5!important}
+[data-theme="dark"] #premiumPanel .tips-table .void{background:#263647!important;color:#d2deea!important}
+[data-theme="dark"] #premiumPanel .tips-table .notice{background:#111e30!important;color:#a1b1c4!important;border-color:#26384c!important}
+[data-theme="dark"] #premiumPanel .tips-table tbody tr.total-odds-row{background:var(--table-blue-cell)!important}
+[data-theme="dark"] #premiumPanel .tips-table .total-odds-value{background:#102b3d!important;color:#bceaff!important;border-color:#8bbbd5!important}
+</style>
 </body>
 </html>
