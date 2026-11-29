@@ -445,8 +445,8 @@ function cleanTipInput(body) {
   if (!homeTeam || !awayTeam || !match || !tip || !Number.isFinite(odds) || odds < 1 || odds > 1000) {
     throw new Error("Match must include both teams, a tip, and valid odds. Enter it as Home Team - Away Team.");
   }
-  if (type === "two_plus" && odds < 2) {
-    throw new Error("2+ Odds selections must have decimal odds of 2.00 or higher.");
+  if (type === "two_plus" && odds <= 1) {
+    throw new Error("Each 2+ Odds match must have decimal odds greater than 1.00. The combined accumulator target is 2.00–2.99.");
   }
   if (!result) throw new Error("Invalid result.");
   const time = String(body.time || "").trim();
@@ -1059,12 +1059,20 @@ app.get("/api/tips", async (req, res) => {
       }
     }
     const now = new Date();
-    const tips = await Tip.find({ type, date, ...(type === "two_plus" ? { odds: { $gte: 2 } } : {}), $or: [
+    const tips = await Tip.find({ type, date, $or: [
       { publicationStatus: { $exists: false } },
       { publicationStatus: "published" },
       { publicationStatus: "scheduled", publishAt: { $lte: now } }
     ] }).sort({ createdAt: 1 }).lean();
-    res.json({ success: true, authorized: true, tips: tips.map(publicTip) });
+    const publicTips = tips.map(publicTip);
+    const distinctMatches = new Set(publicTips.map(t => String(t.match || "").trim().toLocaleLowerCase()));
+    const totalOdds = publicTips.reduce((product, t) => product * Number(t.odds), 1);
+    const accumulator = type === "two_plus" ? {
+      legCount: publicTips.length,
+      totalOdds: publicTips.length ? Number(totalOdds.toFixed(4)) : null,
+      ready: publicTips.length >= 2 && distinctMatches.size === publicTips.length && totalOdds >= 2 && totalOdds < 2.995
+    } : null;
+    res.json({ success: true, authorized: true, tips: publicTips, ...(type === "two_plus" ? { accumulator } : {}) });
   } catch (err) {
     console.error("Tips error:", err.message);
     res.status(500).json({ success: false, message: "Could not load tips." });
@@ -1101,7 +1109,7 @@ app.get("/api/tips/history", async (req, res) => {
       }
       authorized = true;
     }
-    const tips = await Tip.find({ type, ...(type === "two_plus" ? { odds: { $gte: 2 } } : {}), $or: [
+    const tips = await Tip.find({ type, $or: [
       { publicationStatus: { $exists: false } },
       { publicationStatus: "published" },
       { publicationStatus: "scheduled", publishAt: { $lte: new Date() } }
