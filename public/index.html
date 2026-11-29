@@ -1900,7 +1900,7 @@ async function loadTwoPlus({silent=false} = {}) {
     const data = await api(`/api/tips?type=two_plus&date=${encodeURIComponent(date)}`);
     const selections = Array.isArray(data.tips) ? data.tips : [];
     renderTipRows(selections, 'twoPlusRows');
-    if (subheading) subheading.textContent = currentUser?.role === 'admin' ? 'Administrator access verified' : `${packageLabel(currentUser.selectedPackage)} membership verified`;
+    if (subheading) subheading.textContent = currentUser?.role === 'admin' ? 'Access Verified ' : `${packageLabel(currentUser.selectedPackage)} membership verified`;
     if (notice) {
       const accumulator = data.accumulator || null;
       notice.textContent = accumulator?.ready
