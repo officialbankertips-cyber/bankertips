@@ -738,6 +738,94 @@ button, input, select, textarea {
  .upgrade-action{width:100%;max-width:none;margin-top:12px}
 }
 
+
+
+/* Banker Tips UI system refresh — consistent surfaces, spacing and responsive sections */
+:root{--content-width:1120px;--section-gap:24px;--card-radius:18px}
+.wrap{width:min(var(--content-width),100% - 36px)}
+main{padding:clamp(18px,3vw,30px) 0 36px}
+.panel{margin-top:clamp(18px,2.5vw,28px)}
+.panel>.section-head:first-child{padding:2px 2px 4px}
+.section{margin-top:var(--section-gap)}
+.section-head{margin-bottom:16px;flex-wrap:wrap}
+.section-head h2{letter-spacing:-.025em;font-size:clamp(1.2rem,2vw,1.5rem)}
+.section-head p{max-width:680px;line-height:1.55}
+.card,.info-card,.summary-tile,.banner,.match-centre-toolbar,.match-centre-stats>div,.match-centre-list>*,.history-day,.history-card,.admin-layout>.card{border-radius:var(--card-radius)}
+.card{box-shadow:0 8px 26px rgba(15,53,82,.055)}
+[data-theme=dark] .card,[data-theme=dark] .info-card,[data-theme=dark] .summary-tile{box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.info-card{padding:clamp(17px,2.4vw,23px);min-height:154px;transition:transform .18s ease,border-color .18s ease}
+.info-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--blue) 38%,var(--line))}
+.summary-tile{padding:17px 18px;background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--soft) 42%,var(--surface)))}
+.summary-tile strong{font-size:clamp(1.35rem,3vw,1.7rem);letter-spacing:-.035em}
+.banner{padding:clamp(18px,3vw,27px);background:linear-gradient(120deg,var(--soft),var(--surface));border-color:color-mix(in srgb,var(--blue) 18%,var(--line))}
+.banner h2{letter-spacing:-.025em}
+.tips-table th{padding:14px 16px;font-size:.7rem;letter-spacing:.075em}
+.tips-table td{padding:15px 16px;line-height:1.45}
+.tips-table tbody tr{transition:background .15s ease}
+.tips-table .match{font-size:.92rem}
+.notice{line-height:1.55}
+.form-actions{gap:9px}
+.btn{min-height:42px;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.btn:focus-visible,.icon-btn:focus-visible,.menu-btn:focus-visible,.bottom-nav button:focus-visible,.bottom-nav a:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+.field input,.field select,.tip-date-picker,.match-centre-toolbar input{min-height:44px;border-radius:11px}
+.admin-layout{align-items:start;gap:18px}
+.admin-layout>.card{padding:clamp(16px,2.5vw,23px)}
+#adminPanel .section{margin-top:26px}
+#adminPanel .section-head{align-items:center}
+#adminPanel .vip-price-country{padding:16px}
+#paymentPanel .card,#paymentPanel .checkout-card,#accountPanel .card{border-radius:18px}
+#historyPanel .section-head,#vipHistoryPanel .section-head{align-items:center}
+#twoPlusPanel .two-plus-hero{border-radius:22px;padding:clamp(22px,4vw,34px)}
+#twoPlusPanel .section-head{margin-top:22px}
+.match-centre-hero{border-radius:22px;overflow:hidden}
+.match-centre-toolbar{padding:14px 16px;gap:12px}
+.match-centre-stats{gap:12px}
+.match-centre-stats>div{padding:16px;border:1px solid var(--line);background:var(--surface)}
+.history-empty{border:1px dashed var(--line);border-radius:16px;padding:26px 18px}
+.bottom-nav{box-shadow:0 -8px 30px rgba(8,28,48,.09);border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.bottom-nav button,.bottom-nav a{min-height:58px;border-radius:12px}
+@media(max-width:800px){
+ .wrap{width:min(100% - 26px,var(--content-width))}
+ .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-layout{grid-template-columns:1fr}
+ .hero{align-items:flex-start}
+ .section-head{align-items:flex-start}
+}
+@media(max-width:560px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .wrap{width:calc(100% - 22px)}
+ main{padding-top:15px}
+ .hero{border-radius:18px;padding:21px 18px}
+ .hero-icon{display:none}
+ .section{margin-top:20px}
+ .section-head{gap:10px}
+ .section-head h2{font-size:1.18rem}
+ .section-head>.tip-date-control{width:100%;max-width:none}
+ .tip-date-control input{width:100%}
+ .grid-3{grid-template-columns:1fr;gap:10px}
+ .info-card{min-height:0}
+ .account-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .summary-tile{padding:12px 10px}
+ .summary-tile strong{font-size:1.15rem}
+ .summary-tile span{font-size:.68rem;line-height:1.3}
+ .banner{align-items:flex-start;flex-direction:column;gap:13px}
+ .banner .btn{width:100%}
+ .tips-table th,.tips-table td{padding:11px 9px;font-size:.78rem}
+ .tips-table th{font-size:.64rem}
+ .tips-table th:first-child{width:18%}
+ .tips-table th:nth-child(2){width:30%}
+ .tips-table th:nth-child(3){width:20%}
+ .tips-table th:nth-child(4){width:13%}
+ .tips-table th:last-child{width:19%}
+ .form-actions>.btn{flex:1 1 auto}
+ .match-centre-toolbar{align-items:stretch;flex-direction:column}
+ .match-centre-toolbar input,.match-centre-toolbar .btn{width:100%}
+ .match-centre-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .match-centre-stats>div{padding:11px 8px}
+ .bottom-nav{padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:5px}
+ .bottom-nav button,.bottom-nav a{min-width:0;min-height:52px;padding:5px 2px}
+}
+
 </style>
 
 <style id="membership-approval-redesign">
@@ -1021,16 +1109,12 @@ img{max-width:100%}
 </style>
 <style id="two-plus-odds-styles">
 /* Exclusive 2+ Odds section and four-item app navigation */
-.two-plus-entry-card{display:flex;align-items:center;gap:16px;margin-top:20px;padding:19px 20px;border:1px solid #c9dff0;border-radius:18px;background:linear-gradient(115deg,#eff8ff,#fff);box-shadow:0 8px 22px rgba(7,89,133,.06)}
-.two-plus-entry-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:#075985;color:#fff;font-size:1.25rem}
-.two-plus-entry-copy{flex:1;min-width:0}.two-plus-entry-copy h3{margin:3px 0;font-size:1.12rem}.two-plus-entry-copy p{margin:0;color:#617286;font-size:.82rem;line-height:1.55}
 .two-plus-kicker{font-size:.68rem;letter-spacing:.13em;font-weight:900;color:#0879b9}
 .two-plus-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(22px,4vw,34px);border-radius:22px;background:linear-gradient(125deg,#082e4d,#075985 62%,#0b83c3);color:#fff;box-shadow:0 14px 32px rgba(7,89,133,.15)}
 .two-plus-hero h1{font-size:clamp(1.8rem,4vw,2.4rem);letter-spacing:-.04em;margin:10px 0}.two-plus-hero p{max-width:650px;color:#dcefff;margin:0;line-height:1.65}.two-plus-hero .two-plus-kicker{color:#a9e1ff}.two-plus-hero-mark{font-size:3.6rem;opacity:.24;padding:0 14px}
 .two-plus-toolbar{margin-top:24px}.two-plus-footnote{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:13px 15px;border-radius:13px;background:var(--soft);color:var(--muted);font-size:.8rem;line-height:1.55}.two-plus-footnote i{color:var(--blue);margin-top:2px}
 .account-admin-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:15px 17px;border:1px solid #c9dff0;border-radius:15px;background:var(--soft)}.account-admin-shortcut>div{display:flex;flex-direction:column;gap:3px}.account-admin-shortcut strong{font-size:.9rem}.account-admin-shortcut span{font-size:.76rem;color:var(--muted)}
-[data-theme=dark] .two-plus-entry-card{background:linear-gradient(115deg,#102b40,#111e30);border-color:#29475f}[data-theme=dark] .two-plus-entry-copy p{color:#a1b1c4}
-@media(max-width:700px){.two-plus-entry-card{align-items:flex-start;flex-wrap:wrap;padding:16px}.two-plus-entry-copy{flex:1 1 calc(100% - 64px)}.two-plus-entry-card>.btn{width:100%}.two-plus-hero{border-radius:18px}.two-plus-hero-mark{font-size:2.5rem;padding:0}.account-admin-shortcut{align-items:stretch;flex-direction:column}.account-admin-shortcut .btn{width:100%}}
+@media(max-width:700px){.two-plus-hero{border-radius:18px}.two-plus-hero-mark{font-size:2.5rem;padding:0}.account-admin-shortcut{align-items:stretch;flex-direction:column}.account-admin-shortcut .btn{width:100%}}
 
 /* Dedicated 2+ Odds destination and bottom-navigation item */
 #twoPlusPanel{max-width:1120px;margin-inline:auto;padding-bottom:24px}
@@ -1267,11 +1351,6 @@ html.bt-install-required #bankertipsAppGate{
  <section class="panel" id="premiumPanel">
   <div class="section-head"><div><h2><i class="fa-solid fa-crown" style="color:var(--blue)"></i> VIP Premium Tips</h2><p id="vipSubheading">Checking membership access…</p></div><div class="tip-date-control"><label for="vipTipDate">Match date</label><input type="date" id="vipTipDate" class="tip-date-picker" aria-label="Choose VIP tips date"></div></div>
   <div class="card"><div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Tip</th><th>Odds</th><th>Result</th></tr></thead><tbody id="premiumRows"><tr><td colspan="5">Verifying access…</td></tr></tbody></table></div><div class="history-separator vip-history-separator premium-bottom-crown" role="separator" aria-label="End of VIP Premium tips"><span></span><i class="fa-solid fa-crown" aria-hidden="true"></i><span></span></div><div class="notice" id="premiumNotice">VIP selections appear here after your membership is approved.</div></div><div class="form-actions vip-history-actions"><button class="btn" type="button" id="copyVipTicket"><i class="fa-solid fa-copy"></i> Copy VIP Ticket</button><button class="btn secondary" type="button" id="vipHistoryButton"><i class="fa-solid fa-clock-rotate-left"></i> VIP Tips History</button><button class="btn ghost" type="button" data-panel="freePanel"><i class="fa-solid fa-house"></i> Home / Free Tips</button></div>
-  <div class="two-plus-entry-card">
-   <div class="two-plus-entry-icon"><i class="fa-solid fa-lock-open"></i></div>
-   <div class="two-plus-entry-copy"><span class="two-plus-kicker">EXCLUSIVE MEMBERS AREA</span><h3>2+ Odds</h3><p>Access today's 2+ Odds</p></div>
-   <button class="btn" type="button" data-panel="twoPlusPanel">Open 2+ Odds <i class="fa-solid fa-arrow-right"></i></button>
-  </div>
  </section>
 
  <section class="panel" id="twoPlusPanel">
