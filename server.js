@@ -259,12 +259,23 @@ const visitorPresenceSchema = new mongoose.Schema({
 visitorPresenceSchema.index({ lastSeen: 1 }, { expireAfterSeconds: 15 *  60 });
 const VisitorPresence = mongoose.model("VisitorPresence", visitorPresenceSchema);
 
-// Anonymous PWA installation funnel. One record per browser identifier keeps
-// repeat taps/reloads from inflating the device counters.
+// Anonymous PWA installation funnel. visitorId stores a one-way hash of the
+// browser's random install ID, so repeat events from one installation update
+// the same record without storing a raw persistent device identifier.
 const appInstallSchema = new mongoose.Schema({
   visitorId: { type: String, required: true, unique: true },
   downloadClickedAt: { type: Date, default: null },
+  installAcceptedAt: { type: Date, default: null },
+  installDismissedAt: { type: Date, default: null },
   installedAt: { type: Date, default: null },
+  firstLaunchedAt: { type: Date, default: null },
+  lastActiveAt: { type: Date, default: null, index: true },
+  lastEventAt: { type: Date, default: null },
+  platform: { type: String, enum: ["ios", "android", "other"], default: "other" },
+  displayMode: { type: String, enum: ["standalone", "browser"], default: "browser" },
+  launchCount: { type: Number, default: 0 },
+  heartbeatCount: { type: Number, default: 0 },
+  createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 }, { versionKey: false });
 appInstallSchema.index({ updatedAt: 1 });
@@ -1277,7 +1288,7 @@ app.post("/api/analytics/visit", apiLimiter, async (req, res) => {
   }
 });
 
-// Record anonymous PWA download-button usage and confirmed browser installs.
+// Record anonymous PWA funnel events and genuine standalone-app activity.
 app.post("/api/analytics/app-install", apiLimiter, async (req, res) => {
   try {
     const token = req.cookies?.[COOKIE_NAME];
@@ -1288,44 +1299,82 @@ app.post("/api/analytics/app-install", apiLimiter, async (req, res) => {
         if (account?.role === "admin") return res.status(204).end();
       } catch (_) { /* Invalid sessions are treated as anonymous visitors. */ }
     }
+
+    const allowedEvents = new Set([
+      "download_click", "install_accepted", "install_dismissed",
+      "installed", "app_launch", "app_heartbeat"
+    ]);
     const eventType = String(req.body?.event || "");
-    if (!["download_click", "installed"].includes(eventType)) return res.status(400).json({ success: false, message: "Invalid installation event." });
-    let visitorId = req.cookies?.bt_visitor_id;
-    if (!visitorId || !/^[a-f0-9]{64}$/.test(visitorId)) {
-      visitorId = crypto.randomBytes(32).toString("hex");
-      res.cookie("bt_visitor_id", visitorId, {
-        httpOnly: true, secure: process.env.NODE_ENV === "production",
-        sameSite: "lax", maxAge: 365 * 24 * 60 * 60 * 1000, path: "/"
-      });
+    if (!allowedEvents.has(eventType)) {
+      return res.status(400).json({ success: false, message: "Invalid installation event." });
     }
+
+    const installId = String(req.body?.installId || "");
+    if (installId.length < 12 || installId.length > 128 || !/^[a-zA-Z0-9._:-]+$/.test(installId)) {
+      return res.status(400).json({ success: false, message: "Invalid installation identifier." });
+    }
+    // A launch/heartbeat only counts when the page reports an actual installed
+    // display mode. Browser-tab visits must never inflate active app devices.
+    if (["app_launch", "app_heartbeat"].includes(eventType) && req.body?.standalone !== true) {
+      return res.status(400).json({ success: false, message: "Standalone app activity is required." });
+    }
+
+    const visitorId = crypto.createHash("sha256").update(installId).digest("hex");
     const now = new Date();
-    const field = eventType === "installed" ? "installedAt" : "downloadClickedAt";
-    await AppInstall.updateOne(
-      { visitorId },
-      { $setOnInsert: { visitorId }, $min: { [field]: now }, $set: { updatedAt: now } },
-      { upsert: true }
-    );
+    const platform = ["ios", "android", "other"].includes(req.body?.platform) ? req.body.platform : "other";
+    const displayMode = req.body?.standalone === true ? "standalone" : "browser";
+    const set = { updatedAt: now, lastEventAt: now, platform, displayMode };
+    const max = {};
+    const inc = {};
+
+    if (eventType === "download_click") max.downloadClickedAt = now;
+    if (eventType === "install_accepted") max.installAcceptedAt = now;
+    if (eventType === "install_dismissed") max.installDismissedAt = now;
+    if (eventType === "installed") max.installedAt = now;
+    if (eventType === "app_launch") {
+      max.firstLaunchedAt = now;
+      max.lastActiveAt = now;
+      inc.launchCount = 1;
+    }
+    if (eventType === "app_heartbeat") {
+      max.firstLaunchedAt = now;
+      max.lastActiveAt = now;
+      inc.heartbeatCount = 1;
+    }
+
+    const update = { $setOnInsert: { visitorId, createdAt: now }, $set: set };
+    if (Object.keys(max).length) update.$max = max;
+    if (Object.keys(inc).length) update.$inc = inc;
+    await AppInstall.updateOne({ visitorId }, update, { upsert: true });
     return res.status(204).end();
   } catch (err) {
+    // Analytics must not interrupt the public site or the installation flow.
     console.error("PWA installation analytics failed:", err.message);
-    return res.status(204).end(); // Analytics must never interrupt installation.
+    return res.status(204).end();
   }
 });
 
 app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) => {
   try {
     const now = new Date();
+    const since24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     const since30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const todayParts = nairobiDateParts(now);
     const sinceToday = new Date(Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day, -3, 0, 0, 0));
-    const [downloadUsers, installedDevices, todayDownloads, todayInstalls, daily] = await Promise.all([
+    const [downloadAttempts, installAccepted, installedDevices, registeredDevices, activeDevices24h, todayDownloads, todayInstalls, daily] = await Promise.all([
       AppInstall.countDocuments({ downloadClickedAt: { $ne: null } }),
+      AppInstall.countDocuments({ installAcceptedAt: { $ne: null } }),
       AppInstall.countDocuments({ installedAt: { $ne: null } }),
+      AppInstall.countDocuments({ firstLaunchedAt: { $ne: null } }),
+      AppInstall.countDocuments({ lastActiveAt: { $gte: since24h } }),
       AppInstall.countDocuments({ downloadClickedAt: { $gte: sinceToday } }),
       AppInstall.countDocuments({ installedAt: { $gte: sinceToday } }),
       AppInstall.aggregate([
         { $match: { $or: [{ downloadClickedAt: { $gte: since30 } }, { installedAt: { $gte: since30 } }] } },
-        { $project: { downloadDay: { $cond: [{ $gte: ["$downloadClickedAt", since30] }, { $dateToString: { date: "$downloadClickedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] }, installDay: { $cond: [{ $gte: ["$installedAt", since30] }, { $dateToString: { date: "$installedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] } } },
+        { $project: {
+          downloadDay: { $cond: [{ $gte: ["$downloadClickedAt", since30] }, { $dateToString: { date: "$downloadClickedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] },
+          installDay: { $cond: [{ $gte: ["$installedAt", since30] }, { $dateToString: { date: "$installedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] }
+        } },
         { $project: { events: [{ type: "download", date: "$downloadDay" }, { type: "install", date: "$installDay" }] } },
         { $unwind: "$events" }, { $match: { "events.date": { $ne: null } } },
         { $group: { _id: { date: "$events.date", type: "$events.type" }, count: { $sum: 1 } } },
@@ -1338,8 +1387,15 @@ app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) =
       if (!dailyMap.has(date)) dailyMap.set(date, { date, downloadUsers: 0, installedDevices: 0 });
       dailyMap.get(date)[row._id.type === "install" ? "installedDevices" : "downloadUsers"] = row.count;
     }
-    res.set("Cache-Control", "no-store");
-    return res.json({ success: true, downloadUsers, installedDevices, todayDownloads, todayInstalls, conversionRate: downloadUsers ? Math.round(installedDevices / downloadUsers * 1000) / 10 : 0, daily: [...dailyMap.values()], note: "Counts are unique anonymous browser identifiers. Confirmed installs are recorded when the browser fires its appinstalled event; manual home-screen additions may not be reported by every browser." });
+    const confirmationRate = downloadAttempts ? Math.round(installedDevices / downloadAttempts * 1000) / 10 : 0;
+    res.set("Cache-Control", "private, no-store, max-age=0");
+    return res.json({
+      success: true, downloadAttempts, downloadUsers: downloadAttempts,
+      installAccepted, installedDevices, registeredDevices, activeDevices24h,
+      todayDownloads, todayInstalls, confirmationRate, conversionRate: confirmationRate,
+      daily: [...dailyMap.values()],
+      note: "Unique anonymous install IDs are counted once. Active devices are installed app instances that launched or sent a visible-app heartbeat within the last 24 hours. Browser-confirmed installs are counted separately and may be unavailable on browsers that do not emit appinstalled."
+    });
   } catch (err) {
     console.error("Admin app installation analytics failed:", err.message);
     return res.status(500).json({ success: false, message: "App installation statistics are temporarily unavailable." });
