@@ -1,4 +1,4 @@
-const CACHE_NAME = "banker-tips-shell-v4";
+const CACHE_NAME = "banker-tips-shell-v5";
 const CACHE_PREFIX = "banker-tips-";
 const APP_SHELL = [
   "/",
