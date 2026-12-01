@@ -1501,15 +1501,18 @@ html.bt-install-required #bankertipsAppGate{
    <div class="section-head"><div><h2><i class="fa-solid fa-chart-line"></i> Website Analytics</h2><p>Private traffic statistics. Administrator visits are excluded from tracking.</p></div><button class="btn secondary small" type="button" id="visitorAnalyticsReload"><i class="fa-solid fa-rotate"></i> Refresh analytics</button></div>
    <div class="section-head" style="margin-top:18px"><div><h3><i class="fa-solid fa-mobile-screen-button"></i> Web App Downloads</h3><p>Unique browsers that tapped Download and installations confirmed by the browser.</p></div></div>
    <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
-    <div class="summary-tile"><strong id="appDownloadUsers">—</strong><span>Download button users</span></div>
-    <div class="summary-tile"><strong id="appConfirmedInstalls">—</strong><span>Confirmed app installs</span></div>
-    <div class="summary-tile"><strong id="appDownloadsToday">—</strong><span>Download users today</span></div>
-    <div class="summary-tile"><strong id="appInstallsToday">—</strong><span>Installs today</span></div>
+    <div class="summary-tile"><strong id="appDownloadUsers">—</strong><span>Download attempts</span></div>
+    <div class="summary-tile"><strong id="appInstallAccepted">—</strong><span>Install prompts accepted</span></div>
+    <div class="summary-tile"><strong id="appConfirmedInstalls">—</strong><span>Browser-confirmed installs</span></div>
+    <div class="summary-tile"><strong id="appRegisteredDevices">—</strong><span>Recognised app devices</span></div>
    </div>
-   <div class="notice" id="appInstallAnalyticsNotice" role="status">App installation statistics load with website analytics.</div>
    <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
-    <div class="summary-tile"><strong id="appInstallConversion">—</strong><span>Install conversion</span></div>
+    <div class="summary-tile"><strong id="appActiveDevices24h">—</strong><span>Active app devices · last 24 hours</span></div>
+    <div class="summary-tile"><strong id="appDownloadsToday">—</strong><span>Download attempts today</span></div>
+    <div class="summary-tile"><strong id="appInstallsToday">—</strong><span>Confirmed installs today</span></div>
+    <div class="summary-tile"><strong id="appInstallConversion">—</strong><span>Install confirmation rate</span></div>
    </div>
+   <div class="notice" id="appInstallAnalyticsNotice" role="status">App installation analytics load with website analytics. Active means an installed app launch recorded within the last 24 hours.</div>
    <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
     <div class="summary-tile"><strong id="visitorTotalViews">—</strong><span>Total page views</span></div>
     <div class="summary-tile"><strong id="visitorUniqueTotal">—</strong><span>Unique visitors</span></div>
@@ -2693,13 +2696,16 @@ async function loadVisitorAnalytics(){
   try{
     const [d, appStats]=await Promise.all([api('/api/admin/visitors'),api('/api/admin/app-installs')]);
     const appFmt=v=>Number(v||0).toLocaleString();
-    $('appDownloadUsers').textContent=appFmt(appStats.downloadUsers);
+    $('appDownloadUsers').textContent=appFmt(appStats.downloadAttempts ?? appStats.downloadUsers);
+    $('appInstallAccepted').textContent=appFmt(appStats.installAccepted);
     $('appConfirmedInstalls').textContent=appFmt(appStats.installedDevices);
+    $('appRegisteredDevices').textContent=appFmt(appStats.registeredDevices ?? appStats.installedDevices);
+    $('appActiveDevices24h').textContent=appFmt(appStats.activeDevices24h);
     $('appDownloadsToday').textContent=appFmt(appStats.todayDownloads);
     $('appInstallsToday').textContent=appFmt(appStats.todayInstalls);
-    $('appInstallConversion').textContent=appFmt(appStats.conversionRate)+'%';
+    $('appInstallConversion').textContent=appFmt(appStats.confirmationRate ?? appStats.conversionRate)+'%';
     const appNotice=$('appInstallAnalyticsNotice');
-    if(appNotice)appNotice.textContent=appStats.note||'App installation statistics loaded.';
+    if(appNotice)appNotice.textContent=appStats.note||'Active devices are unique app installations with a standalone launch recorded in the last 24 hours. Browser-confirmed installs are available only on browsers that emit the appinstalled event.';
     const fmt=v=>Number(v||0).toLocaleString();
     $('visitorTotalViews').textContent=fmt(d.totals?.pageViews);
     $('visitorUniqueTotal').textContent=fmt(d.totals?.uniqueVisitors);
@@ -3977,56 +3983,46 @@ header,.site-header,.topbar,.main-header{
   var gate=document.getElementById('bankertipsAppGate');
   var installButton=document.getElementById('btGateInstall');
   var instructions=document.getElementById('btGateInstructions');
-  if(!gate||!installButton||!instructions)return;
   var deferredPrompt=window.__btDeferredInstallPrompt||null;
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var isAndroid=/android/i.test(navigator.userAgent);
-  function showInstructions(message){
-    instructions.innerHTML=message;
-    instructions.classList.add('show');
-    instructions.scrollIntoView({behavior:'smooth',block:'nearest'});
+  var storageKey='bt-pwa-install-id-v1';
+  function getInstallId(){
+    try{var id=localStorage.getItem(storageKey);if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'bt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem(storageKey,id);}return id;}catch(e){return 'session-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);}
   }
+  var installId=getInstallId();
+  var standalone=false;
+  try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}catch(e){}
+  function track(eventName,extra){
+    var payload=Object.assign({event:eventName,installId:installId,standalone:standalone,platform:isIOS?'ios':(isAndroid?'android':'other'),displayMode:standalone?'standalone':'browser',occurredAt:new Date().toISOString()},extra||{});
+    try{return fetch('/api/analytics/app-install',{method:'POST',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(err){console.debug('App analytics delivery failed',err);});}catch(e){return Promise.resolve();}
+  }
+  function showInstructions(message){if(!instructions)return;instructions.innerHTML=message;instructions.classList.add('show');instructions.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function manualInstructions(){
-    if(isIOS) return '<strong>Install on iPhone or iPad</strong><br>1. Open this page in Safari.<br>2. Tap the Share icon.<br>3. Choose <strong>Add to Home Screen</strong>.<br>4. Tap <strong>Add</strong>, then open Banker Tips from your Home Screen.';
-    if(isAndroid) return '<strong>Install Banker Tips on Android</strong><br>1. Open this page in <strong>Google Chrome</strong> (not inside WhatsApp, Facebook or another app).<br>2. Tap Chrome’s menu <strong>⋮</strong>.<br>3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>4. Confirm, then open Banker Tips from your phone’s app screen.<br><br>If neither option appears, Chrome has not marked this website as installable yet.';
+    if(isIOS)return '<strong>Install on iPhone or iPad</strong><br>1. Open this page in Safari.<br>2. Tap the Share icon.<br>3. Choose <strong>Add to Home Screen</strong>.<br>4. Tap <strong>Add</strong>, then open Banker Tips from your Home Screen.';
+    if(isAndroid)return '<strong>Install Banker Tips on Android</strong><br>1. Open this page in <strong>Google Chrome</strong> (not inside WhatsApp, Facebook or another app).<br>2. Tap Chrome’s menu <strong>⋮</strong>.<br>3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>4. Confirm, then open Banker Tips from your phone’s app screen.<br><br>If neither option appears, Chrome has not marked this website as installable yet.';
     return '<strong>Install Banker Tips</strong><br>Open this page in Chrome, Edge or another supported browser. Open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.';
   }
-  window.addEventListener('beforeinstallprompt',function(event){
-    event.preventDefault(); deferredPrompt=event; window.__btDeferredInstallPrompt=event;
-  });
-  function trackAppInstallEvent(eventName){
-    try{fetch('/api/analytics/app-install',{method:'POST',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({event:eventName})}).catch(function(){});}catch(_){}
-  }
+  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferredPrompt=event;window.__btDeferredInstallPrompt=event;});
   window.__btInstallBankerTips=async function(source){
-    trackAppInstallEvent('download_click');
-    var button=source==='header'?document.getElementById('installAppButton'):installButton;
-    if(button)button.disabled=true;
-    try{
-      deferredPrompt=deferredPrompt||window.__btDeferredInstallPrompt||null;
-      if(deferredPrompt){
-        var promptEvent=deferredPrompt;
-        deferredPrompt=null; window.__btDeferredInstallPrompt=null;
-        await promptEvent.prompt();
-        var result=await promptEvent.userChoice;
-        if(result&&result.outcome==='accepted') showInstructions('<strong>Installation accepted.</strong><br>Follow the browser confirmation, then open Banker Tips from your home screen.');
-        else showInstructions('<strong>Installation was cancelled.</strong><br>You can tap the install button again whenever you are ready.');
-      }else{
-        showInstructions(manualInstructions());
-      }
-    }catch(err){
-      console.warn('Banker Tips installation could not start:',err);
-      showInstructions(manualInstructions());
-    }finally{if(button)button.disabled=false;}
+    track('download_click',{source:source||'unknown'});
+    var button=source==='header'?document.getElementById('installAppButton'):installButton;if(button)button.disabled=true;
+    try{deferredPrompt=deferredPrompt||window.__btDeferredInstallPrompt||null;if(deferredPrompt){var promptEvent=deferredPrompt;deferredPrompt=null;window.__btDeferredInstallPrompt=null;await promptEvent.prompt();var result=await promptEvent.userChoice;if(result&&result.outcome==='accepted'){track('install_accepted',{source:source||'unknown'});showInstructions('<strong>Installation accepted.</strong><br>Open Banker Tips from your home screen to register this device as active.');}else{track('install_dismissed',{source:source||'unknown'});showInstructions('<strong>Installation was cancelled.</strong><br>You can tap the install button again whenever you are ready.');}}else{showInstructions(manualInstructions());}}
+    catch(err){console.warn('Banker Tips installation could not start:',err);showInstructions(manualInstructions());}
+    finally{if(button)button.disabled=false;}
   };
-  installButton.addEventListener('click',function(){window.__btInstallBankerTips('gate');});
-  var headerButton=document.getElementById('installAppButton');
-  if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
-  window.addEventListener('appinstalled',function(){
-    trackAppInstallEvent('installed');
-    showInstructions('<strong>Banker Tips is installed.</strong><br>Open it from your phone’s home screen.');
-    installButton.querySelector('span').textContent='App Installed';
-    installButton.disabled=true;
-  });
+  if(installButton)installButton.addEventListener('click',function(){window.__btInstallBankerTips('gate');});
+  var headerButton=document.getElementById('installAppButton');if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
+  window.addEventListener('appinstalled',function(){track('installed');if(installButton){showInstructions('<strong>Banker Tips is installed.</strong><br>Open it from your phone’s home screen.');var label=installButton.querySelector('span');if(label)label.textContent='App Installed';installButton.disabled=true;}});
+  // A standalone launch is the strongest cross-platform signal that the installed PWA actually opened.
+  function recordLaunch(){if(standalone)track('app_launch',{launchSource:'standalone'});}
+  recordLaunch();
+  var heartbeatTimer=null;
+  function heartbeat(){if(!standalone||document.visibilityState!=='visible')return;track('app_heartbeat');}
+  function startHeartbeat(){if(heartbeatTimer)clearInterval(heartbeatTimer);heartbeat();heartbeatTimer=setInterval(heartbeat,5*60*1000);}
+  if(standalone){startHeartbeat();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')startHeartbeat();});window.addEventListener('pageshow',function(){startHeartbeat();});}
+  // Expose a harmless diagnostics snapshot for support/admin troubleshooting.
+  window.__btPwaTracking={getInstallId:function(){return installId;},isStandalone:function(){return standalone;}};
 })();
 </script>
 
