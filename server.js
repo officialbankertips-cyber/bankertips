@@ -981,7 +981,7 @@ app.get("/api/payments/:paymentId/status", requireAuth, async (req, res) => {
     let payment = await Payment.findOne({ _id: req.params.paymentId, user: req.user._id });
     if (!payment) return res.status(404).json({ success: false, message: "Payment not found." });
     const hasProviderIdentifier = Boolean(payment.checkoutRequestId || payment.globalReference || payment.globalTransactionId);
-    const staleVerification = payment.status === "verifying" && Date.now() - new Date(payment.updatedAt || payment.createdAt).getTime() > 2 * 60 * 1000;
+    const staleVerification = payment.status === "verifying" && Date.now() - new Date(payment.updatedAt || payment.createdAt).getTime() > 10 * 60 * 1000;
     if ((payment.status === "pending" || staleVerification) && hasProviderIdentifier) {
       if ((!payment.provider || payment.provider === "kenya_mpesa") && !paymentConfigReady()) return res.status(503).json({ success: false, message: "Payment verification is not configured." });
       const claimFilter = { _id: payment._id, $or: [{ status: "pending" }, ...(staleVerification ? [{ status: "verifying" }] : [])] };
@@ -1561,7 +1561,7 @@ async function sweepGlobalPayments() {
   // The API documentation does not guarantee merchant webhook delivery, so the
   // server independently polls pending Tanzania/Uganda transactions. This keeps
   // activation working even if the customer closes the checkout page.
-  const staleBefore = new Date(Date.now() - 2 * 60 * 1000);
+  const staleBefore = new Date(Date.now() - 10 * 60 * 1000);
   const candidates = await Payment.find({
     country: { $in: ["TZ", "UG"] },
     $and: [
