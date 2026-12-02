@@ -848,16 +848,16 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
     const country = String(req.body.country || "KE").toUpperCase();
     const mobileMoneyProvider = String(req.body.provider || "").toUpperCase();
 
-    if (!["KE", "TZ", "UG", "OTHER"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Tanzania, Uganda or Other." });
+    if (!["KE", "UG", "OTHER"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Uganda or Other." });
     if (!["daily", "weekly", "monthly"].includes(selectedPackage)) return res.status(400).json({ success: false, message: "Choose a valid subscription package before registering." });
     if (!validEmail(email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
     if (typeof password !== "string" || password.length < 10 || password.length > 128) return res.status(400).json({ success: false, message: "Password must be 10–128 characters." });
     if (phoneNumber.length > 30) return res.status(400).json({ success: false, message: "Phone number is too long." });
 
     let normalizedRegistrationPhone = "";
-    if (country === "KE" || country === "TZ" || country === "UG") {
+    if (country === "KE" || country === "UG") {
       normalizedRegistrationPhone = normalizePhoneForCountry(phoneNumber, country);
-      if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: { KE: "Enter a valid Kenyan mobile number.", TZ: "Enter a valid Tanzania mobile number.", UG: "Enter a valid Ugandan mobile number." }[country] });
+      if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : "Ugandan"} mobile number.` });
     } else if (phoneNumber) {
       const genericPhone = phoneNumber.replace(/[\s()-]/g, "");
       if (!/^\+?[1-9]\d{7,14}$/.test(genericPhone)) return res.status(400).json({ success: false, message: "Enter a valid international mobile number or leave it blank." });
@@ -867,7 +867,6 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
       return res.status(400).json({ success: false, message: "The number +254712345678 serves as an example format and cannot be used to register. Please enter your actual mobile number." });
     }
 
-    if (country === "TZ" && !["VODACOM", "YAS", "AIRTEL", "HALOTEL"].includes(mobileMoneyProvider)) return res.status(400).json({ success: false, message: "Select Vodacom, YAS, Airtel or Halotel." });
     const canonicalPhone = normalizedRegistrationPhone ? "+" + normalizedRegistrationPhone : "";
     const [existingEmail, existingPhone] = await Promise.all([
       User.findOne({ email }).collation({ locale: "en", strength: 2 }).select("_id").lean(),
@@ -877,7 +876,7 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
     if (existingPhone) return res.status(409).json({ success: false, code: "PHONE_ALREADY_EXISTS", message: "This mobile number is already registered. Please log in or use a different mobile number." });
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ email, phoneNumber: canonicalPhone, country, mobileMoneyProvider: country === "TZ" ? mobileMoneyProvider : "", passwordHash, role: "user", selectedPackage, isActivated: false, membershipStatus: "pending_approval", vipExpiresAt: null });
+    const user = await User.create({ email, phoneNumber: canonicalPhone, country, mobileMoneyProvider: "", passwordHash, role: "user", selectedPackage, isActivated: false, membershipStatus: "pending_approval", vipExpiresAt: null });
     setSession(res, user);
     res.status(201).json({ success: true, message: "Account created. VIP access remains locked until an administrator activates it.", user: safeUser(user) });
   } catch (err) {
@@ -1522,7 +1521,7 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, async (req, res) => {
             { $and: [
               { $eq: ["$isActivated", true] },
               { $eq: ["$membershipStatus", "active"] },
-              { $gt: ["$vipExpiresAt", now] }
+              { $or: [ { $eq: ["$vipExpiresAt", null] }, { $gt: ["$vipExpiresAt", now] } ] }
             ] }, 1, 0
           ] } }
         } }
