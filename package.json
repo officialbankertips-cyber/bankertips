@@ -1,16 +1,15 @@
 {
-  "name": "banker-tips-platform",
-  "version": "2.0.0",
+  "name": "banker-tips",
+  "version": "1.0.0",
   "private": true,
-  "description": "Banker Tips football predictions platform",
+  "description": "Banker Tips football predictions, VIP memberships and international digital-wallet payments",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check tests/platform-logic.test.js && npm test",
-    "test": "node tests/platform-logic.test.js"
+    "check": "node --check server.js && node --check tests/country-pricing.test.js && node tests/country-pricing.test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=18.18.0"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -21,7 +20,6 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5",
-    "web-push": "^3.6.7"
+    "mongoose": "^8.9.5"
   }
 }

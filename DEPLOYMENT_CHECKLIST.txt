@@ -23,3 +23,13 @@ OPTIMAPAY CREDENTIAL SEPARATION
 [ ] Tanzania + Uganda: TZUG_OPTIMAPAY_ACCOUNT_ID recorded as the shared merchant collection account ID
 [ ] Confirm all credential values belong to the correct OptimaPay merchant account; never reuse Kenya credentials for Tanzania/Uganda
 [ ] Test a low-value payment on each country/network before production
+
+
+CURRENT COUNTRY + WALLET CHECKOUT UPDATE
+[ ] Registration shows Kenya (KES), Uganda (UGX) and Other (USD) only
+[ ] Admin Panel → VIP pricing settings contains Daily / Weekly / Monthly prices for Kenya, Uganda and Other
+[ ] Set the intended USD prices for Other before launch (starter defaults: $2 / $10 / $25)
+[ ] Customer checkout shows Skrill, Eversend and Binance Pay only
+[ ] Verify the existing wallet recipient details are still correct
+[ ] Ensure support team checks wallet receipts and admin approves membership manually
+[ ] Do not describe Skrill, Eversend or Binance as automatic/API-verified payments

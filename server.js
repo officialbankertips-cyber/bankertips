@@ -23,7 +23,8 @@ const OPTIMAPAY_GLOBAL_BASE_URL = "https://global.optimapaybridge.co.ke/api/v2";
 const DEFAULT_VIP_PRICES = Object.freeze({
   KE: Object.freeze({ daily: 250, weekly: 1500, monthly: 3500 }),
   TZ: Object.freeze({ daily: 5000, weekly: 35000, monthly: 75000 }),
-  UG: Object.freeze({ daily: 5000, weekly: 50000, monthly: 110000 })
+  UG: Object.freeze({ daily: 5000, weekly: 50000, monthly: 110000 }),
+  OTHER: Object.freeze({ daily: 2, weekly: 10, monthly: 25 })
 });
 const PACKAGE_DAYS = Object.freeze({ daily: 1, weekly: 7, monthly: 30 });
 const MEMBERSHIP_TIME_ZONE = "Africa/Nairobi";
@@ -88,7 +89,7 @@ const apiLimiter = rateLimit({
 const userSchema = new mongoose.Schema({
   email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
   phoneNumber: { type: String, trim: true, maxlength: 30, default: "" },
-  country: { type: String, enum: ["KE", "TZ", "UG"], default: "KE", index: true },
+  country: { type: String, enum: ["KE", "TZ", "UG", "OTHER"], default: "KE", index: true },
   mobileMoneyProvider: { type: String, default: "" },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["user", "admin"], default: "user", index: true },
@@ -148,8 +149,8 @@ const paymentSchema = new mongoose.Schema({
   package: { type: String, enum: ["daily", "weekly", "monthly"], required: true },
   amount: { type: Number, required: true, min: 1 },
   phone: { type: String, required: true },
-  country: { type: String, enum: ["KE", "TZ", "UG"], default: "KE", index: true },
-  currency: { type: String, enum: ["KES", "TZS", "UGX"], default: "KES" },
+  country: { type: String, enum: ["KE", "TZ", "UG", "OTHER"], default: "KE", index: true },
+  currency: { type: String, enum: ["KES", "TZS", "UGX", "USD"], default: "KES" },
   provider: { type: String, default: "kenya_mpesa" },
   providerCode: { type: String, default: null },
   globalReference: { type: String, default: null },
@@ -204,7 +205,7 @@ async function getVipPrices() {
   const saved = await VipPricing.findOne({ key: "default" }).lean();
   const stored = saved && saved.prices && typeof saved.prices === "object" ? saved.prices : {};
   const result = {};
-  for (const country of ["KE", "TZ", "UG"]) {
+  for (const country of ["KE", "TZ", "UG", "OTHER"]) {
     result[country] = {};
     for (const plan of ["daily", "weekly", "monthly"]) {
       const value = Number(stored?.[country]?.[plan]);
@@ -217,7 +218,7 @@ async function getVipPrices() {
 
 function validateVipPrices(input) {
   const output = {};
-  for (const country of ["KE", "TZ", "UG"]) {
+  for (const country of ["KE", "UG", "OTHER"]) {
     output[country] = {};
     for (const plan of ["daily", "weekly", "monthly"]) {
       const amount = Number(input?.[country]?.[plan]);
@@ -821,12 +822,16 @@ app.get("/api/admin/vip-prices", requireAuth, requireAdmin, async (req, res) => 
 app.put("/api/admin/vip-prices", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
   try {
     const prices = validateVipPrices(req.body?.prices);
+    // Keep the previous Tanzania price schedule for existing Tanzania accounts;
+    // it is no longer offered in registration but remains readable for legacy renewals.
+    const existingPricing = await VipPricing.findOne({ key: "default" }).lean();
+    prices.TZ = existingPricing?.prices?.TZ || DEFAULT_VIP_PRICES.TZ;
     await VipPricing.findOneAndUpdate(
       { key: "default" },
       { $set: { prices }, $setOnInsert: { key: "default" } },
       { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
-    await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for Kenya, Tanzania and Uganda.");
+    await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for Kenya, Uganda and Other (USD).");
     res.set("Cache-Control", "no-store, max-age=0");
     res.json({ success: true, prices, message: "VIP prices updated successfully." });
   } catch (err) {
@@ -843,29 +848,35 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
     const country = String(req.body.country || "KE").toUpperCase();
     const mobileMoneyProvider = String(req.body.provider || "").toUpperCase();
 
-    if (!["KE", "TZ", "UG"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Tanzania or Uganda." });
-    if (country === "TZ" && !["VODACOM", "YAS", "AIRTEL", "HALOTEL"].includes(mobileMoneyProvider)) return res.status(400).json({ success: false, message: "Select your Tanzania mobile-money network." });
+    if (!["KE", "UG", "OTHER"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Uganda or Other." });
     if (!["daily", "weekly", "monthly"].includes(selectedPackage)) return res.status(400).json({ success: false, message: "Choose a valid subscription package before registering." });
     if (!validEmail(email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
     if (typeof password !== "string" || password.length < 10 || password.length > 128) return res.status(400).json({ success: false, message: "Password must be 10–128 characters." });
     if (phoneNumber.length > 30) return res.status(400).json({ success: false, message: "Phone number is too long." });
 
-    const normalizedRegistrationPhone = normalizePhoneForCountry(phoneNumber, country);
-    if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : country === "TZ" ? "Tanzanian" : "Ugandan"} mobile number.` });
+    let normalizedRegistrationPhone = "";
+    if (country === "KE" || country === "UG") {
+      normalizedRegistrationPhone = normalizePhoneForCountry(phoneNumber, country);
+      if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : "Ugandan"} mobile number.` });
+    } else if (phoneNumber) {
+      const genericPhone = phoneNumber.replace(/[\s()-]/g, "");
+      if (!/^\+?[1-9]\d{7,14}$/.test(genericPhone)) return res.status(400).json({ success: false, message: "Enter a valid international mobile number or leave it blank." });
+      normalizedRegistrationPhone = genericPhone.replace(/^\+/, "");
+    }
     if (country === "KE" && normalizedRegistrationPhone === "254712345678") {
       return res.status(400).json({ success: false, message: "The number +254712345678 serves as an example format and cannot be used to register. Please enter your actual mobile number." });
     }
 
-    const canonicalPhone = "+" + normalizedRegistrationPhone;
+    const canonicalPhone = normalizedRegistrationPhone ? "+" + normalizedRegistrationPhone : "";
     const [existingEmail, existingPhone] = await Promise.all([
       User.findOne({ email }).collation({ locale: "en", strength: 2 }).select("_id").lean(),
-      User.findOne({ phoneNumber: canonicalPhone }).select("_id").lean()
+      canonicalPhone ? User.findOne({ phoneNumber: canonicalPhone }).select("_id").lean() : Promise.resolve(null)
     ]);
     if (existingEmail) return res.status(409).json({ success: false, code: "EMAIL_ALREADY_EXISTS", message: "This email address is already registered. Please log in or use a different email address." });
     if (existingPhone) return res.status(409).json({ success: false, code: "PHONE_ALREADY_EXISTS", message: "This mobile number is already registered. Please log in or use a different mobile number." });
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ email, phoneNumber: canonicalPhone, country, mobileMoneyProvider: country === "TZ" ? mobileMoneyProvider : "", passwordHash, role: "user", selectedPackage, isActivated: false, membershipStatus: "pending_approval", vipExpiresAt: null });
+    const user = await User.create({ email, phoneNumber: canonicalPhone, country, mobileMoneyProvider: "", passwordHash, role: "user", selectedPackage, isActivated: false, membershipStatus: "pending_approval", vipExpiresAt: null });
     setSession(res, user);
     res.status(201).json({ success: true, message: "Account created. VIP access remains locked until an administrator activates it.", user: safeUser(user) });
   } catch (err) {
@@ -932,7 +943,7 @@ app.post("/api/membership/renew-package", requireAuth, csrfCheck, async (req, re
     const packageKey = String(req.body.selectedPackage || "").toLowerCase();
     const currentPrices = await getVipPrices();
     const country = String(req.user.country || "KE").toUpperCase();
-    if (!["KE", "TZ", "UG"].includes(country) || !Object.prototype.hasOwnProperty.call(currentPrices[country] || {}, packageKey)) return res.status(400).json({ success: false, message: "Choose a valid VIP package." });
+    if (!["KE", "TZ", "UG", "OTHER"].includes(country) || !Object.prototype.hasOwnProperty.call(currentPrices[country] || {}, packageKey)) return res.status(400).json({ success: false, message: "Choose a valid VIP package." });
     req.user.selectedPackage = packageKey;
     if (req.user.membershipStatus === "active" && req.user.vipExpiresAt && new Date(req.user.vipExpiresAt) <= new Date()) {
       req.user.membershipStatus = "expired"; req.user.isActivated = false;
@@ -1528,6 +1539,7 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, async (req, res) => {
     const countries = {
       KE: { currency: "KES", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 },
       TZ: { currency: "TZS", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 },
+      OTHER: { currency: "USD", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 },
       UG: { currency: "UGX", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 }
     };
     for (const row of userRows) {

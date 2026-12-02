@@ -182,3 +182,10 @@ A collection response (including HTTP 202) is treated as pending, not paid. The 
 Before production use, configure valid OptimaPay credentials and complete provider-side KYC/merchant activation. Test real low-value transactions on each supported rail, including pending, success, failed, cancelled and timeout cases. Confirm the Global Wallet status endpoint's final response fields and Uganda network eligibility with OptimaPay for the merchant account.
 
 
+
+
+## Current country, pricing and digital-wallet checkout (December 2026)
+
+The current frontend registration options are **Kenya (KES)**, **Uganda (UGX)** and **Other (USD)**. Other-country registrations do not require a phone number. Administrators control Daily, Weekly and Monthly prices for all three registration groups in **Admin Panel → VIP pricing settings**. Starter defaults for Other are $2 / $10 / $25 and should be reviewed before launch.
+
+The current customer checkout presents **Skrill, Eversend and Binance Pay** only. These use the wallet recipient details already present in the project and are **manual transfers**: customers send their registered email and transfer receipt to the support WhatsApp channel; an administrator verifies the payment and approves membership. Automatic Skrill, Eversend or Binance API verification is not included. The older OptimaPay endpoints and Tanzania pricing records remain in the backend for legacy compatibility, but Tanzania is not available in new registration. See `COUNTRY-PRICING-AND-PAYMENTS-UPDATE.md` for the current deployment steps.
