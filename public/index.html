@@ -1014,7 +1014,7 @@ img{max-width:100%}
 .country-overview-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:17px 0}
 .country-overview-stats>div{display:flex;flex-direction:column;gap:5px}.country-overview-stats strong{font-size:1.45rem;line-height:1.2}.country-overview-stats span,.country-revenue>span{font-size:.78rem;color:var(--muted,#718096)}
 .country-revenue{background:var(--soft,#f4f7fb);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:5px}.country-revenue strong{font-size:clamp(1.05rem,2vw,1.4rem);overflow-wrap:anywhere}.country-revenue small{font-size:.75rem;color:var(--muted,#718096)}
-.country-ke{border-top:4px solid #15945a}.country-tz{border-top:4px solid #d4a72c}.country-ug{border-top:4px solid #c43b3b}
+.country-ke{border-top:4px solid #15945a}.country-other{border-top:4px solid #d4a72c}.country-ug{border-top:4px solid #c43b3b}
 @media(max-width:760px){.country-overview-grid{grid-template-columns:1fr}.country-overview-card{padding:16px}.country-overview-stats strong{font-size:1.35rem}}
 </style><style id="banker-upgrade-styles">
 .match-centre-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(22px,4vw,36px);border-radius:22px;background:radial-gradient(circle at 90% 20%,#ffffff26,transparent 28%),linear-gradient(125deg,#082b4c,#075985 65%,#0786c5);color:#fff;margin-bottom:16px}.match-centre-hero h1{font-size:clamp(1.65rem,4vw,2.4rem);margin:8px 0}.match-centre-hero p{margin:0;color:#d9efff}.match-centre-ball{width:76px;height:76px;border-radius:23px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff38;font-size:2.5rem}.match-centre-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:15px;margin-bottom:14px}.match-centre-toolbar label{font-weight:800;font-size:.85rem}.match-centre-toolbar input{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}.match-centre-toolbar .subtext{margin-left:auto}.match-centre-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.match-centre-stats>div{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);display:flex;flex-direction:column;gap:4px}.match-centre-stats strong{font-size:1.5rem}.match-centre-stats span{font-size:.78rem;color:var(--muted)}.match-centre-list{display:grid;gap:10px}.match-fixture{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.match-fixture-team{font-weight:800;display:flex;align-items:center;gap:8px;min-width:0}.match-fixture-team:last-child{justify-content:flex-end;text-align:right}.match-fixture-team span{overflow-wrap:anywhere}.match-fixture-centre{text-align:center;min-width:92px}.match-fixture-score{font-size:1.45rem;font-weight:900;letter-spacing:2px}.match-fixture-meta{font-size:.72rem;color:var(--muted);margin-top:5px}.match-status{display:inline-flex;padding:4px 9px;border-radius:99px;background:var(--soft);font-size:.68rem;font-weight:900;text-transform:uppercase}.match-status.live{background:#fee2e2;color:#b91c1c}.match-status.finished{background:#dcfce7;color:#166534}.match-league{font-size:.72rem;color:var(--muted);font-weight:800;margin-bottom:8px}.match-admin-card{margin-top:22px;padding:20px}.match-admin-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.match-admin-form label{font-size:.78rem;font-weight:800;display:grid;gap:6px}.match-admin-form input,.match-admin-form select{width:100%;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.match-admin-actions{display:flex;gap:8px;align-items:center}.match-admin-form .msg{grid-column:1/-1}.push-enabled{color:#15803d!important}@media(max-width:700px){.match-admin-form{grid-template-columns:repeat(2,minmax(0,1fr))}.match-fixture{gap:8px;padding:13px}.match-fixture-centre{min-width:72px}.match-fixture-team{font-size:.82rem}.match-fixture-score{font-size:1.2rem}.match-centre-toolbar .subtext{width:100%;margin-left:0}}@media(max-width:420px){.match-centre-stats{gap:7px}.match-centre-stats>div{padding:12px}.match-centre-stats strong{font-size:1.2rem}.match-admin-form{grid-template-columns:1fr}.match-centre-ball{width:56px;height:56px;font-size:1.8rem}}
@@ -1357,7 +1357,7 @@ html.bt-install-required #bankertipsAppGate{
       <article class="upgrade-plan upgrade-plan-featured" data-upgrade-card="weekly"><span class="upgrade-popular">POPULAR</span><div class="upgrade-plan-top"><span class="upgrade-plan-icon"><i class="fa-solid fa-calendar-week"></i></span><span class="upgrade-plan-duration">7 days</span></div><h4>Weekly VIP</h4><p>More time to follow every premium pick.</p><div class="upgrade-price" id="upgradePriceWeekly">—</div><small class="upgrade-price-note">Seven-day access</small><button class="btn upgrade-action" type="button" data-upgrade-package="weekly">Upgrade to Weekly</button></article>
       <article class="upgrade-plan" data-upgrade-card="monthly"><div class="upgrade-plan-top"><span class="upgrade-plan-icon"><i class="fa-solid fa-crown"></i></span><span class="upgrade-plan-duration">30 days</span></div><h4>Monthly VIP</h4><p>Best for consistent, month-long access.</p><div class="upgrade-price" id="upgradePriceMonthly">—</div><small class="upgrade-price-note">Thirty-day access</small><button class="btn secondary upgrade-action" type="button" data-upgrade-package="monthly">Choose Monthly</button></article>
      </div>
-     <p class="upgrade-footnote"><i class="fa-solid fa-lock"></i> Your selected plan is charged through the existing mobile-money checkout. Membership changes only after payment is verified.</p>
+     <p class="upgrade-footnote"><i class="fa-solid fa-lock"></i> Your selected plan is paid using Skrill, Eversend or Binance Pay. Membership changes only after payment is verified.</p>
      <div class="upgrade-message" id="upgradeMessage" role="status" aria-live="polite"></div>
     </section>
   </div>
@@ -1365,27 +1365,14 @@ html.bt-install-required #bankertipsAppGate{
   <div class="card pad payment-method-card" id="paymentOptionsCard">
    <div class="payment-options-heading"><div><span class="payment-kicker"><i class="fa-solid fa-shield-halved"></i> SECURE CHECKOUT</span><h3>Payment methods</h3><p>Select an available payment option below to view step-by-step checkout instructions.</p></div><span class="payment-lock"><i class="fa-solid fa-lock"></i> Protected</span></div>
    <div class="payment-methods payment-method-grid" role="group" aria-label="Choose a payment method">
-    <button class="pay-method selected" type="button" data-payment-method="mpesa" aria-pressed="true"><span class="method-icon mpesa-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="method-copy"><strong>M-Pesa</strong><small>Mobile money</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
-    <button class="pay-method" type="button" data-payment-method="skrill" aria-pressed="false"><span class="method-icon skrill-icon"><i class="fa-solid fa-wallet"></i></span><span class="method-copy"><strong>Skrill</strong><small>Digital wallet</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
+    <button class="pay-method selected" type="button" data-payment-method="skrill" aria-pressed="true"><span class="method-icon skrill-icon"><i class="fa-solid fa-wallet"></i></span><span class="method-copy"><strong>Skrill</strong><small>Digital wallet</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="eversend" aria-pressed="false"><span class="method-icon eversend-icon"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="method-copy"><strong>Eversend</strong><small>Digital payments</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="binance" aria-pressed="false"><span class="method-icon binance-icon"><i class="fa-brands fa-bitcoin"></i></span><span class="method-copy"><strong>Binance Pay</strong><small>Crypto payments</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
-    <button class="pay-method unavailable" type="button" disabled aria-disabled="true"><span class="method-icon gpay-icon"><i class="fa-brands fa-google-pay"></i></span><span class="method-copy"><strong>Google Pay</strong><small>Express wallet</small></span><span class="method-status soon">Coming soon</span></button>
-    <button class="pay-method unavailable" type="button" disabled aria-disabled="true"><span class="method-icon paypal-icon"><i class="fa-brands fa-paypal"></i></span><span class="method-copy"><strong>PayPal</strong><small>Online wallet</small></span><span class="method-status soon">Coming soon</span></button>
    </div>
-   <div class="checkout-current"><span class="checkout-live-dot"></span><span>CURRENT CHECKOUT</span><strong id="currentCheckoutLabel">M-Pesa</strong></div>
+   <div class="checkout-current"><span class="checkout-live-dot"></span><span>CURRENT CHECKOUT</span><strong id="currentCheckoutLabel">Skrill</strong></div>
 
-   <!-- M-Pesa Checkout View -->
-   <div id="mpesaCheckoutView">
-    <div class="mpesa-panel">
-     <div class="mpesa-brand"><span class="mpesa-logo"><i class="fa-solid fa-mobile-screen-button"></i></span><div><strong>M-Pesa</strong><small>Instant phone prompt</small></div><span class="recommended-label"><i class="fa-solid fa-star"></i> Recommended</span></div>
-     <h3>Pay securely with mobile money</h3><p>Enter your registered mobile-money number. A payment prompt will be sent to your phone.</p>
-    </div>
-    <form id="mpesaPaymentForm" class="mpesa-checkout-form"><div class="form-grid"><div class="field full"><label for="mpesaPhone">M-Pesa phone number</label><div class="phone-input-wrap"><span class="phone-prefix"><i class="fa-solid fa-phone"></i> KE</span><input id="mpesaPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712345678 or 254712345678" required maxlength="20" aria-describedby="mpesaPhoneHelp"></div><small class="subtext" id="mpesaPhoneHelp">Use the mobile-money number that should receive the payment prompt.</small></div><div class="field full" id="checkoutProviderWrap" style="display:none"><label for="checkoutProvider">Tanzania mobile-money network</label><select id="checkoutProvider" class="form-control"><option value="">Select network</option><option value="VODACOM">Vodacom</option><option value="YAS">YAS</option><option value="AIRTEL">Airtel</option><option value="HALOTEL">Halotel</option></select></div><div class="field full"><button class="btn" id="mpesaPayButton" type="submit"><i class="fa-solid fa-lock"></i> Continue with M-Pesa <i class="fa-solid fa-arrow-right"></i></button></div></div></form>
-    <div class="notice" id="mpesaPaymentNotice" role="status" aria-live="polite" style="margin-top:12px">Sign in and select a package to pay. Your VIP access is activated only after the payment is verified.</div><p class="payment-safety-note"><i class="fa-solid fa-shield-halved"></i> Never share your M-Pesa PIN or one-time verification codes with anyone.</p>
-   </div>
-
-   <!-- Manual / Digital Wallet Checkout Views (Skrill, Eversend, Binance Pay) -->
-   <div id="altCheckoutView" class="alt-checkout-view" hidden>
+   <!-- Digital Wallet Checkout Views (Skrill, Eversend, Binance Pay) -->
+   <div id="altCheckoutView" class="alt-checkout-view">
     <div class="alt-pay-banner" id="altPayBanner">
      <div class="alt-pay-header">
       <span class="alt-pay-logo" id="altPayLogo"><i class="fa-solid fa-wallet"></i></span>
@@ -1396,7 +1383,7 @@ html.bt-install-required #bankertipsAppGate{
       <span class="alt-pay-badge"><i class="fa-solid fa-circle-check"></i> Active Method</span>
      </div>
      <h3 id="altPayHeading">Send payment via Skrill</h3>
-     <p id="altPayIntro">Transfer your selected VIP subscription fee to the official Banker Tips Skrill account below, then submit your proof on WhatsApp for instant verification.</p>
+     <p id="altPayIntro">Transfer your selected VIP subscription fee to the official Banker Tips Skrill account below, then submit your proof on WhatsApp for verification.</p>
 
      <div class="alt-detail-box">
       <div class="alt-detail-meta">
@@ -1434,7 +1421,7 @@ html.bt-install-required #bankertipsAppGate{
       </a>
      </div>
     </div>
-    <p class="payment-safety-note"><i class="fa-solid fa-shield-halved"></i> Always double-check the recipient details above before confirming your transfer. VIP access activates immediately upon verification.</p>
+    <p class="payment-safety-note"><i class="fa-solid fa-shield-halved"></i> Always double-check the recipient details above before confirming your transfer. VIP access is activated by an administrator after your payment is checked.</p>
    </div>
   </div>
  </section>
@@ -1447,7 +1434,7 @@ html.bt-install-required #bankertipsAppGate{
    <form id="adminVipPricingForm">
     <div class="vip-price-country-grid">
      <article class="card vip-price-country"><div class="vip-price-country-head"><span class="vip-country-flag">🇰🇪</span><div><h3>Kenya</h3><small>Kenyan Shilling · KES</small></div><span class="vip-country-code">KE</span></div><div class="vip-price-fields"><div class="field"><label for="vipPriceKEdaily">Daily VIP · 1 day</label><div class="vip-price-input"><span>KSh</span><input id="vipPriceKEdaily" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceKEweekly">Weekly VIP · 7 days</label><div class="vip-price-input"><span>KSh</span><input id="vipPriceKEweekly" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceKEmonthly">Monthly VIP · 30 days</label><div class="vip-price-input"><span>KSh</span><input id="vipPriceKEmonthly" type="number" min="1" max="100000000" step="1" required></div></div></div></article>
-     <article class="card vip-price-country"><div class="vip-price-country-head"><span class="vip-country-flag">🇹🇿</span><div><h3>Tanzania</h3><small>Tanzanian Shilling · TZS</small></div><span class="vip-country-code">TZ</span></div><div class="vip-price-fields"><div class="field"><label for="vipPriceTZdaily">Daily VIP · 1 day</label><div class="vip-price-input"><span>TSh</span><input id="vipPriceTZdaily" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceTZweekly">Weekly VIP · 7 days</label><div class="vip-price-input"><span>TSh</span><input id="vipPriceTZweekly" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceTZmonthly">Monthly VIP · 30 days</label><div class="vip-price-input"><span>TSh</span><input id="vipPriceTZmonthly" type="number" min="1" max="100000000" step="1" required></div></div></div></article>
+     <article class="card vip-price-country"><div class="vip-price-country-head"><span class="vip-country-flag">🌍</span><div><h3>Other countries</h3><small>United States Dollar · USD</small></div><span class="vip-country-code">OTHER</span></div><div class="vip-price-fields"><div class="field"><label for="vipPriceOTHERdaily">Daily VIP · 1 day</label><div class="vip-price-input"><span>$</span><input id="vipPriceOTHERdaily" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceOTHERweekly">Weekly VIP · 7 days</label><div class="vip-price-input"><span>$</span><input id="vipPriceOTHERweekly" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceOTHERmonthly">Monthly VIP · 30 days</label><div class="vip-price-input"><span>$</span><input id="vipPriceOTHERmonthly" type="number" min="1" max="100000000" step="1" required></div></div></div></article>
      <article class="card vip-price-country"><div class="vip-price-country-head"><span class="vip-country-flag">🇺🇬</span><div><h3>Uganda</h3><small>Ugandan Shilling · UGX</small></div><span class="vip-country-code">UG</span></div><div class="vip-price-fields"><div class="field"><label for="vipPriceUGdaily">Daily VIP · 1 day</label><div class="vip-price-input"><span>USh</span><input id="vipPriceUGdaily" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceUGweekly">Weekly VIP · 7 days</label><div class="vip-price-input"><span>USh</span><input id="vipPriceUGweekly" type="number" min="1" max="100000000" step="1" required></div></div><div class="field"><label for="vipPriceUGmonthly">Monthly VIP · 30 days</label><div class="vip-price-input"><span>USh</span><input id="vipPriceUGmonthly" type="number" min="1" max="100000000" step="1" required></div></div></div></article>
     </div>
     <div class="vip-pricing-actions"><div class="vip-pricing-hint"><i class="fa-solid fa-circle-info"></i> Enter whole-number amounts. Changes are saved to the database.</div><button class="btn" type="submit" id="vipPricesSave"><i class="fa-solid fa-floppy-disk"></i> Save VIP prices</button></div>
@@ -1526,7 +1513,7 @@ html.bt-install-required #bankertipsAppGate{
    <div class="section-head"><div><h2>Business overview</h2><p>Membership and verified payment activity by country.</p></div><button class="btn secondary small" id="adminOverviewReload"><i class="fa-solid fa-rotate"></i> Refresh overview</button></div>
    <div class="country-overview-grid">
     <article class="country-overview-card country-ke"><div class="country-overview-top"><span class="country-flag">🇰🇪</span><div><h3>Kenya</h3><span>Kenyan Shilling · KES</span></div></div><div class="country-overview-stats"><div><strong id="overviewKEUsers">—</strong><span>Total accounts</span></div><div><strong id="overviewKEVip">—</strong><span>Active VIP</span></div></div><div class="country-revenue"><span>Verified collections</span><strong id="overviewKEPaid">KES 0</strong><small id="overviewKECount">0 completed payments</small></div></article>
-    <article class="country-overview-card country-tz"><div class="country-overview-top"><span class="country-flag">🇹🇿</span><div><h3>Tanzania</h3><span>Tanzanian Shilling · TZS</span></div></div><div class="country-overview-stats"><div><strong id="overviewTZUsers">—</strong><span>Total accounts</span></div><div><strong id="overviewTZVip">—</strong><span>Active VIP</span></div></div><div class="country-revenue"><span>Verified collections</span><strong id="overviewTZPaid">TZS 0</strong><small id="overviewTZCount">0 completed payments</small></div></article>
+    <article class="country-overview-card country-other"><div class="country-overview-top"><span class="country-flag">🌍</span><div><h3>Other countries</h3><span>United States Dollar · USD</span></div></div><div class="country-overview-stats"><div><strong id="overviewOTHERUsers">—</strong><span>Total accounts</span></div><div><strong id="overviewOTHERVip">—</strong><span>Active VIP</span></div></div><div class="country-revenue"><span>Verified collections</span><strong id="overviewOTHERPaid">USD 0</strong><small id="overviewOTHERCount">0 completed payments</small></div></article>
     <article class="country-overview-card country-ug"><div class="country-overview-top"><span class="country-flag">🇺🇬</span><div><h3>Uganda</h3><span>Ugandan Shilling · UGX</span></div></div><div class="country-overview-stats"><div><strong id="overviewUGUsers">—</strong><span>Total accounts</span></div><div><strong id="overviewUGVip">—</strong><span>Active VIP</span></div></div><div class="country-revenue"><span>Verified collections</span><strong id="overviewUGPaid">UGX 0</strong><small id="overviewUGCount">0 completed payments</small></div></article>
    </div>
    <div class="notice" id="overviewNotice">Collections include completed payment records only. Reconcile totals with your provider statements.</div>
@@ -1567,7 +1554,7 @@ html.bt-install-required #bankertipsAppGate{
  <button type="button" data-panel="paymentPanel" id="bottomAccount"><i class="fa-solid fa-user-circle"></i><span>Account</span></button>
 </nav>
 
-<div class="modal registration-modal auth-modal" id="registerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="registerTitle"><div class="modal-box auth-modal-box"><button class="close" data-close="registerModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div class="auth-layout auth-register-layout"><div class="auth-content"><div class="auth-mobile-brand"><span class="auth-mark"><i class="fa-solid fa-crown"></i></span><span>BANKER TIPS <small>VIP MEMBERSHIP</small></span></div><span class="auth-eyebrow">CREATE YOUR ACCOUNT</span><h2 id="registerTitle">Join Banker Tips</h2><p class="auth-intro">Create your account, select your country and VIP plan, then continue to secure mobile-money checkout.</p><div class="reg-step" aria-hidden="true"><span class="active"></span><span class="active"></span><span></span></div><form id="registerForm"><input type="hidden" id="selectedPackage" value=""><input type="hidden" id="regCountry" value="KE"><div class="field"><label for="regCountrySelect">Select your country</label><select id="regCountrySelect" class="form-control" required><option value="KE">🇰🇪 Kenya · KES</option><option value="TZ">🇹🇿 Tanzania · TZS</option><option value="UG">🇺🇬 Uganda · UGX</option></select></div><div class="reg-price-note" id="regCountryNote"><i class="fa-solid fa-shield-halved"></i> Kenya checkout · Secure M-Pesa payment</div><div class="field"><label for="regPhone" id="regPhoneLabel">M-Pesa phone number</label><input type="tel" id="regPhone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0712345678 or 254712345678" required><small class="subtext" id="regPhoneHelp">Enter a Kenyan Safaricom number, e.g. 0712345678.</small></div><div class="field" id="regProviderWrap" style="display:none;margin-top:12px"><label for="regProvider">Tanzania mobile-money network</label><select id="regProvider" class="form-control"><option value="">Select network</option><option value="VODACOM">Vodacom</option><option value="YAS">YAS</option><option value="AIRTEL">Airtel</option><option value="HALOTEL">Halotel</option></select><small class="subtext">Choose the network registered to the mobile number.</small></div><div class="field" style="margin-top:15px"><label>Choose your VIP package</label></div><div class="reg-plan-grid"><button type="button" class="reg-plan" data-reg-package="daily"><strong>Daily VIP</strong><small data-package-price="daily">KSh 250</small><small>1 day</small></button><button type="button" class="reg-plan" data-reg-package="weekly"><strong>Weekly VIP</strong><small data-package-price="weekly">KSh 1,500</small><small>7 days</small></button><button type="button" class="reg-plan" data-reg-package="monthly"><strong>Monthly VIP</strong><small data-package-price="monthly">KSh 3,500</small><small>30 days</small></button></div><div class="reg-price-note" id="regPriceNote"><i class="fa-solid fa-circle-info"></i> Choose a package to see your subscription selection before checkout.</div><div class="field" style="margin-top:14px"><label for="regEmail">Email address</label><input type="email" id="regEmail" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div><div class="field" style="margin-top:12px"><label for="regPassword">Create password</label><input type="password" id="regPassword" autocomplete="new-password" minlength="10" maxlength="128" placeholder="At least 10 characters" required><span class="subtext">Use at least 10 characters.</span></div><button class="btn auth-submit" type="submit" id="registerSubmit"><i class="fa-solid fa-arrow-right"></i> Create account &amp; continue to payment</button><div class="msg" id="registerMessage" role="status"></div><div class="flow-footnote"><i class="fa-solid fa-lock"></i><span>Your VIP access stays locked until payment is verified. Never share your mobile-money PIN.</span></div></form><p class="auth-switch-mobile">Already have an account? <button type="button" data-switch-auth="login">Sign in</button></p></div><aside class="auth-side auth-side-register"><div class="auth-side-content"><span class="auth-side-icon"><i class="fa-solid fa-trophy"></i></span><span class="auth-eyebrow">SMARTER FOOTBALL INSIGHTS</span><h2>Make every pick count.</h2><p>Unlock premium football predictions, membership updates and your VIP account in one place.</p><div class="auth-benefit"><i class="fa-solid fa-circle-check"></i> Exclusive VIP selections</div><div class="auth-benefit"><i class="fa-solid fa-shield-halved"></i> Secure mobile-money checkout</div><div class="auth-benefit"><i class="fa-solid fa-clock"></i> Clear membership validity</div><div class="auth-side-bottom">Already a member? <button type="button" data-switch-auth="login">Sign in</button></div></div></aside></div></div></div>
+<div class="modal registration-modal auth-modal" id="registerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="registerTitle"><div class="modal-box auth-modal-box"><button class="close" data-close="registerModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div class="auth-layout auth-register-layout"><div class="auth-content"><div class="auth-mobile-brand"><span class="auth-mark"><i class="fa-solid fa-crown"></i></span><span>BANKER TIPS <small>VIP MEMBERSHIP</small></span></div><span class="auth-eyebrow">CREATE YOUR ACCOUNT</span><h2 id="registerTitle">Join Banker Tips</h2><p class="auth-intro">Create your account, select your country and VIP plan, then continue to secure digital-wallet checkout.</p><div class="reg-step" aria-hidden="true"><span class="active"></span><span class="active"></span><span></span></div><form id="registerForm"><input type="hidden" id="selectedPackage" value=""><input type="hidden" id="regCountry" value="KE"><div class="field"><label for="regCountrySelect">Select your country</label><select id="regCountrySelect" class="form-control" required><option value="KE">🇰🇪 Kenya · KES</option><option value="UG">🇺🇬 Uganda · UGX</option><option value="OTHER">🌍 Other · USD</option></select></div><div class="reg-price-note" id="regCountryNote"><i class="fa-solid fa-shield-halved"></i> Kenya · Prices in KES · Skrill, Eversend or Binance Pay</div><div class="field" id="regPhoneWrap"><label for="regPhone" id="regPhoneLabel">Mobile number (optional for wallet checkout)</label><input type="tel" id="regPhone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0712345678 or 254712345678"><small class="subtext" id="regPhoneHelp">Enter your mobile number.</small></div><div class="field" style="margin-top:15px"><label>Choose your VIP package</label></div><div class="reg-plan-grid"><button type="button" class="reg-plan" data-reg-package="daily"><strong>Daily VIP</strong><small data-package-price="daily">KSh 250</small><small>1 day</small></button><button type="button" class="reg-plan" data-reg-package="weekly"><strong>Weekly VIP</strong><small data-package-price="weekly">KSh 1,500</small><small>7 days</small></button><button type="button" class="reg-plan" data-reg-package="monthly"><strong>Monthly VIP</strong><small data-package-price="monthly">KSh 3,500</small><small>30 days</small></button></div><div class="reg-price-note" id="regPriceNote"><i class="fa-solid fa-circle-info"></i> Choose a package to see your subscription selection before checkout.</div><div class="field" style="margin-top:14px"><label for="regEmail">Email address</label><input type="email" id="regEmail" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div><div class="field" style="margin-top:12px"><label for="regPassword">Create password</label><input type="password" id="regPassword" autocomplete="new-password" minlength="10" maxlength="128" placeholder="At least 10 characters" required><span class="subtext">Use at least 10 characters.</span></div><button class="btn auth-submit" type="submit" id="registerSubmit"><i class="fa-solid fa-arrow-right"></i> Create account &amp; continue to payment</button><div class="msg" id="registerMessage" role="status"></div><div class="flow-footnote"><i class="fa-solid fa-lock"></i><span>Your VIP access stays locked until payment is verified. Never share your wallet password or verification code.</span></div></form><p class="auth-switch-mobile">Already have an account? <button type="button" data-switch-auth="login">Sign in</button></p></div><aside class="auth-side auth-side-register"><div class="auth-side-content"><span class="auth-side-icon"><i class="fa-solid fa-trophy"></i></span><span class="auth-eyebrow">SMARTER FOOTBALL INSIGHTS</span><h2>Make every pick count.</h2><p>Unlock premium football predictions, membership updates and your VIP account in one place.</p><div class="auth-benefit"><i class="fa-solid fa-circle-check"></i> Exclusive VIP selections</div><div class="auth-benefit"><i class="fa-solid fa-shield-halved"></i> Secure digital-wallet checkout</div><div class="auth-benefit"><i class="fa-solid fa-clock"></i> Clear membership validity</div><div class="auth-side-bottom">Already a member? <button type="button" data-switch-auth="login">Sign in</button></div></div></aside></div></div></div>
 
 <div class="modal auth-modal" id="loginModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="loginTitle"><div class="modal-box auth-modal-box"><button class="close" data-close="loginModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div class="auth-layout auth-login-layout"><aside class="auth-side auth-side-login"><div class="auth-side-content"><span class="auth-side-icon"><i class="fa-solid fa-futbol"></i></span><span class="auth-eyebrow">WELCOME BACK</span><h2>Your next winning insight starts here.</h2><p>Sign in to manage your membership and access premium tips when your VIP payment is verified.</p><div class="auth-benefit"><i class="fa-solid fa-bolt"></i> Daily football insights</div><div class="auth-benefit"><i class="fa-solid fa-user-shield"></i> Personal member dashboard</div><div class="auth-side-bottom">New to Banker Tips? <button type="button" data-switch-auth="register">Create account</button></div></div></aside><div class="auth-content"><div class="auth-mobile-brand"><span class="auth-mark"><i class="fa-solid fa-crown"></i></span><span>BANKER TIPS <small>MEMBER ACCESS</small></span></div><span class="auth-eyebrow">MEMBER SIGN IN</span><h2 id="loginTitle">Welcome back</h2><p class="auth-intro">Sign in to check your membership status and manage your VIP access.</p><form id="loginForm"><div class="field"><label for="loginEmail">Email address or mobile number</label><input type="text" id="loginEmail" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@example.com or 0712345678" required><small class="subtext">Use the email address or mobile number registered to your account.</small></div><div class="field" style="margin-top:14px"><label for="loginPassword">Password</label><input type="password" id="loginPassword" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required></div><button class="btn auth-submit" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Sign in securely</button><div class="msg" id="loginMessage" role="status"></div></form><p class="auth-switch-mobile">Don't have an account? <button type="button" data-switch-auth="register">Create one</button></p><div class="auth-security-note"><i class="fa-solid fa-lock"></i> Your account is protected with secure sign-in.</div></div></div></div></div><div class="modal" id="renewModal" role="dialog" aria-modal="true" aria-labelledby="renewTitle"><div class="modal-box" style="max-width:520px"><button class="close" data-close="renewModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div style="width:58px;height:58px;border-radius:18px;background:#fff7df;color:#b77908;display:grid;place-items:center;font-size:1.5rem;margin-bottom:16px"><i class="fa-solid fa-crown"></i></div><span class="eyebrow">BANKER TIPS VIP MEMBERSHIP</span><h2 id="renewTitle">Your VIP subscription needs renewal</h2><p>Your membership has expired or is awaiting approval, so premium tips are currently locked. Choose a plan below to continue to payment. Access returns after the payment is successfully verified.</p><div style="display:grid;gap:10px;margin:18px 0"><button class="btn choose-package" data-package="daily" id="renewPriceDaily"><i class="fa-solid fa-bolt"></i> Renew Daily VIP · KSh 250</button><button class="btn choose-package" data-package="weekly" id="renewPriceWeekly"><i class="fa-solid fa-calendar-week"></i> Renew Weekly VIP · KSh 1,500</button><button class="btn choose-package" data-package="monthly" id="renewPriceMonthly"><i class="fa-solid fa-crown"></i> Renew Monthly VIP · KSh 3,500</button></div><div class="notice"><i class="fa-solid fa-lock"></i> Secure checkout · No access is granted from a pending payment.</div></div></div>
 <div class="modal" id="vipModal" role="dialog" aria-modal="true" aria-labelledby="vipTitle"><div class="modal-box"><button class="close" data-close="vipModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><h2 id="vipTitle">Unlock VIP tips</h2><p>Sign in to access today's Premium Tips.</p><button class="btn" id="vipLoginButton"><i class="fa-solid fa-right-to-bracket"></i> Login to verify access</button><div class="msg" id="vipMessage" role="status"></div></div></div>
@@ -1980,7 +1967,7 @@ document.addEventListener('click',function(event){
   const plan=upgradeButton.dataset.upgradePackage;
   if(!['daily','weekly','monthly'].includes(plan))return;
   const message=$('upgradeMessage');
-  if(message){message.textContent=currentUser&&currentUser.selectedPackage===plan?'This is already your selected package. You can continue to secure checkout if you need to complete or retry payment.':'Selected '+packageLabel(plan)+'. Continue to secure mobile-money checkout to confirm your subscription.';message.classList.add('show');}
+  if(message){message.textContent=currentUser&&currentUser.selectedPackage===plan?'This is already your selected package. You can continue to secure checkout if you need to complete or retry payment.':'Selected '+packageLabel(plan)+'. Continue to secure digital-wallet checkout to confirm your subscription.';message.classList.add('show');}
   beginRegistration(plan);
 });
 async function beginRegistration(packageKey){
@@ -1998,18 +1985,18 @@ async function beginRegistration(packageKey){
 }
 const countryPackagePrices={
   KE:{currency:'KES',symbol:'KSh',locale:'en-KE',prices:{daily:250,weekly:1500,monthly:3500}},
-  TZ:{currency:'TZS',symbol:'TSh',locale:'sw-TZ',prices:{daily:5000,weekly:35000,monthly:75000}},
-  UG:{currency:'UGX',symbol:'USh',locale:'en-UG',prices:{daily:5000,weekly:50000,monthly:110000}}
+  UG:{currency:'UGX',symbol:'USh',locale:'en-UG',prices:{daily:5000,weekly:50000,monthly:110000}},
+  OTHER:{currency:'USD',symbol:'$',locale:'en-US',prices:{daily:2,weekly:10,monthly:25}}
 };
 function applyVipPrices(prices){
-  for(const country of ['KE','TZ','UG'])for(const plan of ['daily','weekly','monthly']){
+  for(const country of ['KE','UG','OTHER'])for(const plan of ['daily','weekly','monthly']){
     const amount=Number(prices?.[country]?.[plan]);
     if(Number.isSafeInteger(amount)&&amount>0)countryPackagePrices[country].prices[plan]=amount;
   }
   renderPublicVipPrices();updateRegistrationFlow();updatePaymentUI();
 }
 function renderUpgradePlans(){
-  const country=activeCountry(),cfg=countryPackagePrices[country]||countryPackagePrices.KE;
+  const country=activeCountry(),cfg=countryPackagePrices[country]||(country==='TZ'?countryPackagePrices.UG:countryPackagePrices.KE);
   const ids={daily:'upgradePriceDaily',weekly:'upgradePriceWeekly',monthly:'upgradePriceMonthly'};
   for(const plan of ['daily','weekly','monthly']){
     const price=$(ids[plan]);if(price)price.textContent=formatCountryAmount(country,cfg.prices[plan]);
@@ -2024,52 +2011,43 @@ function renderUpgradePlans(){
   }
 }
 function renderPublicVipPrices(){
-  const displayCountry=activeCountry(),displayPrices=countryPackagePrices[displayCountry].prices;
+  const displayCountry=activeCountry()==='TZ'?'UG':activeCountry(),displayPrices=countryPackagePrices[displayCountry].prices;
   const publicLabels={daily:'publicPriceDaily',weekly:'publicPriceWeekly',monthly:'publicPriceMonthly'};
   const renewLabels={daily:'renewPriceDaily',weekly:'renewPriceWeekly',monthly:'renewPriceMonthly'};
   for(const plan of ['daily','weekly','monthly']){
     const amount=formatCountryAmount(displayCountry,displayPrices[plan]);
     const card=$(publicLabels[plan]);if(card)card.innerHTML=amount+' <span>/ '+(plan==='daily'?'daily access':plan==='weekly'?'7-day access':'30-day access')+'</span>';
-    const renew=$(renewLabels[plan]);if(renew){const icon=plan==='daily'?'fa-bolt':plan==='weekly'?'fa-calendar-week':'fa-crown';const country=activeCountry();const renewAmount=formatCountryAmount(country,countryPackagePrices[country].prices[plan]);renew.innerHTML='<i class="fa-solid '+icon+'"></i> Renew '+packageLabel(plan)+' · '+renewAmount;}
+    const renew=$(renewLabels[plan]);if(renew){const icon=plan==='daily'?'fa-bolt':plan==='weekly'?'fa-calendar-week':'fa-crown';const country=activeCountry()==='TZ'?'UG':activeCountry();const renewAmount=formatCountryAmount(country,countryPackagePrices[country].prices[plan]);renew.innerHTML='<i class="fa-solid '+icon+'"></i> Renew '+packageLabel(plan)+' · '+renewAmount;}
   }
   renderUpgradePlans();
 }
 async function loadVipPricing(){try{const data=await api('/api/pricing');if(data.prices)applyVipPrices(data.prices);}catch(err){console.warn('VIP pricing could not be refreshed:',err.message);}}
-function readVipPricingForm(){const prices={};for(const country of ['KE','TZ','UG']){prices[country]={};for(const plan of ['daily','weekly','monthly']){const field=$('vipPrice'+country+plan);prices[country][plan]=Number(field?.value);}}return prices;}
+function readVipPricingForm(){const prices={};for(const country of ['KE','UG','OTHER']){prices[country]={};for(const plan of ['daily','weekly','monthly']){const field=$('vipPrice'+country+plan);prices[country][plan]=Number(field?.value);}}return prices;}
 async function loadAdminVipPricing(){
   const form=$('adminVipPricingForm');if(!form)return;const reload=$('vipPricesReload');if(reload)reload.disabled=true;
-  try{const data=await api('/api/admin/vip-prices');if(data.prices){applyVipPrices(data.prices);for(const country of ['KE','TZ','UG'])for(const plan of ['daily','weekly','monthly']){const field=$('vipPrice'+country+plan);if(field)field.value=data.prices[country][plan];}hideMessage('vipPricesMessage');}}
+  try{const data=await api('/api/admin/vip-prices');if(data.prices){applyVipPrices(data.prices);for(const country of ['KE','UG','OTHER'])for(const plan of ['daily','weekly','monthly']){const field=$('vipPrice'+country+plan);if(field)field.value=data.prices[country][plan];}hideMessage('vipPricesMessage');}}
   catch(err){showMessage('vipPricesMessage',err.message||'Could not load VIP pricing settings.','error');}
   finally{if(reload)reload.disabled=false;}
 }
 async function saveAdminVipPricing(event){
   event.preventDefault();const button=$('vipPricesSave');if(button)button.disabled=true;hideMessage('vipPricesMessage');
-  try{const prices=readVipPricingForm();for(const country of ['KE','TZ','UG'])for(const plan of ['daily','weekly','monthly']){const amount=prices[country][plan];if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)throw new Error('All VIP prices must be whole numbers between 1 and 100,000,000.');}
+  try{const prices=readVipPricingForm();for(const country of ['KE','UG','OTHER'])for(const plan of ['daily','weekly','monthly']){const amount=prices[country][plan];if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)throw new Error('All VIP prices must be whole numbers between 1 and 100,000,000.');}
     const data=await api('/api/admin/vip-prices',{method:'PUT',body:JSON.stringify({prices})});applyVipPrices(data.prices||prices);showMessage('vipPricesMessage','VIP prices saved successfully. Website package cards, registration and new payment checkouts now use the updated amounts.','ok');
   }catch(err){showMessage('vipPricesMessage',err.message||'Could not save VIP prices.','error');}
   finally{if(button)button.disabled=false;}
 }
 const packagePrices=countryPackagePrices.KE.prices;
-function activeCountry(){return ['KE','TZ','UG'].includes(String(currentUser?.country||'KE').toUpperCase())?String(currentUser?.country||'KE').toUpperCase():'KE';}
-function formatCountryAmount(country,amount){const cfg=countryPackagePrices[country]||countryPackagePrices.KE;return `${cfg.symbol} ${Number(amount).toLocaleString(cfg.locale)}`;}
+function activeCountry(){const c=String(currentUser?.country||'KE').toUpperCase();return ['KE','UG','OTHER','TZ'].includes(c)?c:'KE';}
+function formatCountryAmount(country,amount){const cfg=countryPackagePrices[country]||(country==='TZ'?countryPackagePrices.UG:countryPackagePrices.KE);return `${cfg.symbol} ${Number(amount).toLocaleString(cfg.locale)}`;}
 function updatePaymentUI(){
-  const country=activeCountry(),cfg=countryPackagePrices[country],input=$('mpesaPhone'),notice=$('mpesaPaymentNotice');
-  const prefix=document.querySelector('.phone-prefix'),label=document.querySelector('label[for="mpesaPhone"]'),help=$('mpesaPhoneHelp'),providerWrap=$('checkoutProviderWrap'),provider=$('checkoutProvider');
-  const title=document.querySelector('.mpesa-brand strong'),subtitle=document.querySelector('.mpesa-brand small'),heading=document.querySelector('.mpesa-panel h3'),description=document.querySelector('.mpesa-panel>p'),current=document.querySelector('.checkout-current strong'),payButton=$('mpesaPayButton');
-  const countryMeta={KE:{flag:'🇰🇪',name:'Kenya',method:'M-Pesa',prefix:'KE',placeholder:'0712345678 or 254712345678'},TZ:{flag:'🇹🇿',name:'Tanzania',method:'Mobile Money',prefix:'TZ',placeholder:'0712345678 or 255712345678'},UG:{flag:'🇺🇬',name:'Uganda',method:'Mobile Money',prefix:'UG',placeholder:'0772000000 or 256772000000'}}[country];
-  if(input){input.placeholder=countryMeta.placeholder;if(currentUser&&!input.value)input.value=currentUser.phoneNumber||'';}
-  if(prefix)prefix.innerHTML='<i class="fa-solid fa-phone"></i> '+countryMeta.prefix;
-  if(label)label.textContent=country==='KE'?'M-Pesa phone number':'Mobile-money phone number';
-  if(help)help.textContent=country==='KE'?'Use the Safaricom number that should receive the payment prompt.':country==='TZ'?'Enter your Tanzania mobile-money number and select its network.':'Enter your Uganda MTN or Airtel Money number.';
-  if(providerWrap)providerWrap.style.display=country==='TZ'?'':'none';
-  if(provider && currentUser?.mobileMoneyProvider)provider.value=currentUser.mobileMoneyProvider;
-  if(title)title.textContent=countryMeta.method;if(subtitle)subtitle.textContent='Secure phone payment prompt';if(heading)heading.textContent='Pay securely with '+countryMeta.method;if(current)current.textContent=countryMeta.method;
-  if(description)description.textContent=country==='TZ'?'Enter your Tanzania number and select Vodacom, YAS, Airtel or Halotel. A payment prompt will be sent to your phone.':country==='UG'?'Enter your Uganda MTN or Airtel Money number. A payment prompt will be sent to your phone.':'Enter your Safaricom number below. A payment prompt will be sent to your phone.';
-  if(payButton)payButton.innerHTML='<i class="fa-solid fa-lock"></i> Continue with '+countryMeta.method+' <i class="fa-solid fa-arrow-right"></i>';
-  if(!notice)return;
-  if(!currentUser){notice.textContent='Sign in or register with a selected package before starting payment.';return;}
-  const amount=cfg.prices[currentUser.selectedPackage];
-  notice.textContent=amount?`Selected package: ${packageLabel(currentUser.selectedPackage)} — ${formatCountryAmount(country,amount)}. Complete the payment prompt on your phone.`:'You have not selected a VIP package.';
+  const country=activeCountry()==='TZ'?'UG':activeCountry();
+  const cfg=countryPackagePrices[country]||countryPackagePrices.KE;
+  const notice=$('mpesaPaymentNotice');
+  if(notice){
+    if(!currentUser) notice.textContent='Sign in or register with a selected package, then choose Skrill, Eversend or Binance Pay.';
+    else {const amount=cfg.prices[currentUser.selectedPackage];notice.textContent=amount?`Selected package: ${packageLabel(currentUser.selectedPackage)} — ${formatCountryAmount(country,amount)}. Complete the transfer using your chosen digital wallet and submit payment proof for verification.`:'You have not selected a VIP package.';}
+  }
+  if(typeof window.refreshBankerWalletCheckout==='function')window.refreshBankerWalletCheckout();
 }
 async function handleMpesaPayment(event){
   event.preventDefault();
@@ -2092,10 +2070,10 @@ async function handleMpesaPayment(event){
       const payment=result.payment||{};
       if(payment.status==='completed'){currentUser=result.user||currentUser;updateAccountUI();updatePaymentUI();notice.textContent=`Payment confirmed${payment.transactionCode?` (reference ${payment.transactionCode})`:''}. Your ${packageLabel(payment.package)} membership is now active.`;setPanel('premiumPanel');await loadPremium();return;}
       if(payment.status==='failed'||payment.status==='verification_error'){notice.textContent=payment.message||'Payment could not be verified. If money was deducted, contact support with your transaction reference.';return;}
-      notice.textContent=`Payment status: ${payment.status==='verifying'?'checking with OptimaPay':'waiting for your mobile-money PIN / confirmation'} (${attempt+1}/24).`;
+      notice.textContent=`Payment status: ${payment.status==='verifying'?'checking with OptimaPay':'waiting for your wallet transfer receipt / confirmation'} (${attempt+1}/24).`;
     }
     notice.textContent='Final confirmation has not arrived yet. Do not initiate another payment if you already approved the prompt; check again shortly.';
-  }catch(err){notice.textContent=err.message||'Could not start the mobile-money payment.';}
+  }catch(err){notice.textContent=err.message||'Could not start the legacy mobile-money payment.';}
   finally{button.disabled=false;}
 }
 
@@ -2108,53 +2086,49 @@ async function handleRegister(event) {
   event.preventDefault(); hideMessage('registerMessage');
   const email=$('regEmail').value.trim(), rawPhone=$('regPhone').value.trim(), password=$('regPassword').value;
   const selectedPackage=String($('selectedPackage')?.value || registrationPackage || '').toLowerCase();
-  const country=String($('regCountrySelect')?.value||'KE').toUpperCase(),provider=country==='TZ'?String($('regProvider')?.value||'').toUpperCase():'';
+  const country=String($('regCountrySelect')?.value||'KE').toUpperCase();
+  if(!['KE','UG','OTHER'].includes(country))return showMessage('registerMessage','Choose Kenya, Uganda or Other.','error');
   if(!['daily','weekly','monthly'].includes(selectedPackage)) return showMessage('registerMessage','Please select a VIP subscription package.','error');
   if(password.length<10) return showMessage('registerMessage','Use a password with at least 10 characters.','error');
-  if(country==='TZ'&&!['VODACOM','YAS','AIRTEL','HALOTEL'].includes(provider))return showMessage('registerMessage','Select your Tanzania mobile-money network.','error');
-  let digits=rawPhone.replace(/[\s()+-]/g,'');if(digits.startsWith('+'))digits=digits.slice(1);
-  const phonePatterns={KE:/^(?:0[17]\d{8}|254[17]\d{8})$/,TZ:/^(?:0[67]\d{8}|255[67]\d{8})$/,UG:/^(?:0[37]\d{8}|256[37]\d{8})$/};
-  if(!phonePatterns[country].test(digits))return showMessage('registerMessage',country==='KE'?'Enter a valid Kenyan mobile number.':country==='TZ'?'Enter a valid Tanzania mobile number.':'Enter a valid Uganda MTN or Airtel number.','error');
-  const prefix={KE:'254',TZ:'255',UG:'256'}[country];const phoneNumber='+'+(digits.startsWith('0')?prefix+digits.slice(1):digits);
-
-
-
-
-
-
+  let phoneNumber='';
+  if(country==='KE'||country==='UG'){
+    let digits=rawPhone.replace(/[\s()+-]/g,'');
+    const phonePatterns={KE:/^(?:0[17]\d{8}|254[17]\d{8})$/,UG:/^(?:0[37]\d{8}|256[37]\d{8})$/};
+    if(!phonePatterns[country].test(digits))return showMessage('registerMessage',country==='KE'?'Enter a valid Kenyan mobile number.':'Enter a valid Uganda MTN or Airtel number.','error');
+    const prefix={KE:'254',UG:'256'}[country];phoneNumber='+'+(digits.startsWith('0')?prefix+digits.slice(1):digits);
+  } else if(rawPhone){
+    const compact=rawPhone.replace(/[\s()-]/g,'');
+    if(!/^\+?[1-9]\d{7,14}$/.test(compact))return showMessage('registerMessage','Enter a valid international mobile number or leave it blank.','error');
+    phoneNumber=compact.startsWith('+')?compact:'+'+compact;
+  }
   const submit=$('registerSubmit'); submit.disabled=true; submit.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Creating your account…';
   try {
-    const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email,phoneNumber,password,selectedPackage,country,provider})});
+    const data=await api('/api/auth/register',{method:'POST',body:JSON.stringify({email,phoneNumber,password,selectedPackage,country})});
     currentUser=data.user||null; updateAccountUI(); $('registerForm').reset();
     closeModal('registerModal'); if(window.navigateBankerTips) window.navigateBankerTips('/checkout'); else setPanel('paymentPanel'); updatePaymentUI();
-    const phone=$('mpesaPhone'); if(phone) phone.value=phoneNumber;
-    const note=$('mpesaPaymentNotice'); if(note) note.textContent='Account created. Your '+packageLabel(selectedPackage)+' is selected. Complete the '+(country==='KE'?'M-Pesa':country==='TZ'?'Tanzania mobile-money':'Uganda mobile-money')+' prompt; VIP access activates only after verified payment.';
-
-
-
-
-
-
-
+    const phoneField=$('mpesaPhone'); if(phoneField) phoneField.value=phoneNumber;
+    const note=$('mpesaPaymentNotice'); if(note) note.textContent='Account created. Your '+packageLabel(selectedPackage)+' is selected. Choose Skrill, Eversend or Binance Pay and follow the transfer instructions. VIP access activates after payment verification.';
+    if(typeof selectPaymentMethod==='function')selectPaymentMethod('skrill');
   } catch(e) { showMessage('registerMessage',e.message,'error'); }
   finally { submit.disabled=false; submit.innerHTML='<i class="fa-solid fa-arrow-right"></i> Create account & continue to payment'; }
 }
 function updateRegistrationFlow(){
   const country=String($('regCountrySelect')?.value||'KE').toUpperCase(),cfg=countryPackagePrices[country]||countryPackagePrices.KE;
   const countryField=$('regCountry');if(countryField)countryField.value=country;
-  const meta={KE:{note:'Kenya checkout · Secure M-Pesa payment',label:'M-Pesa phone number',placeholder:'0712345678 or 254712345678',help:'Enter a Kenyan Safaricom number, e.g. 0712345678.'},TZ:{note:'Tanzania checkout · TZS mobile-money payment',label:'Mobile-money phone number',placeholder:'0712345678 or 255712345678',help:'Enter a Tanzania mobile-money number in local or international format.'},UG:{note:'Uganda checkout · UGX mobile-money payment',label:'Mobile-money phone number',placeholder:'0772000000 or 256772000000',help:'Enter your Uganda MTN or Airtel Money number.'}}[country];
+  const meta={KE:{note:'Kenya · Prices in KES · Pay using Skrill, Eversend or Binance Pay',label:'Mobile number (optional for wallet checkout)',placeholder:'0712345678 or 254712345678',help:'Enter a Kenyan number if you want it saved to your account.'},UG:{note:'Uganda · Prices in UGX · Pay using Skrill, Eversend or Binance Pay',label:'Mobile number (optional for wallet checkout)',placeholder:'0772000000 or 256772000000',help:'Enter a Uganda number if you want it saved to your account.'},OTHER:{note:'International registration · All prices and payments in USD',label:'Mobile number (optional)',placeholder:'+1 555 123 4567',help:'A phone number is optional for Other countries.'}}[country];
   const noteCountry=$('regCountryNote');if(noteCountry)noteCountry.innerHTML='<i class="fa-solid fa-shield-halved"></i> '+meta.note;
-  const phone=$('regPhone');if(phone)phone.placeholder=meta.placeholder;
+  const phone=$('regPhone');if(phone){phone.placeholder=meta.placeholder;phone.required=country!=='OTHER';}
+  const phoneWrap=$('regPhoneWrap');if(phoneWrap)phoneWrap.style.display='';
   const label=$('regPhoneLabel');if(label)label.textContent=meta.label;
   const help=$('regPhoneHelp');if(help)help.textContent=meta.help;
-  const providerWrap=$('regProviderWrap');if(providerWrap)providerWrap.style.display=country==='TZ'?'':'none';
+  const providerWrap=$('regProviderWrap');if(providerWrap)providerWrap.style.display='none';
   document.querySelectorAll('[data-reg-package]').forEach(button=>{
     const selected=button.dataset.regPackage===registrationPackage;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));
     const price=button.querySelector('[data-package-price]');if(price)price.textContent=formatCountryAmount(country,cfg.prices[button.dataset.regPackage]);
   });
   const selectedField=$('selectedPackage');if(selectedField)selectedField.value=registrationPackage;
   const note=$('regPriceNote'),amount=cfg.prices[registrationPackage];
-  if(note)note.innerHTML=amount?'<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Selected: <strong>'+packageLabel(registrationPackage)+'</strong> — '+formatCountryAmount(country,amount)+'. You can change your plan before creating your account.':'<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Select a VIP package. The selected plan and exact amount will be confirmed before payment.';
+  if(note)note.innerHTML=amount?'<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Selected: <strong>'+packageLabel(registrationPackage)+'</strong> — '+formatCountryAmount(country,amount)+'. Choose Skrill, Eversend or Binance Pay at checkout.':'<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Select a VIP package. The selected plan and exact amount will be confirmed before payment.';
   const submit=$('registerSubmit');if(submit)submit.disabled=!['daily','weekly','monthly'].includes(registrationPackage);
 }
 
@@ -2413,9 +2387,9 @@ document.querySelectorAll('[data-reg-package]').forEach(button=>button.addEventL
 
 $('authNavButton').addEventListener('click',handleAuthButton);
 document.querySelectorAll('.choose-package').forEach(b=>b.addEventListener('click',()=>beginRegistration(b.dataset.package)));
-$('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
+$('mpesaPaymentForm')?.addEventListener('submit',handleMpesaPayment);
 
-// Interactive payment method switcher (M-Pesa, Skrill, Eversend, Binance Pay)
+// Interactive digital-wallet payment method switcher (Skrill, Eversend, Binance Pay)
 (function(){
   const WHATSAPP_NUMBER = '254101047400';
   const altMethods = {
@@ -2450,7 +2424,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
         'Enter the official Eversend Payment Number: <strong>+254748018000</strong>.',
         'Send the exact amount corresponding to your selected VIP package.',
         'Capture a clear screenshot or receipt showing the completed transfer reference.',
-        'Provide your registered email below and tap <strong>Submit Email &amp; Proof on WhatsApp</strong> for prompt activation.'
+        'Provide your registered email below and tap <strong>Submit Email &amp; Proof on WhatsApp</strong> for membership activation.'
       ]
     },
     binance: {
@@ -2459,7 +2433,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
       theme: 'theme-binance',
       icon: '<i class="fa-brands fa-bitcoin"></i>',
       heading: 'Pay via Binance Pay',
-      intro: 'Send USDT or supported crypto via Binance Pay using our official Pay ID (UID) below, then send your registered email and payment receipt on WhatsApp for verification.',
+      intro: 'Send USDT or supported crypto via Binance Pay using our official Pay ID (UID) below, then send your registered email and payment receipt on WhatsApp for verification. For Kenya and Uganda, confirm the current USDT equivalent with support before sending; Other-country plans are priced in USD.',
       detailLabel: 'BINANCE PAY UID',
       detailValue: '484743101',
       steps: [
@@ -2472,7 +2446,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
     }
   };
 
-  let selectedMethod = 'mpesa';
+  let selectedMethod = 'skrill';
 
   function updateWhatsappLink() {
     const waBtn = $('altWhatsappBtn');
@@ -2490,6 +2464,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
       `I have completed my *${cfg.name}* payment and would like to verify my VIP membership.`,
       `• *Payment Method:* ${cfg.name}`,
       `• *VIP Package:* ${pkgVal}`,
+      `• *Amount:* ${currentUser && currentUser.selectedPackage ? formatCountryAmount(activeCountry()==='TZ'?'UG':activeCountry(), countryPackagePrices[activeCountry()==='TZ'?'UG':activeCountry()]?.prices?.[currentUser.selectedPackage] || 0) : 'Confirm with support'}`,
       `• *Registered Email:* ${emailVal}`,
       '',
       'I am attaching my payment proof/screenshot below.'
@@ -2505,7 +2480,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
     }
     if (pkgInput) {
       if (currentUser && currentUser.selectedPackage) {
-        const country = activeCountry();
+        const country = activeCountry()==='TZ'?'UG':activeCountry();
         const amt = countryPackagePrices[country]?.prices?.[currentUser.selectedPackage];
         pkgInput.value = amt
           ? `${packageLabel(currentUser.selectedPackage)} (${formatCountryAmount(country, amt)})`
@@ -2551,7 +2526,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
     if ($('altPayName')) $('altPayName').textContent = cfg.name;
     if ($('altPayTagline')) $('altPayTagline').textContent = cfg.tagline;
     if ($('altPayHeading')) $('altPayHeading').textContent = cfg.heading;
-    if ($('altPayIntro')) $('altPayIntro').textContent = cfg.intro;
+    if ($('altPayIntro')) { const c=activeCountry()==='TZ'?'UG':activeCountry(); const p=currentUser?.selectedPackage; const amount=p?countryPackagePrices[c]?.prices?.[p]:null; $('altPayIntro').textContent = cfg.intro + (amount ? ` Current selected price: ${formatCountryAmount(c,amount)}.` : ' Sign in and select a VIP package to see the exact amount.'); }
     if ($('altDetailLabel')) $('altDetailLabel').textContent = cfg.detailLabel;
     if ($('altDetailValue')) $('altDetailValue').textContent = cfg.detailValue;
     if ($('altStepsList')) {
@@ -2568,7 +2543,17 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
       selectPaymentMethod(methodBtn.dataset.paymentMethod);
     }
   });
+  selectPaymentMethod('skrill');
 
+  window.refreshBankerWalletCheckout = function(){
+    syncAltCheckoutUserFields();
+    const country=activeCountry()==='TZ'?'UG':activeCountry();
+    const plan=currentUser?.selectedPackage;
+    const amount=plan?countryPackagePrices[country]?.prices?.[plan]:null;
+    const cfg=altMethods[selectedMethod];
+    const intro=$('altPayIntro');
+    if(intro&&cfg)intro.textContent=cfg.intro+(amount?` Current selected price: ${formatCountryAmount(country,amount)}.`:' Sign in and select a VIP package to see the exact amount.');
+  };
   $('altCopyBtn')?.addEventListener('click', async function() {
     const val = $('altDetailValue')?.textContent?.trim();
     if (!val) return;
@@ -2689,7 +2674,7 @@ if($('tipDate')) $('tipDate').min=todayISO();
 if($('freeTipDate')) $('freeTipDate').value=todayISO();
 if($('vipTipDate')) $('vipTipDate').value=todayISO();
 function renderUserProfile(){const u=currentUser||{};const email=String(u.email||u.emailAddress||'').trim();const name=String(u.name||u.fullName||u.displayName||'').trim()||(email?email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):'Your Profile');const pkg=({daily:'Daily VIP',weekly:'Weekly VIP',monthly:'Monthly VIP'})[String(u.selectedPackage||u.package||'').toLowerCase()]||'No active plan';const active=u.isActivated===true||String(u.membershipStatus||'').toLowerCase()==='active';const expiry=u.vipExpiresAt?new Date(u.vipExpiresAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not set';const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'BT';const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};set('profileAvatar',initials);set('profileTitle',name);set('profileEmail',email||'Sign in to view your account details');set('profileEmailDetail',email||'—');set('profilePlan',active?pkg:(u.selectedPackage?pkg+' · Pending':'No active plan'));set('profileExpiry',expiry);const status=$('profileStatus');if(status){status.classList.toggle('is-active',active);status.innerHTML='<span class="status-dot"></span> '+(currentUser?(active?'Active':String(u.membershipStatus||'Pending').replace(/_/g,' ')):'Guest');}}
-async function loadCustomerPayments(){const body=$('customerPaymentsRows');if(!body||!currentUser){if(body)body.innerHTML='<tr><td colspan="5">Sign in to view your payment history.</td></tr>';return;}try{const d=await api('/api/payments/history');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'—')}</td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference||'—')}</td></tr>`).join(''):'<tr><td colspan="5">No payment history yet.</td></tr>';$('customerPaymentsNotice').textContent='Keep your M-Pesa receipt for your records.';}catch(e){$('customerPaymentsNotice').textContent=e.message||'Could not load payment history.';}}
+async function loadCustomerPayments(){const body=$('customerPaymentsRows');if(!body||!currentUser){if(body)body.innerHTML='<tr><td colspan="5">Sign in to view your payment history.</td></tr>';return;}try{const d=await api('/api/payments/history');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'—')}</td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference||'—')}</td></tr>`).join(''):'<tr><td colspan="5">No payment history yet.</td></tr>';$('customerPaymentsNotice').textContent='Keep your wallet transfer receipt for your records.';}catch(e){$('customerPaymentsNotice').textContent=e.message||'Could not load payment history.';}}
 function checkExpiryReminder(){try{if(!currentUser?.vipExpiresAt||!('Notification'in window)||Notification.permission!=='granted')return;const expiry=new Date(currentUser.vipExpiresAt);const remaining=expiry-Date.now();if(remaining>0&&remaining<=3*86400000){const key='bt-expiry-reminder-'+currentUser.id+'-'+expiry.toISOString().slice(0,10);if(!sessionStorage.getItem(key)){new Notification('Banker Tips VIP expiry reminder',{body:'Your VIP membership expires '+expiry.toLocaleDateString()+'. Review your subscription to avoid interruption.'});sessionStorage.setItem(key,'1');}}}catch(e){console.debug('Expiry reminder unavailable',e);}}
 async function loadPerformanceStats(){try{const d=await api('/api/stats/performance');$('statsSettled').textContent=d.settled;$('statsWins').textContent=d.wins;$('statsWinRate').textContent=d.winRate===null?'—':d.winRate+'%';$('statsMethod').textContent=d.methodology;}catch(e){$('statsMethod').textContent='Performance statistics are temporarily unavailable.';}}
 async function loadVisitorAnalytics(){
@@ -2726,7 +2711,7 @@ async function loadVisitorAnalytics(){
 }
 document.getElementById('visitorAnalyticsReload')?.addEventListener('click',loadVisitorAnalytics);
 document.getElementById('adminOpenVisitorAnalytics')?.addEventListener('click',()=>{const section=document.getElementById('adminWebsiteAnalyticsSection');if(section){section.scrollIntoView({behavior:'smooth',block:'start'});loadVisitorAnalytics();}});
-async function loadAdminOverview(){try{const d=await api('/api/admin/overview');const countries=d.countries||{};const cfg={KE:{currency:'KES',locale:'en-KE'},TZ:{currency:'TZS',locale:'sw-TZ'},UG:{currency:'UGX',locale:'en-UG'}};for(const code of ['KE','TZ','UG']){const x=countries[code]||{};const c=cfg[code];$('overview'+code+'Users').textContent=Number(x.users||0).toLocaleString(c.locale);$('overview'+code+'Vip').textContent=Number(x.activeVip||0).toLocaleString(c.locale);$('overview'+code+'Paid').textContent=c.currency+' '+Number(x.verifiedAmount||0).toLocaleString(c.locale);$('overview'+code+'Count').textContent=Number(x.verifiedPayments||0).toLocaleString(c.locale)+' completed payment(s)';}$('overviewNotice').textContent='Collections include completed payment records only. Reconcile totals with your provider statements.';}catch(e){$('overviewNotice').textContent=e.message||'Overview unavailable.';}}
+async function loadAdminOverview(){try{const d=await api('/api/admin/overview');const countries=d.countries||{};const cfg={KE:{currency:'KES',locale:'en-KE'},UG:{currency:'UGX',locale:'en-UG'},OTHER:{currency:'USD',locale:'en-US'}};for(const code of ['KE','UG','OTHER']){const x=countries[code]||{};const c=cfg[code];$('overview'+code+'Users').textContent=Number(x.users||0).toLocaleString(c.locale);$('overview'+code+'Vip').textContent=Number(x.activeVip||0).toLocaleString(c.locale);$('overview'+code+'Paid').textContent=c.currency+' '+Number(x.verifiedAmount||0).toLocaleString(c.locale);$('overview'+code+'Count').textContent=Number(x.verifiedPayments||0).toLocaleString(c.locale)+' completed payment(s)';}$('overviewNotice').textContent='Collections include completed payment records only. Reconcile totals with your provider statements.';}catch(e){$('overviewNotice').textContent=e.message||'Overview unavailable.';}}
 async function loadAdminPayments(){const body=$('adminPaymentsRows');if(!body)return;body.innerHTML='<tr><td colspan="5">Loading payment records…</td></tr>';try{const d=await api('/api/admin/payments');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.email)}<span class="subtext">${escapeHTML(p.country||'KE')} · ${escapeHTML(p.phone||'')}</span></td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference)}<span class="subtext">${escapeHTML(p.provider||'kenya_mpesa')} · ${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'')}</span></td></tr>`).join(''):'<tr><td colspan="5">No payment records found.</td></tr>';$('paymentsNotice').textContent=`${ps.length} recent payment record(s).`;}catch(e){body.innerHTML=`<tr><td colspan="5">${escapeHTML(e.message)}</td></tr>`;}}
 
 // Homepage advertisement management and public campaign display.
@@ -2866,7 +2851,7 @@ loadPerformanceStats();
  const norm=p=>{p=(p||'/').replace(/\/+$/,'')||'/';return p};
  function closeRouteModals(){document.querySelectorAll('.modal.open').forEach(m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true')})}
  function sectionFilter(section){const panel=document.getElementById('paymentPanel');if(!panel)return;const hero=panel.querySelector('.payment-hero');const steps=panel.querySelector('.payment-steps');const profile=panel.querySelector('.profile-card');const membership=panel.querySelector('.membership-card');const payments=panel.querySelector('.payment-history-card');const method=panel.querySelector('.payment-method-card');const upgrade=panel.querySelector('.upgrade-card');[hero,steps,profile,membership,upgrade,payments,method].forEach(el=>{if(el)el.classList.remove('route-subsection-hidden')});if(section==='membership'){[hero,steps,profile,payments,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='payments'){[hero,steps,profile,membership,upgrade,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='checkout'){[hero,steps,profile,membership,upgrade,payments].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='account'){[steps,payments,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}}
- function ensureContact(){let el=document.getElementById('routeContactPage');if(!el){el=document.createElement('section');el.id='routeContactPage';el.className='panel';el.innerHTML='<div class="card pad" style="max-width:760px;margin:0 auto"><span class="eyebrow">BANKER TIPS SUPPORT</span><h1>Contact us</h1><p>For account, subscription or payment assistance, contact the support channel published by Banker Tips. Never share your M-Pesa PIN or password.</p><p>If you have paid, keep your transaction receipt and account email ready when contacting support.</p><p><a class="btn" href="/my-account" data-route="/my-account">Open My Account</a></p></div>';document.querySelector('main')?.appendChild(el)}return el}
+ function ensureContact(){let el=document.getElementById('routeContactPage');if(!el){el=document.createElement('section');el.id='routeContactPage';el.className='panel';el.innerHTML='<div class="card pad" style="max-width:760px;margin:0 auto"><span class="eyebrow">BANKER TIPS SUPPORT</span><h1>Contact us</h1><p>For account, subscription or payment assistance, contact the support channel published by Banker Tips. Never share your wallet password or verification codes.</p><p>If you have paid, keep your transaction receipt and account email ready when contacting support.</p><p><a class="btn" href="/my-account" data-route="/my-account">Open My Account</a></p></div>';document.querySelector('main')?.appendChild(el)}return el}
  function trackPageView(path,heartbeat=false){try{fetch('/api/analytics/visit',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,heartbeat})}).catch(()=>{});}catch(_){}}
  function routeTo(path,opts={}){path=norm(path);const url=new URL(path,location.origin);const route=routes[url.pathname];if(!route){location.assign('/404');return}if(navigating)return;navigating=true;const loading=document.getElementById('routeLoadingBar');if(loading)loading.hidden=false;
   closeRouteModals();document.querySelectorAll('.panel').forEach(p=>{p.classList.remove('active','route-enter')});const oldContact=document.getElementById('routeContactPage');if(oldContact)oldContact.classList.remove('active');
@@ -3400,7 +3385,7 @@ body[data-theme="dark"] {
   box-shadow:0 13px 28px rgba(18,45,75,.09);
 }
 .country-ke{--overview-accent:#15945a}
-.country-tz{--overview-accent:#c59628}
+.country-other{--overview-accent:#c59628}
 .country-ug{--overview-accent:#c43b3b}
 .country-overview-top{
   position:relative;
