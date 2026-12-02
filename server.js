@@ -23,8 +23,7 @@ const OPTIMAPAY_GLOBAL_BASE_URL = "https://global.optimapaybridge.co.ke/api/v2";
 const DEFAULT_VIP_PRICES = Object.freeze({
   KE: Object.freeze({ daily: 250, weekly: 1500, monthly: 3500 }),
   TZ: Object.freeze({ daily: 5000, weekly: 35000, monthly: 75000 }),
-  UG: Object.freeze({ daily: 5000, weekly: 50000, monthly: 110000 }),
-  OTHER: Object.freeze({ daily: 2, weekly: 10, monthly: 25 })
+  UG: Object.freeze({ daily: 5000, weekly: 50000, monthly: 110000 })
 });
 const PACKAGE_DAYS = Object.freeze({ daily: 1, weekly: 7, monthly: 30 });
 const MEMBERSHIP_TIME_ZONE = "Africa/Nairobi";
@@ -87,9 +86,9 @@ const apiLimiter = rateLimit({
 });
 
 const userSchema = new mongoose.Schema({
-  email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
   phoneNumber: { type: String, trim: true, maxlength: 30, default: "" },
-  country: { type: String, enum: ["KE", "TZ", "UG", "OTHER"], default: "KE", index: true },
+  country: { type: String, enum: ["KE", "TZ", "UG"], default: "KE", index: true },
   mobileMoneyProvider: { type: String, default: "" },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["user", "admin"], default: "user", index: true },
@@ -99,18 +98,6 @@ const userSchema = new mongoose.Schema({
   vipExpiresAt: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now }
 }, { versionKey: false });
-// Enforce case-insensitive email uniqueness and unique non-empty mobile numbers
-// at the database layer (not just in application-level pre-checks).
-userSchema.index({ email: 1 }, {
-  unique: true,
-  collation: { locale: "en", strength: 2 },
-  name: "unique_user_email_ci"
-});
-userSchema.index({ phoneNumber: 1 }, {
-  unique: true,
-  partialFilterExpression: { phoneNumber: { $type: "string", $gt: "" } },
-  name: "unique_user_phone"
-});
 
 const tipSchema = new mongoose.Schema({
   date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ , index: true },
@@ -149,8 +136,8 @@ const paymentSchema = new mongoose.Schema({
   package: { type: String, enum: ["daily", "weekly", "monthly"], required: true },
   amount: { type: Number, required: true, min: 1 },
   phone: { type: String, required: true },
-  country: { type: String, enum: ["KE", "TZ", "UG", "OTHER"], default: "KE", index: true },
-  currency: { type: String, enum: ["KES", "TZS", "UGX", "USD"], default: "KES" },
+  country: { type: String, enum: ["KE", "TZ", "UG"], default: "KE", index: true },
+  currency: { type: String, enum: ["KES", "TZS", "UGX"], default: "KES" },
   provider: { type: String, default: "kenya_mpesa" },
   providerCode: { type: String, default: null },
   globalReference: { type: String, default: null },
@@ -205,7 +192,7 @@ async function getVipPrices() {
   const saved = await VipPricing.findOne({ key: "default" }).lean();
   const stored = saved && saved.prices && typeof saved.prices === "object" ? saved.prices : {};
   const result = {};
-  for (const country of ["KE", "TZ", "UG", "OTHER"]) {
+  for (const country of ["KE", "TZ", "UG"]) {
     result[country] = {};
     for (const plan of ["daily", "weekly", "monthly"]) {
       const value = Number(stored?.[country]?.[plan]);
@@ -218,7 +205,7 @@ async function getVipPrices() {
 
 function validateVipPrices(input) {
   const output = {};
-  for (const country of ["KE", "TZ", "UG", "OTHER"]) {
+  for (const country of ["KE", "TZ", "UG"]) {
     output[country] = {};
     for (const plan of ["daily", "weekly", "monthly"]) {
       const amount = Number(input?.[country]?.[plan]);
@@ -561,28 +548,6 @@ function normalizePhoneForCountry(value, country) {
   }
   return null;
 }
-
-function phoneLoginCandidates(value, preferredCountry = "") {
-  const raw = String(value || "").trim();
-  const compact = raw.replace(/[\s().-]/g, "");
-  if (!compact || compact.length > 30) return [];
-  const candidates = new Set();
-  const add = digits => {
-    if (digits && /^\d{9,15}$/.test(digits)) {
-      candidates.add("+" + digits);
-      candidates.add(digits);
-    }
-  };
-  const international = compact.replace(/^\+/, "");
-  if (/^\d{9,15}$/.test(international) && !international.startsWith("0")) add(international);
-  for (const country of [preferredCountry, "KE", "TZ", "UG"]) {
-    if (["KE", "TZ", "UG"].includes(country)) {
-      const normalized = normalizePhoneForCountry(compact, country);
-      if (normalized) add(normalized);
-    }
-  }
-  return [...candidates];
-}
 function kenyaOptimaPayConfig() {
   return {
     key: process.env.KE_OPTIMAPAY_API_KEY || process.env.OPTIMAPAY_API_KEY,
@@ -827,7 +792,7 @@ app.put("/api/admin/vip-prices", requireAuth, requireAdmin, csrfCheck, async (re
       { $set: { prices }, $setOnInsert: { key: "default" } },
       { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
-    await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for Kenya, Tanzania, Uganda and Other (USD).");
+    await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for Kenya, Tanzania and Uganda.");
     res.set("Cache-Control", "no-store, max-age=0");
     res.json({ success: true, prices, message: "VIP prices updated successfully." });
   } catch (err) {
@@ -843,48 +808,42 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
     const selectedPackage = String(req.body.selectedPackage || "").toLowerCase();
     const country = String(req.body.country || "KE").toUpperCase();
     const mobileMoneyProvider = String(req.body.provider || "").toUpperCase();
-
-    if (!["KE", "TZ", "UG", "OTHER"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Tanzania, Uganda or Other." });
-    if (!["daily", "weekly", "monthly"].includes(selectedPackage)) return res.status(400).json({ success: false, message: "Choose a valid subscription package before registering." });
-    if (!validEmail(email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
-    if (typeof password !== "string" || password.length < 10 || password.length > 128) return res.status(400).json({ success: false, message: "Password must be 10–128 characters." });
-    if (phoneNumber.length > 30) return res.status(400).json({ success: false, message: "Phone number is too long." });
-
-    let normalizedRegistrationPhone = "";
-    if (country === "KE" || country === "TZ" || country === "UG") {
-      normalizedRegistrationPhone = normalizePhoneForCountry(phoneNumber, country);
-      if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : country === "TZ" ? "Tanzanian" : "Ugandan"} mobile number.` });
-    } else if (phoneNumber) {
-      const genericPhone = phoneNumber.replace(/[\s()-]/g, "");
-      if (!/^\+?[1-9]\d{7,14}$/.test(genericPhone)) return res.status(400).json({ success: false, message: "Enter a valid international mobile number or leave it blank." });
-      normalizedRegistrationPhone = genericPhone.replace(/^\+/, "");
+    
+    if (!["KE", "TZ", "UG"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Tanzania or Uganda." });
+    if (country === "TZ" && !["VODACOM", "YAS", "AIRTEL", "HALOTEL"].includes(mobileMoneyProvider)) return res.status(400).json({ success: false, message: "Select your Tanzania mobile-money network." });
+    if (!["daily", "weekly", "monthly"].includes(selectedPackage)) {
+      return res.status(400).json({ success: false, message: "Choose a valid subscription package before registering." });
     }
+    if (!validEmail(email)) {
+      return res.status(400).json({ success: false, message: "Enter a valid email address." });
+    }
+    if (typeof password !== "string" || password.length < 10 || password.length > 128) {
+      return res.status(400).json({ success: false, message: "Password must be 10–128 characters." });
+    }
+    if (phoneNumber.length > 30) {
+      return res.status(400).json({ success: false, message: "Phone number is too long." });
+    }
+
+    const normalizedRegistrationPhone = normalizePhoneForCountry(phoneNumber, country);
+    if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : country === "TZ" ? "Tanzanian" : "Ugandan"} mobile number.` });
+    // Prevent registration using the example Kenyan mobile number.
     if (country === "KE" && normalizedRegistrationPhone === "254712345678") {
-      return res.status(400).json({ success: false, message: "The number +254712345678 serves as an example format and cannot be used to register. Please enter your actual mobile number." });
+      return res.status(400).json({ 
+        success: false, 
+        message: "The number +254712345678 serves as an example format and cannot be used to register. Please enter your actual mobile number." 
+      });
     }
 
-    const canonicalPhone = normalizedRegistrationPhone ? "+" + normalizedRegistrationPhone : "";
-    const [existingEmail, existingPhone] = await Promise.all([
-      User.findOne({ email }).collation({ locale: "en", strength: 2 }).select("_id").lean(),
-      canonicalPhone ? User.findOne({ phoneNumber: canonicalPhone }).select("_id").lean() : Promise.resolve(null)
-    ]);
-    if (existingEmail) return res.status(409).json({ success: false, code: "EMAIL_ALREADY_EXISTS", message: "This email address is already registered. Please log in or use a different email address." });
-    if (existingPhone) return res.status(409).json({ success: false, code: "PHONE_ALREADY_EXISTS", message: "This mobile number is already registered. Please log in or use a different mobile number." });
-
+    // Match legacy mixed-case records too; all new addresses are stored lowercase.
+    const exists = await User.findOne({ email: new RegExp("^" + email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i") }).select("_id");
+    if (exists) return res.status(409).json({ success: false, code: "EMAIL_ALREADY_EXISTS", message: "This email address is already registered. Please log in or use a different email address." });
+    
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ email, phoneNumber: canonicalPhone, country, mobileMoneyProvider: "", passwordHash, role: "user", selectedPackage, isActivated: false, membershipStatus: "pending_approval", vipExpiresAt: null });
+    const user = await User.create({ email, phoneNumber: "+" + normalizedRegistrationPhone, country, mobileMoneyProvider: country === "TZ" ? mobileMoneyProvider : "", passwordHash, role: "user", selectedPackage, isActivated: false, membershipStatus: "pending_approval", vipExpiresAt: null });
     setSession(res, user);
     res.status(201).json({ success: true, message: "Account created. VIP access remains locked until an administrator activates it.", user: safeUser(user) });
   } catch (err) {
-    if (err.code === 11000) {
-      const duplicateField = Object.keys(err.keyPattern || {})[0] || Object.keys(err.keyValue || {})[0] || "";
-      if (duplicateField === "email" || /unique_user_email_ci|email_1/i.test(err.message || "")) {
-        return res.status(409).json({ success: false, code: "EMAIL_ALREADY_EXISTS", message: "This email address is already registered. Please log in or use a different email address." });
-      }
-      if (duplicateField === "phoneNumber" || /unique_user_phone/i.test(err.message || "")) {
-        return res.status(409).json({ success: false, code: "PHONE_ALREADY_EXISTS", message: "This mobile number is already registered. Please log in or use a different mobile number." });
-      }
-    }
+    if (err.code === 11000 && (err.keyPattern?.email || err.keyValue?.email || /email_1/i.test(err.message || ""))) return res.status(409).json({ success: false, code: "EMAIL_ALREADY_EXISTS", message: "This email address is already registered. Please log in or use a different email address." });
     console.error("Registration error:", err.message);
     res.status(500).json({ success: false, message: "Could not create account." });
   }
@@ -892,30 +851,16 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
 
 app.post("/api/auth/login", authLimiter, csrfCheck, async (req, res) => {
   try {
-    // Accept the new `identifier` field and legacy `email` field so existing
-    // clients continue to work while the frontend is being updated.
-    const identifier = String(req.body.identifier || req.body.email || req.body.phoneNumber || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
     const password = req.body.password;
-    if (!identifier || identifier.length > 254 || typeof password !== "string" || password.length > 128) {
-      return res.status(400).json({ success: false, message: "Enter your email address or mobile number and password." });
+    if (!validEmail(email) || typeof password !== "string") {
+      return res.status(400).json({ success: false, message: "Enter your email and password." });
     }
-
-    let userQuery;
-    if (validEmail(identifier)) {
-      userQuery = { email: identifier.toLowerCase() };
-    } else {
-      const candidates = phoneLoginCandidates(identifier, String(req.body.country || "").toUpperCase());
-      if (!candidates.length) return res.status(400).json({ success: false, message: "Enter a valid email address or mobile number." });
-      userQuery = { phoneNumber: { $in: candidates } };
-    }
-
-    const user = await User.findOne(userQuery).collation({ locale: "en", strength: 2 }).select("+passwordHash");
-    // Keep the response identical for unknown accounts and incorrect passwords.
+    const user = await User.findOne({ email }).select("+passwordHash");
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      return res.status(401).json({ success: false, message: "Invalid email/mobile number or password." });
+      return res.status(401).json({ success: false, message: "Invalid email or password." });
     }
     setSession(res, user);
-    res.set("Cache-Control", "no-store");
     res.json({ success: true, message: "Login successful.", user: safeUser(user) });
   } catch (err) {
     console.error("Login error:", err.message);
@@ -939,7 +884,7 @@ app.post("/api/membership/renew-package", requireAuth, csrfCheck, async (req, re
     const packageKey = String(req.body.selectedPackage || "").toLowerCase();
     const currentPrices = await getVipPrices();
     const country = String(req.user.country || "KE").toUpperCase();
-    if (!["KE", "TZ", "UG", "OTHER"].includes(country) || !Object.prototype.hasOwnProperty.call(currentPrices[country] || {}, packageKey)) return res.status(400).json({ success: false, message: "Choose a valid VIP package." });
+    if (!["KE", "TZ", "UG"].includes(country) || !Object.prototype.hasOwnProperty.call(currentPrices[country] || {}, packageKey)) return res.status(400).json({ success: false, message: "Choose a valid VIP package." });
     req.user.selectedPackage = packageKey;
     if (req.user.membershipStatus === "active" && req.user.vipExpiresAt && new Date(req.user.vipExpiresAt) <= new Date()) {
       req.user.membershipStatus = "expired"; req.user.isActivated = false;
@@ -1517,7 +1462,7 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, async (req, res) => {
             { $and: [
               { $eq: ["$isActivated", true] },
               { $eq: ["$membershipStatus", "active"] },
-              { $or: [ { $eq: ["$vipExpiresAt", null] }, { $gt: ["$vipExpiresAt", now] } ] }
+              { $gt: ["$vipExpiresAt", now] }
             ] }, 1, 0
           ] } }
         } }
@@ -1535,7 +1480,6 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, async (req, res) => {
     const countries = {
       KE: { currency: "KES", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 },
       TZ: { currency: "TZS", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 },
-      OTHER: { currency: "USD", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 },
       UG: { currency: "UGX", users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0 }
     };
     for (const row of userRows) {
@@ -1726,7 +1670,7 @@ async function bootstrapAdmin() {
   if (!validEmail(email) || password.length < 12) {
     throw new Error("ADMIN_EMAIL must be valid and ADMIN_PASSWORD must be at least 12 characters.");
   }
-  let admin = await User.findOne({ email }).collation({ locale: "en", strength: 2 }).select("+passwordHash");
+  let admin = await User.findOne({ email }).select("+passwordHash");
   const passwordHash = await bcrypt.hash(password, 12);
   if (!admin) {
     admin = await User.create({
@@ -1749,16 +1693,14 @@ async function bootstrapAdmin() {
 mongoose.connect(process.env.MONGODB_URI)
   .then(async () => {
     console.log("MongoDB connected.");
-    // Replace the old case-sensitive email index with case-insensitive email
-    // uniqueness, and require a unique index for every non-empty mobile number.
-    // Fail startup rather than silently accepting duplicates if legacy data
-    // prevents these database constraints from being installed.
-    const existingUserIndexes = await User.collection.indexes();
-    if (existingUserIndexes.some(index => index.name === "email_1")) {
-      await User.collection.dropIndex("email_1");
+    // Ensure the unique email constraint exists before accepting registrations.
+    // If legacy duplicate rows already exist, keep the server online: the
+    // registration endpoint still checks case-insensitively before creating users.
+    try {
+      await User.createIndexes();
+    } catch (indexError) {
+      console.error("Email unique index could not be verified. Check for existing duplicate email records:", indexError.message);
     }
-    await User.createIndexes();
-    console.log("User email and mobile-number unique indexes are active.");
     // Existing duplicate tip rows can prevent MongoDB from building this index;
     // the API also performs a duplicate check and reports a clear 409 response.
     try {
