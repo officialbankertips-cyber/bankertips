@@ -218,7 +218,7 @@ async function getVipPrices() {
 
 function validateVipPrices(input) {
   const output = {};
-  for (const country of ["KE", "UG", "OTHER"]) {
+  for (const country of ["KE", "TZ", "UG", "OTHER"]) {
     output[country] = {};
     for (const plan of ["daily", "weekly", "monthly"]) {
       const amount = Number(input?.[country]?.[plan]);
@@ -822,16 +822,12 @@ app.get("/api/admin/vip-prices", requireAuth, requireAdmin, async (req, res) => 
 app.put("/api/admin/vip-prices", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
   try {
     const prices = validateVipPrices(req.body?.prices);
-    // Keep the previous Tanzania price schedule for existing Tanzania accounts;
-    // it is no longer offered in registration but remains readable for legacy renewals.
-    const existingPricing = await VipPricing.findOne({ key: "default" }).lean();
-    prices.TZ = existingPricing?.prices?.TZ || DEFAULT_VIP_PRICES.TZ;
     await VipPricing.findOneAndUpdate(
       { key: "default" },
       { $set: { prices }, $setOnInsert: { key: "default" } },
       { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
-    await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for Kenya, Uganda and Other (USD).");
+    await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for Kenya, Tanzania, Uganda and Other (USD).");
     res.set("Cache-Control", "no-store, max-age=0");
     res.json({ success: true, prices, message: "VIP prices updated successfully." });
   } catch (err) {
@@ -848,16 +844,16 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
     const country = String(req.body.country || "KE").toUpperCase();
     const mobileMoneyProvider = String(req.body.provider || "").toUpperCase();
 
-    if (!["KE", "UG", "OTHER"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Uganda or Other." });
+    if (!["KE", "TZ", "UG", "OTHER"].includes(country)) return res.status(400).json({ success: false, message: "Choose Kenya, Tanzania, Uganda or Other." });
     if (!["daily", "weekly", "monthly"].includes(selectedPackage)) return res.status(400).json({ success: false, message: "Choose a valid subscription package before registering." });
     if (!validEmail(email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
     if (typeof password !== "string" || password.length < 10 || password.length > 128) return res.status(400).json({ success: false, message: "Password must be 10–128 characters." });
     if (phoneNumber.length > 30) return res.status(400).json({ success: false, message: "Phone number is too long." });
 
     let normalizedRegistrationPhone = "";
-    if (country === "KE" || country === "UG") {
+    if (country === "KE" || country === "TZ" || country === "UG") {
       normalizedRegistrationPhone = normalizePhoneForCountry(phoneNumber, country);
-      if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : "Ugandan"} mobile number.` });
+      if (!normalizedRegistrationPhone) return res.status(400).json({ success: false, message: `Enter a valid ${country === "KE" ? "Kenyan" : country === "TZ" ? "Tanzanian" : "Ugandan"} mobile number.` });
     } else if (phoneNumber) {
       const genericPhone = phoneNumber.replace(/[\s()-]/g, "");
       if (!/^\+?[1-9]\d{7,14}$/.test(genericPhone)) return res.status(400).json({ success: false, message: "Enter a valid international mobile number or leave it blank." });
