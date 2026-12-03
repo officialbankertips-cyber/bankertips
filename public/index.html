@@ -2128,7 +2128,7 @@ async function handleRegister(event) {
   if(country==='TZ'&&!['VODACOM','YAS','AIRTEL','HALOTEL'].includes(provider))return showMessage('registerMessage','Select your Tanzania mobile-money network.','error');
   let phoneNumber='';
   if(country!=='OTHER'){
-    let digits=rawPhone.replace(/[\\s()+-]/g,'');if(digits.startsWith('+'))digits=digits.slice(1);
+    let digits=rawPhone.replace(/[\s()+-]/g,'');if(digits.startsWith('+'))digits=digits.slice(1);
     const phonePatterns={KE:/^(?:0[17]\\d{8}|254[17]\\d{8})$/,TZ:/^(?:0[67]\\d{8}|255[67]\\d{8})$/,UG:/^(?:0[37]\\d{8}|256[37]\\d{8})$/};
     if(!phonePatterns[country].test(digits))return showMessage('registerMessage',country==='KE'?'Enter a valid Kenyan mobile number.':country==='TZ'?'Enter a valid Tanzania mobile number.':'Enter a valid Uganda MTN or Airtel number.','error');
     const prefix={KE:'254',TZ:'255',UG:'256'}[country];phoneNumber='+'+(digits.startsWith('0')?prefix+digits.slice(1):digits);
@@ -2608,7 +2608,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
     try{
       const created=await api('/api/payments/international/manual',{method:'POST',body:JSON.stringify({method:selectedMethod})});
       const amount=formatCountryAmount('OTHER',created.amount);
-      const message=['Hello Banker Tips Support,','',`I have completed my ${created.method.toUpperCase()} payment and request verification of my international VIP membership.`,`Payment method: ${created.method.toUpperCase()}`,`VIP package: ${packageLabel(created.package)}`,`Amount: ${amount}`,`Payment reference: ${created.reference}`,`Registered email: ${currentUser.email}`,'','I am attaching my payment receipt/screenshot.'];
+      const message=['Hello Banker Tips Support,','',`I am submitting my ${created.method.toUpperCase()} payment for verification of my international VIP membership.`,`Payment method: ${created.method.toUpperCase()}`,`VIP package: ${packageLabel(created.package)}`,`Amount: ${amount}`,`Payment reference: ${created.reference}`,`Registered email: ${currentUser.email}`,'','I am attaching my payment receipt/screenshot.'];
       const url='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message.join('\\n'));
       window.location.href=url;
     }catch(err){alert(err.message||'Could not create payment reference. Please try again.');}
