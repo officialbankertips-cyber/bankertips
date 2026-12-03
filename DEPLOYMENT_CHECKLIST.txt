@@ -26,10 +26,11 @@ OPTIMAPAY CREDENTIAL SEPARATION
 
 
 CURRENT COUNTRY + WALLET CHECKOUT UPDATE
-[ ] Registration shows Kenya (KES), Uganda (UGX) and Other (USD) only
-[ ] Admin Panel → VIP pricing settings contains Daily / Weekly / Monthly prices for Kenya, Uganda and Other
-[ ] Set the intended USD prices for Other before launch (starter defaults: $2 / $10 / $25)
-[ ] Customer checkout shows Skrill, Eversend and Binance Pay only
+[ ] Registration shows Kenya (KES), Tanzania (TZS), Uganda (UGX) and Other (USD)
+[ ] Admin Panel → VIP pricing settings contains Daily / Weekly / Monthly prices for Kenya, Tanzania, Uganda and Other
+[ ] Confirm country prices: Kenya KES 250/1,500/3,500; Tanzania TZS 5,000/35,000/75,000; Uganda UGX 5,000/50,000/110,000; Other USD 3/15/35 (adjust in Admin pricing settings)
+[ ] Kenya uses M-Pesa STK; Tanzania uses OptimaPay Global (Vodacom/YAS/Airtel/Halotel); Uganda uses OptimaPay Global; Other uses manual Skrill/Eversend/Binance Pay
 [ ] Verify the existing wallet recipient details are still correct
-[ ] Ensure support team checks wallet receipts and admin approves membership manually
+[ ] Ensure support team checks Other-country wallet receipts and admin approves those memberships manually
+[ ] Test Tanzania registration, network selection, TZS package amount, STK prompt and verified status/activation
 [ ] Do not describe Skrill, Eversend or Binance as automatic/API-verified payments

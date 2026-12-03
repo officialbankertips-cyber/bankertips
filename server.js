@@ -9,6 +9,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const cors = require("cors");
 const path = require("path");
+const { buildAccumulatorSummary } = require("./lib/accumulator");
 const crypto = require("crypto");
 let webpush = null;
 try { webpush = require("web-push"); } catch (_) { /* Optional until push is configured. */ }
@@ -1152,13 +1153,7 @@ app.get("/api/tips", async (req, res) => {
       { publicationStatus: "scheduled", publishAt: { $lte: now } }
     ] }).sort({ createdAt: 1 }).lean();
     const publicTips = tips.map(publicTip);
-    const distinctMatches = new Set(publicTips.map(t => String(t.match || "").trim().toLocaleLowerCase()));
-    const totalOdds = publicTips.reduce((product, t) => product * Number(t.odds), 1);
-    const accumulator = type === "two_plus" ? {
-      legCount: publicTips.length,
-      totalOdds: publicTips.length ? Number(totalOdds.toFixed(4)) : null,
-      ready: publicTips.length >= 2 && distinctMatches.size === publicTips.length && totalOdds >= 2 && totalOdds < 2.995
-    } : null;
+    const accumulator = type === "two_plus" ? buildAccumulatorSummary(publicTips) : null;
     res.json({ success: true, authorized: true, tips: publicTips, ...(type === "two_plus" ? { accumulator } : {}) });
   } catch (err) {
     console.error("Tips error:", err.message);

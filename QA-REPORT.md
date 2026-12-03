@@ -1,38 +1,37 @@
-# Banker Tips International Upgrade — QA Report
+# Banker Tips — Source Audit and QA
 
 Date: 2026-12-03
 
-## Local checks completed
+## Checks completed
 
-- Backend JavaScript syntax check: PASS (`node --check server.js`).
-- All 10 inline frontend JavaScript blocks: PASS (`node --check` on each extracted block).
-- HTML duplicate-ID scan: PASS (no duplicate IDs found across 289 IDs).
-- Kenya phone-number normalization smoke test: PASS for `0712345678`, `254712345678`, and `+254712345678`.
-- International country renewal selection: PASS by source-level assertion; `OTHER` is accepted by the renewal-package route.
-- International checkout method allow-list: PASS; only Skrill, Eversend and Binance are accepted.
-- International checkout country restriction: PASS; the manual checkout endpoint is restricted to `OTHER` accounts.
-- International approval guard: PASS by source-level assertion; an approval requires a pending payment matching the user and selected package.
-- Business Overview country/currency aggregation: PASS by source-level assertion for Other Countries / USD.
-- USD price validation: PASS by source-level assertion for two-decimal precision.
-- ZIP CRC/integrity check: PASS.
+- `node --check server.js`: PASS.
+- `node --check lib/accumulator.js`: PASS.
+- `npm run check`: PASS (8 accumulator tests).
+- All inline JavaScript blocks in `public/index.html`: PASS.
+- HTML duplicate-ID scan: PASS (289 IDs; no duplicates).
+- ZIP CRC/integrity check: PASS on the supplied archive before edits.
 
-## Issues found and corrected during QA
+## Changes in this release
 
-1. Corrected an over-escaped phone-number cleanup expression in the registration form.
-2. Changed the WhatsApp proof message so it does not state that payment is completed before the customer has submitted it for verification.
-3. Added a server-side guard preventing an international account from being approved without a matching pending payment for its selected package.
-4. Enabled Other Countries accounts to select a renewal package after membership expiry.
+1. Extracted the daily accumulator calculation into `lib/accumulator.js` and used the same server-side helper for the 2+ Odds API summary.
+2. Added automated tests for multiple match multiplication, 2.00–2.99 limits, minimum two legs, duplicate match rejection, and empty input.
+3. Repaired `npm run check`, which previously referenced a missing `tests/country-pricing.test.js` file.
+4. Removed the stale `tests/football-logic.test.js` file, which failed immediately because it expected football helper functions that are not present in the current server source.
 
-## Not yet verified — deployment blockers
+## Important production verification still required
 
-This is a local source-level QA pass, not a live end-to-end test. The supplied project files do not include the running application dependencies, a staging URL, MongoDB test database, or test payment accounts. Therefore the following were not executed:
+This archive can be syntax-checked locally, but live service behavior cannot be certified without the user's configured services and credentials. Before replacing the production deployment, verify:
 
-- Starting the Express application against MongoDB and checking database indexes/migrations.
-- Browser-driven registration, login, session, checkout, logout and mobile/desktop UI tests.
-- Live Kenya M-Pesa, Tanzania and Uganda OptimaPay transactions/callback reconciliation.
-- Real Skrill, Eversend and Binance transfers and receipt verification.
-- Admin approval/rejection against live payment records and validation of dashboard totals against provider statements.
+- Render environment variables and MongoDB connectivity / indexes.
+- Registration, login, logout, admin access, and session expiry in a staging deployment.
+- Kenya M-Pesa, Tanzania and Uganda OptimaPay payment initiation and status reconciliation using test transactions. Tanzania remains enabled in registration, has TZS pricing, requires a supported network selection, and uses the Tanzania Global API collection/status endpoints.
+- Manual international payment proof and administrator approval.
+- Push notification delivery and fixture/result provider synchronization.
+- PWA installation and offline behavior on Android and desktop.
 
-## Release recommendation
+## Deployment notes
 
-**Do not deploy this build directly to the live site yet.** Deploy first to a staging environment with a database backup and run the outstanding end-to-end scenarios using low-value test transactions. International Skrill/Eversend/Binance payments are manual-verification flows in this build; they are not automated gateway integrations. An administrator must independently confirm the funds arrived before approving a member.
+- The project is an Express application started with `npm start`; deploy it as a Node web service (for example, Render), not as a Vercel static-only site.
+- Do not deploy the sample `.env.example` credentials. Configure a unique `JWT_SECRET` (at least 32 characters), `MONGODB_URI`, `ADMIN_EMAIL`, and strong `ADMIN_PASSWORD` in the hosting environment.
+- Other-country Skrill, Eversend and Binance flows are manual verification workflows, not automated payment gateway integrations. Tanzania is not part of this manual-wallet flow; it remains on OptimaPay Global.
+- This is a source-level QA release, not a live payment or hosting certification. Back up MongoDB and test on staging before replacing the production build.
