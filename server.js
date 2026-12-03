@@ -544,8 +544,12 @@ async function publishSingleHomepageAdvertisement(advertisementId) {
 }
 
 function normalizeKenyanPhone(value) {
-  let phone = String(value || "").replace(/[\s()-]/g, "");
+  // Accept 01XXXXXXXX / 07XXXXXXXX and their 254 international forms.
+  // This validates format, not current carrier ownership.
+  let phone = String(value || "").trim().replace(/[^0-9+]/g, "");
   if (phone.startsWith("+")) phone = phone.slice(1);
+  if (phone.startsWith("00254")) phone = phone.slice(2);
+  phone = phone.replace(/\D/g, "");
   if (/^0[17]\d{8}$/.test(phone)) phone = "254" + phone.slice(1);
   if (!/^254[17]\d{8}$/.test(phone)) return null;
   return phone;
