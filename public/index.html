@@ -2128,10 +2128,20 @@ async function handleRegister(event) {
   if(country==='TZ'&&!['VODACOM','YAS','AIRTEL','HALOTEL'].includes(provider))return showMessage('registerMessage','Select your Tanzania mobile-money network.','error');
   let phoneNumber='';
   if(country!=='OTHER'){
-    let digits=rawPhone.replace(/[\s()+-]/g,'');if(digits.startsWith('+'))digits=digits.slice(1);
-    const phonePatterns={KE:/^(?:0[17]\\d{8}|254[17]\\d{8})$/,TZ:/^(?:0[67]\\d{8}|255[67]\\d{8})$/,UG:/^(?:0[37]\\d{8}|256[37]\\d{8})$/};
-    if(!phonePatterns[country].test(digits))return showMessage('registerMessage',country==='KE'?'Enter a valid Kenyan mobile number.':country==='TZ'?'Enter a valid Tanzania mobile number.':'Enter a valid Uganda MTN or Airtel number.','error');
-    const prefix={KE:'254',TZ:'255',UG:'256'}[country];phoneNumber='+'+(digits.startsWith('0')?prefix+digits.slice(1):digits);
+    // Normalize punctuation first, then validate digit count and Kenyan prefixes.
+    let digits=rawPhone.trim().replace(/[^0-9+]/g,'');
+    if(digits.startsWith('+'))digits=digits.slice(1);
+    if(digits.startsWith('00254'))digits=digits.slice(2);
+    digits=digits.replace(/\D/g,'');
+    if(country==='KE' && /^0[17]\d{8}$/.test(digits)) digits='254'+digits.slice(1);
+    const validPhone={
+      KE:/^254[17]\d{8}$/,
+      TZ:/^(?:0[67]\d{8}|255[67]\d{8})$/,
+      UG:/^(?:0[37]\d{8}|256[37]\d{8})$/
+    };
+    if(!validPhone[country]?.test(digits))return showMessage('registerMessage',country==='KE'?'Enter a valid Kenyan mobile number.':country==='TZ'?'Enter a valid Tanzania mobile number.':'Enter a valid Uganda MTN or Airtel number.','error');
+    const prefix={KE:'254',TZ:'255',UG:'256'}[country];
+    phoneNumber='+'+(digits.startsWith('0')?prefix+digits.slice(1):digits);
   }
   const submit=$('registerSubmit'); submit.disabled=true; submit.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Creating your account…';
   try {
