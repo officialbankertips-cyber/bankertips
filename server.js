@@ -936,7 +936,7 @@ app.post("/api/membership/renew-package", requireAuth, csrfCheck, async (req, re
     const packageKey = String(req.body.selectedPackage || "").toLowerCase();
     const currentPrices = await getVipPrices();
     const country = String(req.user.country || "KE").toUpperCase();
-    if (!["KE", "TZ", "UG"].includes(country) || !Object.prototype.hasOwnProperty.call(currentPrices[country] || {}, packageKey)) return res.status(400).json({ success: false, message: "Choose a valid VIP package." });
+    if (!["KE", "TZ", "UG", "OTHER"].includes(country) || !Object.prototype.hasOwnProperty.call(currentPrices[country] || {}, packageKey)) return res.status(400).json({ success: false, message: "Choose a valid VIP package." });
     req.user.selectedPackage = packageKey;
     if (req.user.membershipStatus === "active" && req.user.vipExpiresAt && new Date(req.user.vipExpiresAt) <= new Date()) {
       req.user.membershipStatus = "expired"; req.user.isActivated = false;
@@ -1284,8 +1284,23 @@ app.patch("/api/admin/users/:id/vip", requireAuth, requireAdmin, csrfCheck, asyn
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: "User not found." });
     if (user.role === "admin") return res.status(400).json({ success: false, message: "Admin accounts cannot be changed from membership review." });
+    let internationalPaymentToVerify = null;
     if (action === "approve") {
       if (!PACKAGE_DAYS[user.selectedPackage]) return res.status(400).json({ success: false, message: "This user has no valid selected package." });
+      // International accounts must have a matching pending manual-payment record.
+      // This prevents accidental activation from the membership screen without a checkout reference.
+      if (String(user.country || "").toUpperCase() === "OTHER") {
+        internationalPaymentToVerify = await Payment.findOne({
+          user: user._id,
+          country: "OTHER",
+          package: user.selectedPackage,
+          status: "pending",
+          provider: { $in: ["manual_skrill", "manual_eversend", "manual_binance"] }
+        }).sort({ createdAt: -1 });
+        if (!internationalPaymentToVerify) {
+          return res.status(400).json({ success: false, message: "No pending international payment matches this member and package. Ask the customer to complete checkout and submit a payment reference and receipt before approving." });
+        }
+      }
       const wasActive = user.isActivated && user.membershipStatus === "active";
       user.vipExpiresAt = calculatePackageExpiry(user.selectedPackage, user.vipExpiresAt, wasActive);
       user.isActivated = true;
@@ -1302,16 +1317,13 @@ app.patch("/api/admin/users/:id/vip", requireAuth, requireAdmin, csrfCheck, asyn
       return res.status(400).json({ success: false, message: "Choose approve, reject, or revoke." });
     }
     await user.save();
-    if (user.country === "OTHER" && action === "approve") {
-      const awaiting = await Payment.findOne({ user: user._id, country: "OTHER", status: "pending", provider: { $in: ["manual_skrill", "manual_eversend", "manual_binance"] } }).sort({ createdAt: -1 });
-      if (awaiting) {
-        awaiting.status = "completed";
-        awaiting.completedAt = new Date();
-        awaiting.updatedAt = new Date();
-        awaiting.transactionCode = awaiting.reference;
-        awaiting.providerMessage = "International payment proof manually verified by administrator.";
-        await awaiting.save();
-      }
+    if (user.country === "OTHER" && action === "approve" && internationalPaymentToVerify) {
+      internationalPaymentToVerify.status = "completed";
+      internationalPaymentToVerify.completedAt = new Date();
+      internationalPaymentToVerify.updatedAt = new Date();
+      internationalPaymentToVerify.transactionCode = internationalPaymentToVerify.reference;
+      internationalPaymentToVerify.providerMessage = "International payment proof manually verified by administrator.";
+      await internationalPaymentToVerify.save();
     } else if (user.country === "OTHER" && action === "reject") {
       await Payment.updateMany({ user: user._id, country: "OTHER", status: "pending", provider: { $in: ["manual_skrill", "manual_eversend", "manual_binance"] } }, { $set: { status: "failed", updatedAt: new Date(), providerMessage: "Membership request rejected by administrator." } });
     }

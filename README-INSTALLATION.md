@@ -8,7 +8,7 @@
 - Adds `Other Countries` as a registration country.
 - International accounts use USD checkout and can choose Skrill, Eversend or Binance Pay.
 - International checkout creates a pending payment record and a unique payment reference before opening WhatsApp with the payment details.
-- Manual international payment verification is completed through the existing Admin > Membership Approvals workflow. Approving an international member marks the latest pending international payment record as completed; rejecting the request marks pending international payment records as failed.
+- Manual international payment verification is completed through the existing Admin > Membership Approvals workflow. Approving an international member now requires a pending manual-payment record matching that member and selected package; the matched record is marked completed. Rejecting the request marks pending international payment records as failed.
 - Admin Business Overview now includes Other Countries / USD registrations, active VIP members and completed collections.
 - Centralised VIP price control now includes editable USD prices for Daily, Weekly and Monthly plans.
 - Existing Kenya M-Pesa and Tanzania/Uganda OptimaPay integrations and local-currency prices are retained.
@@ -27,7 +27,7 @@ Administrators can change these values in Admin > Centralised Price Control. USD
 4. Keep the existing `.env` values, MongoDB connection, JWT secret, OptimaPay credentials and hosting configuration unchanged.
 5. Restart/redeploy the Node.js application.
 6. Sign in as an administrator, open Centralised Price Control, confirm the USD amounts, and save.
-7. Test international registration and submit a low-value test payment proof before enabling the workflow for customers.
+7. Test international registration and submit a low-value test payment proof before enabling the workflow for customers. Confirm the payment is visible in the admin payment ledger and that the approval screen refuses activation when no matching pending payment exists.
 
 ## International payment verification
 Skrill, Eversend and Binance Pay are configured as manual-proof payment methods in this build, not live payment-gateway API integrations. The customer completes the transfer, submits the receipt through WhatsApp, and an administrator verifies it before approving VIP membership. Do not approve a membership until the transfer is confirmed in the receiving wallet.
