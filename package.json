@@ -9,7 +9,7 @@
     "check": "node --check server.js && node --check lib/accumulator.js && node tests/accumulator.test.js"
   },
   "engines": {
-    "node": ">=18.18.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

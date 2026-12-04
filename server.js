@@ -32,12 +32,10 @@ const MEMBERSHIP_TIME_ZONE = "Africa/Nairobi";
 const MEMBERSHIP_SWEEP_INTERVAL_MS = 60 * 1000;
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  console.error("FATAL: Set JWT_SECRET to a random secret of at least 32 characters.");
-  process.exit(1);
+  throw new Error("FATAL: Set JWT_SECRET to a random secret of at least 32 characters.");
 }
 if (!process.env.MONGODB_URI) {
-  console.error("FATAL: Set MONGODB_URI in your environment.");
-  process.exit(1);
+  throw new Error("FATAL: Set MONGODB_URI in your environment.");
 }
 
 app.disable("x-powered-by");
@@ -186,6 +184,8 @@ const notificationLogSchema = new mongoose.Schema({
   targeted: { type: Number, default: 0 },
   sent: { type: Number, default: 0 },
   failed: { type: Number, default: 0 },
+  removed: { type: Number, default: 0 },
+  failureReasons: { type: mongoose.Schema.Types.Mixed, default: {} },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   createdAt: { type: Date, default: Date.now, index: true }
 }, { versionKey: false });
@@ -747,7 +747,83 @@ function zonedDateTimeToEpoch(date, time, timeZone) {
 }
 
 
-app.use("/api", apiLimiter);
+// Vercel serverless instances are short-lived. Cache MongoDB initialization
+// within each warm instance and perform due maintenance opportunistically.
+let databaseInitializationPromise = null;
+let lastMembershipSweepAt = 0;
+let lastTipSweepAt = 0;
+let lastGlobalPaymentSweepAt = 0;
+let maintenancePromise = null;
+
+async function ensureDatabaseReady() {
+  if (mongoose.connection.readyState === 1 && databaseInitializationPromise) {
+    return databaseInitializationPromise;
+  }
+  if (!databaseInitializationPromise) {
+    databaseInitializationPromise = (async () => {
+      if (mongoose.connection.readyState !== 1) {
+        await mongoose.connect(process.env.MONGODB_URI, {
+          serverSelectionTimeoutMS: 10000,
+          maxPoolSize: 10
+        });
+      }
+      console.log("MongoDB connected.");
+      const indexes = await User.collection.indexes();
+      if (indexes.some(index => index.name === "email_1")) await User.collection.dropIndex("email_1");
+      await User.createIndexes();
+      try {
+        await Tip.collection.createIndex(
+          { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
+          { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
+        );
+      } catch (err) {
+        console.error("Tip duplicate-protection index setup warning:", err.message);
+      }
+      await bootstrapAdmin();
+      await User.updateMany(
+        { role: "admin" },
+        { $set: { isActivated: true, membershipStatus: "active", vipExpiresAt: null, selectedPackage: null } }
+      );
+      return true;
+    })().catch(err => {
+      databaseInitializationPromise = null;
+      throw err;
+    });
+  }
+  return databaseInitializationPromise;
+}
+
+app.use("/api", apiLimiter, async (req, res, next) => {
+  try {
+    await ensureDatabaseReady();
+    const now = Date.now();
+    if (!maintenancePromise && (
+      now - lastMembershipSweepAt > 60000 ||
+      now - lastTipSweepAt > 20000 ||
+      now - lastGlobalPaymentSweepAt > 30000
+    )) {
+      maintenancePromise = (async () => {
+        if (now - lastMembershipSweepAt > 60000) {
+          await expireMemberships().catch(err => console.error("Membership expiry sweep failed:", err.message));
+          lastMembershipSweepAt = Date.now();
+        }
+        if (now - lastTipSweepAt > 20000) {
+          await publishScheduledTips().catch(err => console.error("Scheduled-tip publication sweep failed:", err.message));
+          lastTipSweepAt = Date.now();
+        }
+        if (now - lastGlobalPaymentSweepAt > 30000) {
+          await sweepGlobalPayments().catch(err => console.error("Global payment sweep failed:", err.message));
+          lastGlobalPaymentSweepAt = Date.now();
+        }
+      })().finally(() => { maintenancePromise = null; });
+    }
+    if (maintenancePromise) await maintenancePromise;
+    next();
+  } catch (err) {
+    console.error("API database initialization failed:", err.message);
+    res.status(503).json({ success: false, message: "Banker Tips services are temporarily unavailable. Please retry shortly." });
+  }
+});
 
 function pushConfigReady() { return Boolean(webpush && process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY); }
 function configurePush() { if (pushConfigReady()) webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:officialbankertips@gmail.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY); }
@@ -764,15 +840,22 @@ async function sendPushToAudience(payload, audience = "all", userId = null) {
   }
   const rows = await PushSubscription.find(filter).limit(2000);
   let sent = 0, failed = 0, removed = 0;
+  const failureReasons = {};
   await Promise.all(rows.map(async row => {
-    try { await webpush.sendNotification(row.subscription, JSON.stringify(payload)); sent++; }
-    catch (err) {
+    try {
+      await webpush.sendNotification(row.subscription, JSON.stringify(payload));
+      sent++;
+    } catch (err) {
       failed++;
-      if (err.statusCode === 404 || err.statusCode === 410) { await PushSubscription.deleteOne({ _id: row._id }); removed++; }
-      else console.warn("Push delivery failed:", err.statusCode || err.message);
+      const reason = String(err.statusCode || err.code || "PUSH_ERROR");
+      failureReasons[reason] = (failureReasons[reason] || 0) + 1;
+      if (err.statusCode === 404 || err.statusCode === 410) {
+        await PushSubscription.deleteOne({ _id: row._id });
+        removed++;
+      } else console.warn("Push delivery failed:", reason, err.message);
     }
   }));
-  return { targeted: rows.length, sent, failed, removed };
+  return { targeted: rows.length, sent, failed, removed, failureReasons };
 }
 async function sendPushToAll(payload) { return sendPushToAudience(payload, "all"); }
 app.get("/api/push/public-key", (req, res) => {
@@ -834,16 +917,36 @@ app.post("/api/admin/notifications/broadcast", requireAuth, requireAdmin, csrfCh
     if(!["all","vip","free"].includes(audience))return res.status(400).json({success:false,message:"Choose a valid notification audience."});
     if(!url.startsWith("/") || url.startsWith("//"))return res.status(400).json({success:false,message:"Choose a valid in-app destination."});
     const result=await sendPushToAudience({title,body,url},audience);
-    await NotificationLog.create({ title, body, audience, url, targeted: result.targeted, sent: result.sent, failed: result.failed, createdBy: req.user._id });
+    await NotificationLog.create({
+      title, body, audience, url, targeted: result.targeted, sent: result.sent,
+      failed: result.failed, removed: result.removed || 0,
+      failureReasons: result.failureReasons || {}, createdBy: req.user._id
+    });
     await recordAudit(req,"notification.broadcast","push",audience,`${title}; sent ${result.sent}/${result.targeted}`);
     res.json({success:true,message:`Notification sent to ${result.sent} of ${result.targeted} subscribed devices.`,delivery:result});
   } catch(err) { res.status(503).json({success:false,message:err.message||"Could not send notifications."}); }
 });
 
+app.get("/api/admin/notifications/status", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const [subscriptions, linkedSubscriptions] = await Promise.all([
+      PushSubscription.countDocuments({}),
+      PushSubscription.countDocuments({ user: { $ne: null } })
+    ]);
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, configured: pushConfigReady(), webPushInstalled: Boolean(webpush),
+      database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+      subscriptions, linkedSubscriptions });
+  } catch (err) {
+    console.error("Push diagnostics failed:", err.message);
+    res.status(500).json({ success: false, message: "Could not load notification diagnostics." });
+  }
+});
+
 app.get("/api/admin/notifications/history", requireAuth, requireAdmin, async (req,res)=>{
   try {
     const logs = await NotificationLog.find({}).sort({ createdAt: -1 }).limit(30).lean();
-    res.json({ success: true, notifications: logs.map(item => ({ title:item.title, body:item.body, audience:item.audience, targeted:item.targeted, sent:item.sent, failed:item.failed, createdAt:item.createdAt })) });
+    res.json({ success: true, notifications: logs.map(item => ({ title:item.title, body:item.body, audience:item.audience, targeted:item.targeted, sent:item.sent, failed:item.failed, removed:item.removed || 0, failureReasons:item.failureReasons || {}, createdAt:item.createdAt })) });
   } catch (_) { res.status(500).json({ success:false, message:"Could not load notification history." }); }
 });
 
@@ -1840,57 +1943,16 @@ async function bootstrapAdmin() {
   }
 }
 
-mongoose.connect(process.env.MONGODB_URI)
-  .then(async () => {
-    console.log("MongoDB connected.");
-    // Replace the old case-sensitive email index with case-insensitive email
-    // uniqueness, and require a unique index for every non-empty mobile number.
-    // Fail startup rather than silently accepting duplicates if legacy data
-    // prevents these database constraints from being installed.
-    const existingUserIndexes = await User.collection.indexes();
-    if (existingUserIndexes.some(index => index.name === "email_1")) {
-      await User.collection.dropIndex("email_1");
-    }
-    await User.createIndexes();
-    console.log("User email and mobile-number unique indexes are active.");
-    // Existing duplicate tip rows can prevent MongoDB from building this index;
-    // the API also performs a duplicate check and reports a clear 409 response.
-    try {
-      await Tip.collection.createIndex(
-        { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
-        { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
-      );
-    } catch (indexError) {
-      console.error("Tip duplicate-protection index could not be created. Check for existing duplicate tips:", indexError.message);
-    }
-    await bootstrapAdmin();
-    const repairedAdmins = await User.updateMany(
-      { role: "admin" },
-      { $set: { isActivated: true, membershipStatus: "active", vipExpiresAt: null, selectedPackage: null } }
-    );
-    if (repairedAdmins.modifiedCount) {
-      console.log(`Restored permanent active status for ${repairedAdmins.modifiedCount} admin account(s).`);
-    }
-    await expireMemberships().catch(err => console.error("Initial membership expiry sweep failed:", err.message));
-    await publishScheduledTips().catch(err => console.error("Initial scheduled-tip publication sweep failed:", err.message));
-    const expirySweep = setInterval(() => {
-      expireMemberships().catch(err => console.error("Membership expiry sweep failed:", err.message));
-    }, MEMBERSHIP_SWEEP_INTERVAL_MS);
-    if (typeof expirySweep.unref === "function") expirySweep.unref();
-    const scheduledTipSweep = setInterval(() => {
-      publishScheduledTips().catch(err => console.error("Scheduled-tip publication sweep failed:", err.message));
-    }, 30 * 1000);
-    if (typeof scheduledTipSweep.unref === "function") scheduledTipSweep.unref();
-    await sweepGlobalPayments().catch(err => console.error("Initial Global API payment sweep failed:", err.message));
-    const globalPaymentSweep = setInterval(() => {
-      sweepGlobalPayments().catch(err => console.error("Global API payment sweep failed:", err.message));
-    }, 20 * 1000);
-    if (typeof globalPaymentSweep.unref === "function") globalPaymentSweep.unref();
-    app.listen(PORT, () => console.log(`Banker Tips server listening on port ${PORT}`));
-  })
-  .catch(err => {
-    console.error("MongoDB connection failed:", err.message);
-    process.exit(1);
-  });
+module.exports = app;
+
+// Local development only. Vercel imports the exported Express application.
+if (require.main === module) {
+  ensureDatabaseReady()
+    .then(() => app.listen(PORT, () => console.log(`Banker Tips server listening on port ${PORT}`)))
+    .catch(err => {
+      console.error("MongoDB initialization failed:", err.message);
+      process.exitCode = 1;
+    });
+}
 
 process.on("unhandledRejection", err => console.error("Unhandled rejection:", err));
