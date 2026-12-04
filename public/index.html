@@ -870,36 +870,6 @@ button, input, select, textarea {
 </style>
 
 
-<style id="admin-notification-centre-styles">
-#adminNotificationsSection .notification-admin-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
-#adminNotificationsSection .notification-compose-card{border:1px solid var(--line,#dbe6ef);border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f7fbff 100%);box-shadow:0 12px 32px rgba(16,55,89,.07)}
-#adminNotificationsSection .notification-compose-heading,#adminNotificationsSection .notification-history-heading{display:flex;align-items:center;gap:13px;margin-bottom:17px}
-#adminNotificationsSection .notification-compose-heading h3,#adminNotificationsSection .notification-history-heading h3{margin:0;font-size:1.02rem}
-#adminNotificationsSection .notification-compose-heading p,#adminNotificationsSection .notification-history-heading p{margin:4px 0 0;color:var(--muted);font-size:.82rem}
-#adminNotificationsSection .notification-icon-tile{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:15px;background:#e8f4ff;color:#0879b9;font-size:1.15rem}
-#adminNotificationsSection .notification-guidance{display:flex;gap:10px;padding:12px 13px;margin:0 0 17px;border:1px solid #d7e9f8;border-radius:13px;background:#f0f8ff;color:#42647e;font-size:.78rem;line-height:1.5}
-#adminNotificationsSection .notification-guidance i{color:#0879b9;margin-top:2px}
-#adminNotificationsSection .notification-diagnostics{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--line,#dbe6ef);border-radius:16px;background:linear-gradient(110deg,#f2f8fd,#fff)}
-#adminNotificationsSection .diagnostics-copy{display:grid;gap:4px;min-width:150px}
-#adminNotificationsSection .diagnostics-copy strong{font-size:.88rem;color:var(--ink)}
-#adminNotificationsSection .diagnostics-copy span{font-size:.76rem;color:var(--muted)}
-#adminNotificationsSection .notification-diagnostics-stats{display:flex;gap:8px;justify-content:center;flex:1}
-#adminNotificationsSection .notification-diagnostics-stats span{min-width:64px;padding:7px 9px;border-radius:10px;background:#eaf4fc;text-align:center}
-#adminNotificationsSection .notification-diagnostics-stats b{display:block;color:#0876a8;font-size:.9rem}
-#adminNotificationsSection .notification-diagnostics-stats small{display:block;color:#60788b;font-size:.68rem}
-@media(max-width:620px){#adminNotificationsSection .notification-diagnostics{align-items:stretch;flex-wrap:wrap}#adminNotificationsSection .diagnostics-copy{width:100%}#adminNotificationsSection .notification-diagnostics-stats{justify-content:flex-start}}
-#adminNotificationsSection #matchBroadcastForm{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-#adminNotificationsSection #matchBroadcastForm label{display:flex;flex-direction:column;gap:7px;font-size:.82rem;font-weight:700;color:var(--ink)}
-#adminNotificationsSection #matchBroadcastForm input,#adminNotificationsSection #matchBroadcastForm select{width:100%;min-width:0}
-#adminNotificationsSection #matchBroadcastForm label:nth-of-type(4){grid-column:1/-1}
-#adminNotificationsSection #matchBroadcastForm .match-admin-actions,#adminNotificationsSection #matchBroadcastForm .msg{grid-column:1/-1}
-#adminNotificationsSection #matchBroadcastForm .match-admin-actions{display:flex;justify-content:flex-start}
-#adminNotificationsSection .notification-history-card{overflow:hidden;border:1px solid var(--line,#dbe6ef);border-radius:20px;background:#fff;box-shadow:0 12px 32px rgba(16,55,89,.05)}
-#adminNotificationsSection .notification-history-heading{justify-content:space-between;padding:17px 17px 0}
-#adminNotificationsSection #notificationHistory{padding:0 16px 16px}
-#adminNotificationsSection .admin-ad-status{white-space:nowrap}
-@media(max-width:760px){#adminNotificationsSection .notification-admin-grid{grid-template-columns:1fr}#adminNotificationsSection #matchBroadcastForm{grid-template-columns:1fr}#adminNotificationsSection #matchBroadcastForm label:nth-of-type(4),#adminNotificationsSection #matchBroadcastForm .match-admin-actions,#adminNotificationsSection #matchBroadcastForm .msg{grid-column:auto}}
-</style>
 
 
 <style id="bankertips-quality-upgrade">
@@ -1296,7 +1266,6 @@ html.bt-install-required #bankertipsAppGate{
    <div class="card"><div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Prediction</th><th>Leg Odds</th><th>Result</th></tr></thead><tbody id="freeRows"><tr><td colspan="5">Loading tips…</td></tr></tbody></table></div><div class="notice" id="freeNotice">Preparing today’s selections…</div></div>
    <div class="form-actions"><button class="btn secondary" id="historyButton"><i class="fa-solid fa-clock-rotate-left"></i> Free Tips History</button><button class="btn ghost" id="refreshTips"><i class="fa-solid fa-rotate"></i> Refresh tips</button></div>
   </div>
-  <div class="banner"><div><h2>Join VIP Premium</h2><p>Sign in to access today's premium tips.</p></div><button class="btn" data-open="loginModal"><i class="fa-solid fa-crown"></i> Member login</button></div>
  </section>
 
  <section class="panel" id="matchCentrePanel">
@@ -1307,7 +1276,7 @@ html.bt-install-required #bankertipsAppGate{
   <div class="notice">Match scores and statuses are displayed as entered by the Banker Tips administration team. This page does not claim an automated live-score feed.</div>
   <div class="card match-admin-card" id="matchAdminCard" hidden><div class="section-head"><div><h2>Manage fixtures</h2><p>Administrator only · Add or update fixture information.</p></div></div>
    <form id="matchAdminForm" class="match-admin-form"><input type="hidden" id="matchAdminId"><label>League<input id="matchAdminLeague" maxlength="100" required placeholder="e.g. Premier League"></label><label>Home team<input id="matchAdminHome" maxlength="100" required></label><label>Away team<input id="matchAdminAway" maxlength="100" required></label><label>Match date<input id="matchAdminDate" type="date" required></label><label>Kick-off (EAT)<input id="matchAdminTime" type="time"></label><label>Status<select id="matchAdminStatus"><option value="scheduled">Scheduled</option><option value="live">Live</option><option value="finished">Finished</option><option value="postponed">Postponed</option><option value="cancelled">Cancelled</option></select></label><label>Home score<input id="matchAdminHomeScore" type="number" min="0" max="99" placeholder="—"></label><label>Away score<input id="matchAdminAwayScore" type="number" min="0" max="99" placeholder="—"></label><div class="match-admin-actions"><button class="btn" type="submit" id="matchAdminSave">Save fixture</button><button class="btn ghost" type="button" id="matchAdminClear">Clear</button></div><p class="msg" id="matchAdminMessage" role="status"></p></form>
-
+   <div class="section-head" style="margin-top:24px"><div><h2>Push announcement</h2><p>Send an update to devices that have enabled Banker Tips notifications.</p></div></div><form id="matchBroadcastForm" class="match-admin-form"><label>Notification title<input id="matchBroadcastTitle" maxlength="80" value="Banker Tips update" required></label><label style="grid-column:span 2">Message<input id="matchBroadcastBody" maxlength="180" required placeholder="Enter your announcement"></label><div class="match-admin-actions"><button class="btn" type="submit">Send notification</button></div><p class="msg" id="matchBroadcastMessage" role="status"></p></form>
   </div>
  </section>
 
@@ -1475,28 +1444,6 @@ html.bt-install-required #bankertipsAppGate{
    </form></div>
    <div class="card"><div class="pad"><div class="field"><label for="adminTipSearch">Search tips</label><input id="adminTipSearch" type="search" placeholder="Search by match, category or date"></div></div><div class="table-scroll"><table><thead><tr><th>Date / Match</th><th>Category</th><th>Result</th><th>Action</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">Load tips after admin authentication.</td></tr></tbody></table></div><div class="notice" id="adminNotice">Changes are available to authorized administrators only.</div></div>
   </div>
-  <section class="section" id="adminNotificationsSection">
-   <div class="section-head">
-    <div><h2><i class="fa-solid fa-bell"></i> Notification centre</h2><p>Compose and publish push notifications to subscribed Banker Tips users.</p></div>
-    <span class="admin-ad-status active"><i class="fa-solid fa-shield-halved"></i> Admin only</span>
-   </div>
-   <div class="notification-diagnostics" id="notificationDiagnostics" role="status">
-    <div class="diagnostics-copy"><strong>Push service diagnostics</strong><span id="notificationDiagnosticsText">Checking configuration and subscribed devices…</span></div>
-    <div class="notification-diagnostics-stats"><span><b id="pushConfigState">—</b><small>VAPID</small></span><span><b id="pushDatabaseState">—</b><small>Database</small></span><span><b id="pushSubscriptionCount">—</b><small>Devices</small></span></div>
-    <button class="btn secondary small" type="button" id="refreshNotificationDiagnostics">Refresh status</button>
-   </div>
-   <div class="notification-admin-grid">
-    <div class="card pad notification-compose-card">
-     <div class="notification-compose-heading"><span class="notification-icon-tile"><i class="fa-solid fa-paper-plane"></i></span><div><h3>Compose notification</h3><p>Send a clear, timely update to your audience.</p></div></div>
-     <div class="notification-guidance"><i class="fa-solid fa-circle-info"></i><span>Only users who have enabled browser notifications can receive a push message. Keep the title short and the message useful.</span></div>
-   <form id="matchBroadcastForm" class="match-admin-form"><label>Notification title<input id="matchBroadcastTitle" maxlength="80" value="Banker Tips update" required></label><label>Send to<select id="matchBroadcastAudience"><option value="all">All subscribed users</option><option value="vip">Active VIP subscribers</option><option value="free">Free / non-VIP subscribers</option></select></label><label>Open page<select id="matchBroadcastUrl"><option value="/">Home</option><option value="/free-tips">Free Tips</option><option value="/premium-tips">VIP Tips</option><option value="/2-plus-odds">2+ Odds</option><option value="/my-account">My Account</option></select></label><label style="grid-column:span 2">Message<input id="matchBroadcastBody" maxlength="180" required placeholder="Enter your announcement"></label><div class="match-admin-actions"><button class="btn" type="submit">Send notification</button></div><p class="msg" id="matchBroadcastMessage" role="status"></p></form>
-    </div>
-    <div class="card notification-history-card">
-     <div class="notification-history-heading"><div><h3><i class="fa-solid fa-clock-rotate-left"></i> Recent notifications</h3><p>Review your latest broadcasts and delivery results.</p></div><button class="btn secondary small" type="button" id="refreshNotificationHistory"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
-     <div id="notificationHistory" class="history-list"><div class="history-empty">Notification history will appear here.</div></div>
-    </div>
-   </div>
-  </section>
   <section class="section" id="adminWebsiteAnalyticsSection">
    <div class="section-head"><div><h2><i class="fa-solid fa-chart-line"></i> Website Analytics</h2><p>Private traffic statistics. Administrator visits are excluded from tracking.</p></div><button class="btn secondary small" type="button" id="visitorAnalyticsReload"><i class="fa-solid fa-rotate"></i> Refresh analytics</button></div>
    <div class="section-head" style="margin-top:18px"><div><h3><i class="fa-solid fa-mobile-screen-button"></i> Web App Downloads</h3><p>Unique browsers that tapped Download and installations confirmed by the browser.</p></div></div>
@@ -1675,12 +1622,11 @@ function setPanel(panelId) {
   window.scrollTo({top:0,behavior:'smooth'});
   if(panelId==='historyPanel') loadHistory();
   if(panelId==='matchCentrePanel' && window.loadBankerMatchCentre) window.loadBankerMatchCentre();
-  
   if(panelId==='subscriptionPanel') window.scrollTo({top:0,behavior:'smooth'});
   if(panelId==='paymentPanel' && typeof loadCustomerPayments==='function') loadCustomerPayments();
   if(panelId==='premiumPanel') loadPremium();
   if(panelId==='twoPlusPanel') loadTwoPlus();
-  if(panelId==='adminPanel') { loadAdminVipPricing(); loadAdminTips(); loadAdminUsers(); loadAdminAudit();  loadVisitorAnalytics(); if(typeof loadAdminOverview==='function'){loadAdminOverview();loadAdminPayments();} }
+  if(panelId==='adminPanel') { loadAdminVipPricing(); loadAdminTips(); loadAdminUsers(); loadAdminAudit(); loadVisitorAnalytics(); if(typeof loadAdminOverview==='function'){loadAdminOverview();loadAdminPayments();} }
 }
 function showEmpty(tbodyId, columns, message) {
   $(tbodyId).innerHTML = `<tr><td colspan="${columns}">${escapeHTML(message)}</td></tr>`;
@@ -2760,15 +2706,20 @@ document.getElementById('adminOpenVisitorAnalytics')?.addEventListener('click',(
 async function loadAdminOverview(){try{const d=await api('/api/admin/overview');const countries=d.countries||{};const cfg={KE:{currency:'KES',locale:'en-KE'},TZ:{currency:'TZS',locale:'sw-TZ'},UG:{currency:'UGX',locale:'en-UG'},OTHER:{currency:'USD',locale:'en-US'}};for(const code of ['KE','TZ','UG','OTHER']){const x=countries[code]||{};const c=cfg[code];$('overview'+code+'Users').textContent=Number(x.users||0).toLocaleString(c.locale);$('overview'+code+'Vip').textContent=Number(x.activeVip||0).toLocaleString(c.locale);$('overview'+code+'Paid').textContent=c.currency+' '+Number(x.verifiedAmount||0).toLocaleString(c.locale,{minimumFractionDigits:code==='OTHER'?2:0,maximumFractionDigits:code==='OTHER'?2:0});$('overview'+code+'Count').textContent=Number(x.verifiedPayments||0).toLocaleString(c.locale)+' completed payment(s)';}$('overviewNotice').textContent='Collections include completed payment records only. Reconcile totals with your provider statements.';}catch(e){$('overviewNotice').textContent=e.message||'Overview unavailable.';}}
 async function loadAdminPayments(){const body=$('adminPaymentsRows');if(!body)return;body.innerHTML='<tr><td colspan="5">Loading payment records…</td></tr>';try{const d=await api('/api/admin/payments');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.email)}<span class="subtext">${escapeHTML(p.country||'KE')} · ${escapeHTML(p.phone||'')}</span></td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference)}<span class="subtext">${escapeHTML(p.provider||'kenya_mpesa')} · ${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'')}</span></td></tr>`).join(''):'<tr><td colspan="5">No payment records found.</td></tr>';$('paymentsNotice').textContent=`${ps.length} recent payment record(s).`;}catch(e){body.innerHTML=`<tr><td colspan="5">${escapeHTML(e.message)}</td></tr>`;}}
 
+
+$('adminVipPricingForm')?.addEventListener('submit',saveAdminVipPricing);
+$('vipPricesReload')?.addEventListener('click',loadAdminVipPricing);
+loadVipPricing();
+
 let adminTipsCache=[];
 let installPrompt=window.__btDeferredInstallPrompt||null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;window.__btDeferredInstallPrompt=e;const b=$('installAppButton');if(b)b.style.display='inline-grid';});
 /* The shared install handler is attached once by the installed-app gate below. */
-async function enableBankerPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){alert('Push notifications are not supported by this browser.');return;}const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Please allow notifications in your browser settings.');return;}const keyResponse=await fetch('/api/push/public-key',{credentials:'include'});const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.message||'Push notifications are not configured on the server yet.');const registration=await navigator.serviceWorker.ready;const normalizedKey=keyData.publicKey.replace(/-/g,'+').replace(/_/g,'/');const paddedKey=normalizedKey+'='.repeat((4-normalizedKey.length%4)%4);const applicationServerKey=Uint8Array.from(atob(paddedKey),c=>c.charCodeAt(0));let subscription=await registration.pushManager.getSubscription();if(subscription){const oldKey=subscription.options&&subscription.options.applicationServerKey;const sameKey=oldKey&&oldKey.byteLength===applicationServerKey.byteLength&&new Uint8Array(oldKey).every((v,i)=>v===applicationServerKey[i]);if(!sameKey){await subscription.unsubscribe();subscription=null;}}if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});const saved=await fetch('/api/push/subscribe',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscription)});const savedData=await saved.json();if(!saved.ok)throw new Error(savedData.message||'Could not save notification settings.');$('notifyButton').classList.add('push-enabled');$('notifyButton').innerHTML='<i class="fa-solid fa-bell"></i>';alert('Banker Tips push notifications are enabled on this device.');}catch(e){console.warn('Push setup:',e);alert(e.message||'Could not enable notifications.');}}
+async function enableBankerPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){alert('Push notifications are not supported by this browser.');return;}const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Please allow notifications in your browser settings.');return;}const keyResponse=await fetch('/api/push/public-key',{credentials:'include'});const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.message||'Push notifications are not configured on the server yet.');const registration=await navigator.serviceWorker.ready;const applicationServerKey=Uint8Array.from(atob(keyData.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});const saved=await fetch('/api/push/subscribe',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscription)});const savedData=await saved.json();if(!saved.ok)throw new Error(savedData.message||'Could not save notification settings.');$('notifyButton').classList.add('push-enabled');$('notifyButton').innerHTML='<i class="fa-solid fa-bell"></i>';alert('Banker Tips push notifications are enabled on this device.');}catch(e){console.warn('Push setup:',e);alert(e.message||'Could not enable notifications.');}}
 $('notifyButton').addEventListener('click',enableBankerPush);
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('PWA service worker registration failed',e)));}
 $('adminOverviewReload')?.addEventListener('click',loadAdminOverview);$('paymentsReload')?.addEventListener('click',loadAdminPayments);$('paymentHistoryReload')?.addEventListener('click',loadCustomerPayments);
-const cachedHomeAd=readCachedHomeAdvertisement();if(cachedHomeAd)renderHomeAdvertisement(cachedHomeAd);checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder();});
+checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder();});
 </script>
 
 <style id="independent-route-styles">
@@ -3077,17 +3028,6 @@ body[data-theme="dark"] {
 [data-theme="dark"] .modal-box {background:#0B2033!important;color:#fff!important}
 [data-theme="dark"] .close {background:#10263b!important;color:#fff!important}
 [data-theme="dark"] .telegram-float {color:#fff!important}
-[data-theme="dark"] .advertisement,
-[data-theme="dark"] .advert-card,
-[data-theme="dark"] .advertisement-section,
-[data-theme="dark"] #advertisementSection,
-[data-theme="dark"] #homeAdvertisement,
-[data-theme="dark"] .sponsored-panel {
-  background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;
-}
-[data-theme="dark"] .advertisement a,
-[data-theme="dark"] .advert-card a,
-[data-theme="dark"] .sponsored-panel a {color:inherit}
 [data-theme="dark"] .skip-link {background:#075985!important;color:#fff!important}
 [data-theme="dark"] :focus-visible {outline-color:#38bdf8!important}
 @media(max-width:700px) {
@@ -3892,14 +3832,7 @@ header,.site-header,.topbar,.main-header{
  function clearForm(){['matchAdminId','matchAdminLeague','matchAdminHome','matchAdminAway','matchAdminTime','matchAdminHomeScore','matchAdminAwayScore'].forEach(function(id){byId(id).value='';});byId('matchAdminDate').value=dateInput.value;byId('matchAdminStatus').value='scheduled';byId('matchAdminSave').textContent='Save fixture';}
  byId('matchAdminClear').addEventListener('click',clearForm);
  byId('matchAdminForm').addEventListener('submit',function(event){event.preventDefault();var id=byId('matchAdminId').value;var payload={league:byId('matchAdminLeague').value,homeTeam:byId('matchAdminHome').value,awayTeam:byId('matchAdminAway').value,date:byId('matchAdminDate').value,time:byId('matchAdminTime').value,status:byId('matchAdminStatus').value,homeScore:byId('matchAdminHomeScore').value===''?null:Number(byId('matchAdminHomeScore').value),awayScore:byId('matchAdminAwayScore').value===''?null:Number(byId('matchAdminAwayScore').value)};fetch(id?'/api/admin/matches/'+encodeURIComponent(id):'/api/admin/matches',{method:id?'PUT':'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||'Could not save fixture');return d;});}).then(function(){byId('matchAdminMessage').textContent='Fixture saved.';clearForm();dateInput.value=payload.date;return loadMatches();}).catch(function(err){byId('matchAdminMessage').textContent=err.message;});});
- async function loadNotificationHistory(){var host=byId('notificationHistory');if(!host)return;try{var response=await fetch('/api/admin/notifications/history',{credentials:'include'});var data=await response.json();if(!response.ok)throw new Error(data.message||'Could not load history');if(!data.notifications.length){host.innerHTML='<div class=\"history-empty\">No notifications have been sent yet.</div>';return;}host.innerHTML=data.notifications.map(function(item){var date=new Date(item.createdAt).toLocaleString();var audience={all:'All users',vip:'VIP subscribers',free:'Free / non-VIP users',user:'Individual user'}[item.audience]||item.audience;return '<article class=\"history-item\"><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p><small>'+esc(audience)+' · '+Number(item.sent||0)+' sent / '+Number(item.targeted||0)+' subscribed · '+Number(item.failed||0)+' failed · '+Number(item.removed||0)+' expired removed · '+esc(date)+'</small></article>';}).join('');}catch(error){host.textContent=error.message;}}
-
- async function loadNotificationDiagnostics(){var note=byId('notificationDiagnosticsText');try{var response=await fetch('/api/admin/notifications/status',{credentials:'include',cache:'no-store'});var data=await response.json();if(!response.ok)throw new Error(data.message||'Could not check push service.');byId('pushConfigState').textContent=data.configured&&data.webPushInstalled?'Ready':'Missing';byId('pushDatabaseState').textContent=data.database==='connected'?'Connected':'Offline';byId('pushSubscriptionCount').textContent=Number(data.subscriptions||0);note.textContent=Number(data.subscriptions||0)+' device subscription(s) stored; '+Number(data.linkedSubscriptions||0)+' linked to accounts.';if(!data.configured||!data.webPushInstalled)note.textContent='VAPID configuration or web-push package is missing on the server.';}catch(error){byId('pushConfigState').textContent='—';byId('pushDatabaseState').textContent='—';byId('pushSubscriptionCount').textContent='—';if(note)note.textContent=error.message||'Push diagnostics unavailable. Confirm admin login and deployment.';}}
- byId('refreshNotificationDiagnostics')?.addEventListener('click',loadNotificationDiagnostics);
- byId('refreshNotificationHistory')?.addEventListener('click',loadNotificationHistory);
- loadNotificationHistory();
- loadNotificationDiagnostics();
- byId('matchBroadcastForm').addEventListener('submit',function(event){event.preventDefault();var title=byId('matchBroadcastTitle').value.trim();var body=byId('matchBroadcastBody').value.trim();var audience=byId('matchBroadcastAudience').value;var url=byId('matchBroadcastUrl').value;var button=byId('matchBroadcastForm').querySelector('button[type=submit]');button.disabled=true;button.textContent='Sending…';fetch('/api/admin/notifications/broadcast',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,body:body,audience:audience,url:url})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||'Could not send notification');return d;});}).then(function(d){var x=d.delivery||{};var message=(d.message||'Notification request completed.')+' Sent: '+Number(x.sent||0)+', subscribed: '+Number(x.targeted||0)+', failed: '+Number(x.failed||0)+'.';if(!Number(x.targeted||0))message='No subscribed devices were found for this audience. Ask users to enable notifications again, then retry.';else if(!Number(x.sent||0))message='No notifications were accepted by the push service. Check VAPID keys and delivery diagnostics.';byId('matchBroadcastMessage').textContent=message;byId('matchBroadcastBody').value='';loadNotificationHistory();loadNotificationDiagnostics();}).catch(function(err){byId('matchBroadcastMessage').textContent=err.message;}).finally(function(){button.disabled=false;button.textContent='Send notification';});});
+ byId('matchBroadcastForm').addEventListener('submit',function(event){event.preventDefault();var title=byId('matchBroadcastTitle').value.trim();var body=byId('matchBroadcastBody').value.trim();fetch('/api/admin/notifications/broadcast',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title,body:body})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||'Could not send notification');return d;});}).then(function(d){byId('matchBroadcastMessage').textContent=d.message||'Notification sent.';byId('matchBroadcastBody').value='';}).catch(function(err){byId('matchBroadcastMessage').textContent=err.message;});});
  document.addEventListener('click',function(event){var edit=event.target.closest('[data-match-edit]');var del=event.target.closest('[data-match-delete]');if(edit){fetch('/api/admin/matches/'+encodeURIComponent(edit.getAttribute('data-match-edit')),{credentials:'include'}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message);return d.match;});}).then(function(m){byId('matchAdminId').value=m.id;byId('matchAdminLeague').value=m.league||'';byId('matchAdminHome').value=m.homeTeam;byId('matchAdminAway').value=m.awayTeam;byId('matchAdminDate').value=m.date;byId('matchAdminTime').value=m.time||'';byId('matchAdminStatus').value=m.status;byId('matchAdminHomeScore').value=m.homeScore==null?'':m.homeScore;byId('matchAdminAwayScore').value=m.awayScore==null?'':m.awayScore;byId('matchAdminSave').textContent='Update fixture';adminCard.scrollIntoView({behavior:'smooth'});}).catch(function(err){alert(err.message);});}if(del&&window.confirm('Delete this fixture?')){fetch('/api/admin/matches/'+encodeURIComponent(del.getAttribute('data-match-delete')),{method:'DELETE',credentials:'include'}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message);return d;});}).then(loadMatches).catch(function(err){alert(err.message);});}});
  window.loadBankerMatchCentre=function(){return checkAdmin().then(loadMatches);};window.loadBankerMatchCentre();
 })();
