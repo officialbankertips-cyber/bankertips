@@ -34,3 +34,11 @@ CURRENT COUNTRY + WALLET CHECKOUT UPDATE
 [ ] Ensure support team checks Other-country wallet receipts and admin approves those memberships manually
 [ ] Test Tanzania registration, network selection, TZS package amount, STK prompt and verified status/activation
 [ ] Do not describe Skrill, Eversend or Binance as automatic/API-verified payments
+
+PUSH NOTIFICATIONS
+- [ ] web-push dependency installed from package.json
+- [ ] VAPID_PUBLIC_KEY configured in Render
+- [ ] VAPID_PRIVATE_KEY configured in Render (secret)
+- [ ] VAPID_SUBJECT configured in Render
+- [ ] Redeploy completed and bell subscription succeeds on HTTPS
+- [ ] Test notification received on a subscribed device
