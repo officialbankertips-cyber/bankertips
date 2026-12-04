@@ -1786,6 +1786,311 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 }
 </style>
 
+<style id="bankertips-global-professional-table-system">
+/* Banker Tips — unified professional table system. Presentation only; no data or logic changes. */
+:root {
+  --bt-table-ink: #173d59;
+  --bt-table-muted: #668197;
+  --bt-table-border: #d7e8f4;
+  --bt-table-head: #eaf5fc;
+  --bt-table-row: #ffffff;
+  --bt-table-row-alt: #f5faff;
+  --bt-table-hover: #eaf6ff;
+  --bt-table-blue: #087db7;
+}
+
+/* Shared table shells */
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--bt-table-border);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  box-shadow: 0 5px 18px rgba(24, 83, 120, .045);
+  scrollbar-width: thin;
+  scrollbar-color: #9fc7df transparent;
+}
+.table-scroll::-webkit-scrollbar { height: 7px; }
+.table-scroll::-webkit-scrollbar-thumb { background: #a9cce0; border-radius: 99px; }
+.table-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Prediction tables: Free, VIP, 2+ Odds and daily history */
+.tips-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 0;
+  overflow: hidden;
+  color: var(--bt-table-ink);
+  background: var(--surface, #fff);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.tips-table thead th {
+  padding: 13px 15px;
+  background: var(--bt-table-head);
+  color: #315d79;
+  border-bottom: 1px solid var(--bt-table-border);
+  font-size: .73rem;
+  font-weight: 900;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tips-table tbody td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #e5eff6;
+  background: var(--bt-table-row);
+  color: var(--bt-table-muted);
+  font-size: .88rem;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+.tips-table tbody tr:nth-child(even) td { background: var(--bt-table-row-alt); }
+.tips-table tbody tr:not(.total-odds-row):hover td { background: var(--bt-table-hover); }
+.tips-table tbody tr:last-child td { border-bottom: 0; }
+.tips-table .match { color: var(--bt-table-ink); font-weight: 800; }
+.tips-table .odds {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  padding: 7px 11px;
+  border: 1px solid #c7e2f2;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #eff9ff, #dcefff);
+  color: #15577e;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.tips-table .status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: .73rem;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.tips-table .total-odds-row td {
+  padding: 13px 15px !important;
+  border-top: 1px solid #cfe5f3 !important;
+  border-bottom: 0 !important;
+  background: linear-gradient(110deg, #eaf6ff, #f6fbff) !important;
+  color: #173d59 !important;
+  text-align: right;
+}
+.tips-table .total-odds-label {
+  color: #315d79;
+  font-size: .75rem;
+  font-weight: 900;
+  letter-spacing: .065em;
+}
+.tips-table .total-odds-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  margin-left: 12px;
+  padding: 8px 13px;
+  border: 1px solid #c5dfef;
+  border-radius: 11px;
+  background: #fff;
+  color: #075985;
+  font-weight: 900;
+  font-size: .98rem;
+}
+
+/* History day cards retain their distinctive heading, with the same table language. */
+.history-day-card { border-color: var(--bt-table-border); box-shadow: 0 7px 22px rgba(24,101,151,.065); }
+.history-day-card .tips-table { box-shadow: none; }
+.history-day-card .tips-table thead th { background: var(--bt-table-head); color: #315d79; }
+
+/* General data tables used in account, payment and admin panels. */
+#adminPanel .table-scroll,
+#paymentPanel .table-scroll,
+.payment-history-card .table-scroll,
+.admin-members .table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--bt-table-border);
+  border-radius: 14px;
+}
+#adminPanel table:not(.tips-table),
+#paymentPanel table:not(.tips-table),
+.payment-history-card table:not(.tips-table),
+.admin-members table:not(.tips-table),
+.admin-layout table:not(.tips-table) {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface, #fff);
+  color: var(--bt-table-ink);
+}
+#adminPanel table:not(.tips-table) thead th,
+#paymentPanel table:not(.tips-table) thead th,
+.payment-history-card table:not(.tips-table) thead th,
+.admin-members table:not(.tips-table) thead th,
+.admin-layout table:not(.tips-table) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 14px;
+  background: var(--bt-table-head);
+  color: #315d79;
+  border-bottom: 1px solid var(--bt-table-border);
+  font-size: .72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  text-align: left;
+  white-space: nowrap;
+}
+#adminPanel table:not(.tips-table) tbody td,
+#paymentPanel table:not(.tips-table) tbody td,
+.payment-history-card table:not(.tips-table) tbody td,
+.admin-members table:not(.tips-table) tbody td,
+.admin-layout table:not(.tips-table) tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #e5eff6;
+  color: var(--bt-table-ink);
+  font-size: .83rem;
+  vertical-align: middle;
+}
+#adminPanel table:not(.tips-table) tbody tr:nth-child(even) td,
+#paymentPanel table:not(.tips-table) tbody tr:nth-child(even) td,
+.payment-history-card table:not(.tips-table) tbody tr:nth-child(even) td,
+.admin-members table:not(.tips-table) tbody tr:nth-child(even) td,
+.admin-layout table:not(.tips-table) tbody tr:nth-child(even) td { background: var(--bt-table-row-alt); }
+#adminPanel table:not(.tips-table) tbody tr:hover td,
+#paymentPanel table:not(.tips-table) tbody tr:hover td,
+.payment-history-card table:not(.tips-table) tbody tr:hover td,
+.admin-members table:not(.tips-table) tbody tr:hover td,
+.admin-layout table:not(.tips-table) tbody tr:hover td { background: var(--bt-table-hover); }
+
+/* Dark theme */
+[data-theme="dark"] .table-scroll { border-color: #294a61; background: var(--surface, #10283b); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+[data-theme="dark"] .tips-table { background: #10283b; color: #d8eaf6; }
+[data-theme="dark"] .tips-table thead th { background: #17374d; color: #c8e9fb; border-color: #294a61; }
+[data-theme="dark"] .tips-table tbody td { background: #102b41; color: #b5cbd9; border-color: #29465b; }
+[data-theme="dark"] .tips-table tbody tr:nth-child(even) td { background: #142f45; }
+[data-theme="dark"] .tips-table tbody tr:not(.total-odds-row):hover td { background: #1a3b53; }
+[data-theme="dark"] .tips-table .match { color: #e3f4ff; }
+[data-theme="dark"] .tips-table .odds { background: #1a4058; color: #c7eaff; border-color: #315d78; }
+[data-theme="dark"] .tips-table .total-odds-row td { background: linear-gradient(110deg,#17364c,#142d42) !important; color: #e0f3ff !important; border-color: #31536b !important; }
+[data-theme="dark"] .tips-table .total-odds-label { color: #bceaff; }
+[data-theme="dark"] .tips-table .total-odds-value { background: #102b3d; color: #bceaff; border-color: #426b86; }
+[data-theme="dark"] #adminPanel table:not(.tips-table),
+[data-theme="dark"] #paymentPanel table:not(.tips-table),
+[data-theme="dark"] .payment-history-card table:not(.tips-table),
+[data-theme="dark"] .admin-members table:not(.tips-table),
+[data-theme="dark"] .admin-layout table:not(.tips-table) { background: #10283b; color: #d8eaf6; }
+[data-theme="dark"] #adminPanel table:not(.tips-table) thead th,
+[data-theme="dark"] #paymentPanel table:not(.tips-table) thead th,
+[data-theme="dark"] .payment-history-card table:not(.tips-table) thead th,
+[data-theme="dark"] .admin-members table:not(.tips-table) thead th,
+[data-theme="dark"] .admin-layout table:not(.tips-table) thead th { background: #17374d; color: #c8e9fb; border-color: #294a61; }
+[data-theme="dark"] #adminPanel table:not(.tips-table) tbody td,
+[data-theme="dark"] #paymentPanel table:not(.tips-table) tbody td,
+[data-theme="dark"] .payment-history-card table:not(.tips-table) tbody td,
+[data-theme="dark"] .admin-members table:not(.tips-table) tbody td,
+[data-theme="dark"] .admin-layout table:not(.tips-table) tbody td { color: #d1e4f0; border-color: #29465b; }
+[data-theme="dark"] #adminPanel table:not(.tips-table) tbody tr:nth-child(even) td,
+[data-theme="dark"] #paymentPanel table:not(.tips-table) tbody tr:nth-child(even) td,
+[data-theme="dark"] .payment-history-card table:not(.tips-table) tbody tr:nth-child(even) td,
+[data-theme="dark"] .admin-members table:not(.tips-table) tbody tr:nth-child(even) td,
+[data-theme="dark"] .admin-layout table:not(.tips-table) tbody tr:nth-child(even) td { background: #142f45; }
+
+/* Compact, card-based layouts for VIP and 2+ Odds on phones. */
+@media (max-width: 700px) {
+  .table-scroll { border-radius: 14px; }
+  #premiumPanel .table-scroll,
+  #twoPlusPanel .table-scroll { overflow: visible; border: 0; box-shadow: none; background: transparent; }
+  #premiumPanel .tips-table,
+  #twoPlusPanel .tips-table { display: block; width: 100%; min-width: 0; table-layout: fixed; background: transparent; overflow: visible; }
+  #premiumPanel .tips-table thead,
+  #twoPlusPanel .tips-table thead { display: none; }
+  #premiumPanel .tips-table tbody,
+  #twoPlusPanel .tips-table tbody { display: grid; gap: 8px; width: 100%; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 3px 10px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 13px;
+    border: 1px solid #d2e7f4;
+    border-radius: 14px;
+    background: #f1f9ff;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row):nth-child(even),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row):nth-child(even) { background: #eaf5fd; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td,
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td {
+    display: block;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    font-size: .82rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(1),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(1) { grid-column: 1; grid-row: 1; color: #668197; font-size: .74rem; font-weight: 800; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(2),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(2) { grid-column: 1; grid-row: 2; color: #173d59; font-size: .96rem; font-weight: 850; line-height: 1.35; padding: 3px 0; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(3),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(3) { grid-column: 1; grid-row: 3; color: #668197; font-size: .81rem; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(4),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(4) { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(5),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(5) { grid-column: 2; grid-row: 2 / span 2; justify-self: end; align-self: center; }
+  #premiumPanel .tips-table .odds,
+  #twoPlusPanel .tips-table .odds { min-width: 62px; padding: 6px 9px; font-size: .8rem; }
+  #premiumPanel .tips-table .status,
+  #twoPlusPanel .tips-table .status { min-width: 72px; padding: 6px 8px; font-size: .69rem; }
+  #premiumPanel .tips-table .total-odds-row,
+  #twoPlusPanel .tips-table .total-odds-row { display: block; width: 100%; margin: 2px 0 0; border: 1px solid #cfe5f3; border-radius: 13px; overflow: hidden; }
+  #premiumPanel .tips-table .total-odds-row td,
+  #twoPlusPanel .tips-table .total-odds-row td { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 13px !important; border: 0 !important; text-align: left !important; }
+  #premiumPanel .tips-table .total-odds-value,
+  #twoPlusPanel .tips-table .total-odds-value { min-width: 74px; margin-left: 8px; padding: 7px 9px; }
+  #premiumPanel .tips-table .total-odds-label,
+  #twoPlusPanel .tips-table .total-odds-label { font-size: .68rem; letter-spacing: .04em; }
+  [data-theme="dark"] #premiumPanel .tips-table tbody tr:not(.total-odds-row),
+  [data-theme="dark"] #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) { border-color: #31536b; background: #142f45; }
+  [data-theme="dark"] #premiumPanel .tips-table tbody tr:not(.total-odds-row):nth-child(even),
+  [data-theme="dark"] #twoPlusPanel .tips-table tbody tr:not(.total-odds-row):nth-child(even) { background: #17364c; }
+  [data-theme="dark"] #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(2),
+  [data-theme="dark"] #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(2) { color: #e3f4ff; }
+}
+@media (max-width: 380px) {
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) { padding: 10px 11px; gap: 2px 7px; }
+  #premiumPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(2),
+  #twoPlusPanel .tips-table tbody tr:not(.total-odds-row) td:nth-child(2) { font-size: .9rem; }
+  #premiumPanel .tips-table .odds,
+  #twoPlusPanel .tips-table .odds { min-width: 56px; padding: 6px 7px; }
+  #premiumPanel .tips-table .status,
+  #twoPlusPanel .tips-table .status { min-width: 66px; padding: 6px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tips-table tbody tr { transition: none !important; }
+}
+</style>
+
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
