@@ -1,0 +1,23 @@
+BANKER TIPS — ADMIN UI UPDATE
+
+Changes:
+- Removed the Historical Performance summary from the public Free Tips page.
+- Removed the three promotional information cards (Thoughtful analysis, Member access, Mobile friendly).
+- Removed the public homepage advertisement placement.
+- Removed Advertisement Management from the Admin Panel.
+- Added a dedicated Admin-only Notification Centre in the Admin Panel.
+- Moved the existing push announcement composer and notification history into the new section.
+- Retained the existing secure notification API, audience targeting (All / VIP / Free), in-app destination selection, and delivery history.
+- Kept the Match Centre fixture-management workflow separate from notification publishing.
+
+No payment, registration, country, VIP, accumulator, database, or authentication workflows were intentionally changed.
+
+Validation:
+- npm run check: PASS (8/8 accumulator tests)
+- server.js and accumulator module syntax: PASS
+- All inline frontend JavaScript syntax checks: PASS
+
+Deployment:
+- Replace the current project files with this ZIP and redeploy.
+- Keep VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (Secret), and VAPID_SUBJECT configured in the active hosting environment.
+- Actual push delivery still requires subscribed browsers and a successful live deployment.
