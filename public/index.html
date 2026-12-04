@@ -1513,6 +1513,332 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 }
 </style>
 
+
+<style id="bankertips-free-tips-table-premium-v4">
+/* Free Tips table — premium light-blue cards, screenshot-matched cell layout */
+#freePanel .card{
+  background:#fff;
+  border:1px solid #dce9f7;
+  border-radius:22px;
+  box-shadow:0 12px 30px rgba(27,76,132,.085);
+  overflow:hidden;
+}
+#freePanel .table-scroll{
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  overflow:visible;
+  background:transparent;
+}
+#freePanel table.tips-table{
+  width:100%;
+  min-width:0!important;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  background:transparent;
+}
+#freePanel table.tips-table thead th{
+  padding:15px 17px;
+  color:#456889;
+  background:#edf7ff;
+  border-bottom:1px solid #d6eafa;
+  font-size:.76rem;
+  font-weight:800;
+  letter-spacing:.055em;
+}
+#freePanel table.tips-table tbody td{
+  padding:16px 15px;
+  color:#203c60;
+  border-top:0;
+  font-size:.91rem;
+  line-height:1.45;
+}
+#freePanel table.tips-table tbody tr:not(.total-odds-row){
+  background:linear-gradient(115deg,#eaf7ff 0%,#dff1ff 100%);
+  box-shadow:inset 0 0 0 1px #c8e4f5;
+}
+#freePanel table.tips-table tbody tr:not(.total-odds-row):hover{
+  background:linear-gradient(115deg,#e3f3ff 0%,#d5ebff 100%);
+}
+#freePanel table.tips-table tbody tr:not(.total-odds-row) td{
+  padding:18px 15px;
+  vertical-align:middle;
+}
+#freePanel table.tips-table tbody td:nth-child(1){
+  color:#59738f;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+#freePanel table.tips-table tbody td.match{
+  color:#102f61;
+  font-size:1rem;
+  font-weight:800;
+  line-height:1.35;
+}
+#freePanel table.tips-table .odds{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:82px;
+  min-height:44px;
+  padding:8px 14px;
+  color:#123e70;
+  background:linear-gradient(145deg,#d4efff,#c4e6fb);
+  border:1px solid #b4d9ef;
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  font-size:.95rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+#freePanel table.tips-table .status{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:88px;
+  min-height:38px;
+  padding:8px 13px;
+  border:1px solid #ffdf8a;
+  border-radius:11px;
+  color:#79520a;
+  background:linear-gradient(145deg,#fff0b8,#ffe28a);
+  box-shadow:0 3px 8px rgba(183,133,25,.08);
+  font-size:.78rem;
+  font-weight:800;
+  line-height:1.1;
+}
+#freePanel table.tips-table .status.won,
+#freePanel table.tips-table .status[class*="won"]{
+  color:#17623a;background:#e0f7e9;border-color:#b9e8ca;
+}
+#freePanel table.tips-table .status.lost,
+#freePanel table.tips-table .status[class*="lost"]{
+  color:#9b2635;background:#ffeaed;border-color:#f5c8cf;
+}
+#freePanel table.tips-table tbody tr.total-odds-row{
+  background:#e5f4ff;
+  box-shadow:inset 0 0 0 1px #c7e3f5;
+}
+#freePanel table.tips-table tbody tr.total-odds-row td{
+  padding:17px 18px;
+  border:0;
+  background:transparent;
+  color:#315d7c;
+  text-align:left;
+}
+#freePanel table.tips-table .total-odds-label{
+  color:#315d7c;
+  font-size:.82rem;
+  font-weight:900;
+  letter-spacing:.065em;
+}
+#freePanel table.tips-table .total-odds-value{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:82px;
+  min-height:42px;
+  padding:7px 14px;
+  color:#123e70;
+  background:#fff;
+  border:1px solid #9bbbd3;
+  border-radius:12px;
+  font-size:1rem;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+#freePanel #freeNotice{
+  margin:0;
+  padding:15px 18px;
+  color:#587493;
+  background:#fff;
+  border:0;
+  border-top:1px solid #e1edf8;
+  font-size:.86rem;
+  line-height:1.5;
+}
+@media(max-width:700px){
+  #freePanel .card{border-radius:20px;padding:10px 0 0}
+  #freePanel .table-scroll{padding:0 12px}
+  #freePanel table.tips-table,
+  #freePanel table.tips-table tbody{
+    display:block;
+    width:100%;
+  }
+  #freePanel table.tips-table thead{display:none}
+  #freePanel table.tips-table tbody tr:not(.total-odds-row){
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 96px;
+    grid-template-rows:auto auto auto;
+    align-items:center;
+    column-gap:10px;
+    row-gap:5px;
+    width:100%;
+    min-width:0;
+    margin:0 0 10px;
+    padding:15px 13px;
+    border:1px solid #c9e4f5;
+    border-radius:15px;
+    background:linear-gradient(118deg,#eaf7ff 0%,#dff1ff 100%);
+    box-shadow:0 3px 9px rgba(31,92,146,.045),inset 0 1px 0 rgba(255,255,255,.9);
+    box-sizing:border-box;
+  }
+  #freePanel table.tips-table tbody tr:not(.total-odds-row):last-of-type{margin-bottom:10px}
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td{
+    display:block;
+    width:auto;
+    min-width:0;
+    max-width:100%;
+    margin:0;
+    padding:2px 0!important;
+    border:0!important;
+    background:transparent!important;
+    overflow-wrap:anywhere;
+    box-sizing:border-box;
+    line-height:1.35;
+  }
+  /* time — top left */
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(1){
+    grid-column:1;grid-row:1;
+    color:#55718e;
+    font-size:.82rem;
+    font-weight:800;
+    white-space:nowrap;
+  }
+  /* match — middle left */
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(2){
+    grid-column:1;grid-row:2;
+    color:#102f61;
+    font-size:1rem;
+    font-weight:850;
+    line-height:1.32;
+    padding:7px 0 3px!important;
+  }
+  /* prediction — bottom left */
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(3){
+    grid-column:1;grid-row:3;
+    color:#5b7592;
+    font-size:.88rem;
+    font-weight:650;
+    padding-top:4px!important;
+  }
+  /* odds — top right */
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(4){
+    grid-column:2;grid-row:1;
+    justify-self:stretch;
+    align-self:center;
+    text-align:center;
+  }
+  /* result — middle right */
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(5){
+    grid-column:2;grid-row:2;
+    justify-self:stretch;
+    align-self:center;
+    text-align:center;
+  }
+  #freePanel table.tips-table .odds{
+    width:100%;
+    min-width:0;
+    min-height:46px;
+    padding:7px 6px;
+    font-size:.94rem;
+    border-radius:11px;
+  }
+  #freePanel table.tips-table .status{
+    width:100%;
+    min-width:0;
+    min-height:38px;
+    padding:7px 5px;
+    font-size:.75rem;
+    border-radius:10px;
+  }
+  #freePanel table.tips-table tbody tr.total-odds-row{
+    display:block;
+    width:100%;
+    margin:2px 0 0;
+    padding:0;
+    border:1px solid #c6e2f3;
+    border-radius:15px;
+    background:#e5f4ff;
+    box-shadow:none;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+  #freePanel table.tips-table tbody tr.total-odds-row td{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    width:100%;
+    min-width:0;
+    padding:16px 14px!important;
+    border:0!important;
+    background:transparent!important;
+    box-sizing:border-box;
+    text-align:left;
+  }
+  #freePanel table.tips-table .total-odds-label{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:.76rem;
+    line-height:1.35;
+    letter-spacing:.045em;
+  }
+  #freePanel table.tips-table .total-odds-value{
+    flex:0 0 auto;
+    min-width:76px;
+    min-height:42px;
+    padding:6px 10px;
+    font-size:.96rem;
+    border-radius:11px;
+  }
+  #freePanel #freeNotice{padding:14px 16px}
+  /* Keep loading/empty messages readable rather than forcing the five-cell card grid. */
+  #freePanel table.tips-table tbody tr:has(td[colspan]){
+    display:block;
+    margin:0 0 10px;
+    padding:16px;
+    border-radius:12px;
+    background:#f5faff;
+    box-shadow:inset 0 0 0 1px #dcebf8;
+  }
+}
+@media(max-width:390px){
+  #freePanel table.tips-table tbody tr:not(.total-odds-row){
+    grid-template-columns:minmax(0,1fr) 84px;
+    column-gap:8px;
+    padding:13px 11px;
+  }
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(2){font-size:.94rem}
+  #freePanel table.tips-table .total-odds-label{font-size:.7rem}
+  #freePanel table.tips-table .total-odds-value{min-width:68px}
+}
+@media(min-width:701px){
+  #freePanel .table-scroll{padding:12px 14px}
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td{padding:18px 14px}
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(4),
+  #freePanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(5){text-align:center}
+  #freePanel table.tips-table tbody tr:not(.total-odds-row){background:linear-gradient(110deg,#eaf7ff,#def0ff)}
+  #freePanel table.tips-table tbody tr.total-odds-row td{padding:18px 20px}
+}
+/* Preserve legibility in the existing dark theme without changing its structure. */
+[data-theme="dark"] #freePanel .card{background:#101f31;border-color:#263b52}
+[data-theme="dark"] #freePanel table.tips-table tbody tr:not(.total-odds-row){
+  background:linear-gradient(115deg,#17344d,#142c43);
+  box-shadow:inset 0 0 0 1px #294d68;
+}
+[data-theme="dark"] #freePanel table.tips-table tbody td,
+[data-theme="dark"] #freePanel table.tips-table tbody td.match{color:#e1efff}
+[data-theme="dark"] #freePanel table.tips-table tbody td:nth-child(1),
+[data-theme="dark"] #freePanel table.tips-table tbody td:nth-child(3){color:#aec6dc}
+[data-theme="dark"] #freePanel table.tips-table tbody tr.total-odds-row{background:#17364c}
+[data-theme="dark"] #freePanel table.tips-table .total-odds-label{color:#bceaff}
+[data-theme="dark"] #freePanel table.tips-table .total-odds-value{background:#102b3d;color:#d6efff;border-color:#527b99}
+[data-theme="dark"] #freePanel #freeNotice{background:#101f31;color:#aec6dc;border-color:#263b52}
+</style>
+
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
