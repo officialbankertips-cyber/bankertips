@@ -4750,4 +4750,103 @@ header,.site-header,.topbar,.main-header{
   border-color: var(--line);
   box-shadow: none;
 }
+
+
+/* Banker Tips — polished Free Tips accumulator summary, matching History cards */
+#freePanel .free-home-day-card .tips-table tbody tr.total-odds-row{
+  background:transparent!important;
+  border:0!important;
+}
+#freePanel .free-home-day-card .tips-table tbody tr.total-odds-row td{
+  position:relative;
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:auto;
+  margin:12px 14px 14px!important;
+  padding:14px 16px!important;
+  border:1px solid #cfe7f8!important;
+  border-left:4px solid #168fc5!important;
+  border-radius:14px!important;
+  background:linear-gradient(115deg,#eaf6ff 0%,#f8fcff 100%)!important;
+  color:#123e60!important;
+  text-align:left!important;
+  box-shadow:0 5px 16px rgba(24,101,151,.07);
+}
+#freePanel .free-home-day-card .tips-table .total-odds-label{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  margin:0 auto 0 0;
+  color:#315c78!important;
+  font-size:.76rem;
+  line-height:1.35;
+  font-weight:850;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+#freePanel .free-home-day-card .tips-table .total-odds-label::before{
+  content:'∑';
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  background:#d8efff;
+  color:#0879b9;
+  font-size:1.05rem;
+  font-weight:900;
+  letter-spacing:0;
+}
+#freePanel .free-home-day-card .tips-table .total-odds-value{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:76px;
+  padding:8px 13px;
+  border:1px solid #c9e2f2!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  color:#075985!important;
+  font-size:1rem;
+  font-weight:900;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 6px rgba(24,101,151,.06);
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table tbody tr.total-odds-row td{
+  border-color:#294b62!important;
+  border-left-color:#2699cf!important;
+  background:linear-gradient(115deg,#142e42 0%,#172b3d 100%)!important;
+  color:#e3f4ff!important;
+  box-shadow:none;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .total-odds-label{color:#c2e6fa!important}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .total-odds-label::before{background:#1a4058;color:#9ddcff}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .total-odds-value{background:#102b3d!important;border-color:#315a75!important;color:#bceaff!important}
+@media(max-width:700px){
+  #freePanel .free-home-day-card .tips-table tbody tr.total-odds-row{
+    display:block!important;
+    width:100%;
+    margin:0!important;
+    padding:0!important;
+  }
+  #freePanel .free-home-day-card .tips-table tbody tr.total-odds-row td{
+    margin:9px 8px 10px!important;
+    padding:10px 11px!important;
+    gap:8px;
+    border-radius:12px!important;
+  }
+  #freePanel .free-home-day-card .tips-table .total-odds-label{font-size:.69rem;letter-spacing:.045em}
+  #freePanel .free-home-day-card .tips-table .total-odds-label::before{width:27px;height:27px;flex-basis:27px;border-radius:9px}
+  #freePanel .free-home-day-card .tips-table .total-odds-value{min-width:64px;padding:7px 9px;font-size:.9rem}
+}
+@media(max-width:360px){
+  #freePanel .free-home-day-card .tips-table tbody tr.total-odds-row td{margin-left:6px!important;margin-right:6px!important;padding:9px!important}
+  #freePanel .free-home-day-card .tips-table .total-odds-label{font-size:.64rem}
+  #freePanel .free-home-day-card .tips-table .total-odds-value{min-width:58px;padding:6px 7px}
+}
+
 </style>
