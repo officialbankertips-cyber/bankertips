@@ -32,10 +32,12 @@ const MEMBERSHIP_TIME_ZONE = "Africa/Nairobi";
 const MEMBERSHIP_SWEEP_INTERVAL_MS = 60 * 1000;
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  throw new Error("FATAL: Set JWT_SECRET to a random secret of at least 32 characters.");
+  console.error("FATAL: Set JWT_SECRET to a random secret of at least 32 characters.");
+  process.exit(1);
 }
 if (!process.env.MONGODB_URI) {
-  throw new Error("FATAL: Set MONGODB_URI in your environment.");
+  console.error("FATAL: Set MONGODB_URI in your environment.");
+  process.exit(1);
 }
 
 app.disable("x-powered-by");
@@ -176,20 +178,6 @@ const pushSubscriptionSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now }
 }, { versionKey: false });
 const PushSubscription = mongoose.model("PushSubscription", pushSubscriptionSchema);
-const notificationLogSchema = new mongoose.Schema({
-  title: { type: String, required: true, maxlength: 80 },
-  body: { type: String, required: true, maxlength: 180 },
-  audience: { type: String, enum: ["all", "vip", "free", "user"], default: "all" },
-  url: { type: String, default: "/" },
-  targeted: { type: Number, default: 0 },
-  sent: { type: Number, default: 0 },
-  failed: { type: Number, default: 0 },
-  removed: { type: Number, default: 0 },
-  failureReasons: { type: mongoose.Schema.Types.Mixed, default: {} },
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
-  createdAt: { type: Date, default: Date.now, index: true }
-}, { versionKey: false });
-const NotificationLog = mongoose.model("NotificationLog", notificationLogSchema);
 
 const matchFixtureSchema = new mongoose.Schema({
   league: { type: String, trim: true, maxlength: 100, default: "" },
@@ -258,20 +246,6 @@ const auditLogSchema = new mongoose.Schema({
 }, { versionKey: false });
 const AuditLog = mongoose.model("AuditLog", auditLogSchema);
 
-const advertisementSchema = new mongoose.Schema({
-  title: { type: String, required: true, trim: true, maxlength: 100 },
-  description: { type: String, required: true, trim: true, maxlength: 240 },
-  imageUrl: { type: String, trim: true, maxlength: 1000, default: "" },
-  buttonText: { type: String, trim: true, maxlength: 35, default: "Learn more" },
-  targetUrl: { type: String, required: true, trim: true, maxlength: 1000 },
-  status: { type: String, enum: ["draft", "active", "paused"], default: "draft", index: true },
-  position: { type: String, enum: ["home_vip"], default: "home_vip", index: true },
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now }
-}, { versionKey: false });
-advertisementSchema.index({ position: 1, status: 1, updatedAt: -1 });
-const Advertisement = mongoose.model("Advertisement", advertisementSchema);
 
 // Privacy-conscious website analytics: anonymous random visitor IDs only.
 const visitorEventSchema = new mongoose.Schema({
@@ -502,59 +476,6 @@ function cleanTipInput(body) {
 }
 
 
-function cleanAdvertisementInput(body = {}) {
-  const title = String(body.title || "").trim();
-  const description = String(body.description || "").trim();
-  const imageUrl = String(body.imageUrl || body.image || "").trim();
-  const buttonText = String(body.buttonText || "Learn more").trim();
-  const targetUrl = String(body.targetUrl || body.url || "").trim();
-  const status = String(body.status || "draft").toLowerCase();
-  const position = String(body.position || "home_vip").toLowerCase();
-
-  const validWebUrl = value => {
-    if (!value) return false;
-    try {
-      const parsed = new URL(value);
-      return ["http:", "https:"].includes(parsed.protocol) && Boolean(parsed.hostname);
-    } catch { return false; }
-  };
-
-  if (!title || title.length > 100) throw new Error("Advertisement title is required (maximum 100 characters).");
-  if (!description || description.length > 240) throw new Error("Advertisement description is required (maximum 240 characters).");
-  if (!validWebUrl(targetUrl) || targetUrl.length > 1000) throw new Error("Enter a valid HTTP or HTTPS destination URL (maximum 1000 characters).");
-  const normalizedImagePath = imageUrl.replace(/^\/+/, "");
-  const isLocalBannerPath = /^banners\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(normalizedImagePath)
-    && !normalizedImagePath.split("/").includes("..");
-  if (imageUrl && ((!isLocalBannerPath && !validWebUrl(imageUrl)) || imageUrl.length > 1000)) {
-    throw new Error("Image must be a valid path inside public/banners (e.g. banners/helabet.jpg) or a valid HTTP/HTTPS URL.");
-  }
-  if (!buttonText || buttonText.length > 35) throw new Error("Button text is required (maximum 35 characters).");
-  if (!["draft", "active", "paused"].includes(status)) throw new Error("Choose draft, active or paused as the publication status.");
-  if (position !== "home_vip") throw new Error("Unsupported advertisement placement.");
-
-  const storedImageUrl = isLocalBannerPath ? `/${normalizedImagePath}` : imageUrl;
-  return { title, description, imageUrl: storedImageUrl, buttonText, targetUrl, status, position };
-}
-function publicAdvertisement(ad) {
-  return {
-    id: String(ad._id || ad.id),
-    title: ad.title,
-    description: ad.description,
-    imageUrl: ad.imageUrl || "",
-    buttonText: ad.buttonText || "Learn more",
-    targetUrl: ad.targetUrl,
-    status: ad.status,
-    position: ad.position || "home_vip",
-    createdAt: ad.createdAt,
-    updatedAt: ad.updatedAt
-  };
-}
-async function publishSingleHomepageAdvertisement(advertisementId) {
-  await Advertisement.updateMany(
-    { position: "home_vip", status: "active", _id: { $ne: advertisementId } },
-    { $set: { status: "paused", updatedAt: new Date() } }
-  );
-}
 
 function normalizeKenyanPhone(value) {
   // Accept 01XXXXXXXX / 07XXXXXXXX and their 254 international forms.
@@ -699,7 +620,6 @@ async function activatePaidMembership(payment, providerStatus) {
     payment.completedAt = new Date();
     payment.updatedAt = new Date();
     await payment.save();
-    sendPushToAudience({ title: "VIP subscription activated", body: "Your payment was verified and your Banker Tips VIP access is now active.", url: "/my-account" }, "all", user._id).catch(err => console.warn("VIP activation notification failed:", err.message));
   }
   return true;
 }
@@ -747,94 +667,15 @@ function zonedDateTimeToEpoch(date, time, timeZone) {
 }
 
 
-// Vercel serverless instances are short-lived. Cache MongoDB initialization
-// per warm instance. Keep the request path lean: scheduled-tip publication is
-// already handled by the /api/tips query when publishAt <= now, while membership
-// expiry is checked for the authenticated user. Do not run global payment or
-// maintenance sweeps before serving every API request.
-let databaseInitializationPromise = null;
-
-async function ensureDatabaseReady() {
-  if (mongoose.connection.readyState === 1 && databaseInitializationPromise) {
-    return databaseInitializationPromise;
-  }
-  if (!databaseInitializationPromise) {
-    databaseInitializationPromise = (async () => {
-      if (mongoose.connection.readyState !== 1) {
-        await mongoose.connect(process.env.MONGODB_URI, {
-          serverSelectionTimeoutMS: 10000,
-          maxPoolSize: 10
-        });
-      }
-      console.log("MongoDB connected.");
-      const indexes = await User.collection.indexes();
-      if (indexes.some(index => index.name === "email_1")) await User.collection.dropIndex("email_1");
-      await User.createIndexes();
-      try {
-        await Tip.collection.createIndex(
-          { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
-          { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
-        );
-      } catch (err) {
-        console.error("Tip duplicate-protection index setup warning:", err.message);
-      }
-      await bootstrapAdmin();
-      await User.updateMany(
-        { role: "admin" },
-        { $set: { isActivated: true, membershipStatus: "active", vipExpiresAt: null, selectedPackage: null } }
-      );
-      return true;
-    })().catch(err => {
-      databaseInitializationPromise = null;
-      throw err;
-    });
-  }
-  return databaseInitializationPromise;
-}
-
-app.use("/api", apiLimiter, async (req, res, next) => {
-  try {
-    await ensureDatabaseReady();
-    next();
-  } catch (err) {
-    console.error("API database initialization failed:", err.message);
-    res.status(503).json({ success: false, message: "Banker Tips services are temporarily unavailable. Please retry shortly." });
-  }
-});
+app.use("/api", apiLimiter);
 
 function pushConfigReady() { return Boolean(webpush && process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY); }
 function configurePush() { if (pushConfigReady()) webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:officialbankertips@gmail.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY); }
-async function sendPushToAudience(payload, audience = "all", userId = null) {
-  if (!pushConfigReady()) throw new Error("Push notifications are not configured. Add VAPID keys and install web-push.");
-  configurePush();
-  let filter = {};
-  if (userId) filter.user = userId;
-  else if (audience === "vip" || audience === "free") {
-    const now = new Date();
-    const activeVipIds = await User.find({ role: { $ne: "admin" }, isActivated: true, membershipStatus: "active", vipExpiresAt: { $gt: now } }).distinct("_id");
-    if (audience === "vip") filter.user = { $in: activeVipIds };
-    else filter.$or = [{ user: null }, { user: { $exists: false } }, { user: { $nin: activeVipIds } }];
-  }
-  const rows = await PushSubscription.find(filter).limit(2000);
-  let sent = 0, failed = 0, removed = 0;
-  const failureReasons = {};
-  await Promise.all(rows.map(async row => {
-    try {
-      await webpush.sendNotification(row.subscription, JSON.stringify(payload));
-      sent++;
-    } catch (err) {
-      failed++;
-      const reason = String(err.statusCode || err.code || "PUSH_ERROR");
-      failureReasons[reason] = (failureReasons[reason] || 0) + 1;
-      if (err.statusCode === 404 || err.statusCode === 410) {
-        await PushSubscription.deleteOne({ _id: row._id });
-        removed++;
-      } else console.warn("Push delivery failed:", reason, err.message);
-    }
-  }));
-  return { targeted: rows.length, sent, failed, removed, failureReasons };
+async function sendPushToAll(payload) {
+  if (!pushConfigReady()) return; configurePush();
+  const rows = await PushSubscription.find({}).limit(500);
+  await Promise.all(rows.map(async row => { try { await webpush.sendNotification(row.subscription, JSON.stringify(payload)); } catch (err) { if (err.statusCode === 404 || err.statusCode === 410) await PushSubscription.deleteOne({ _id: row._id }); else console.warn("Push delivery failed:", err.statusCode || err.message); } }));
 }
-async function sendPushToAll(payload) { return sendPushToAudience(payload, "all"); }
 app.get("/api/push/public-key", (req, res) => {
   if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY || !webpush) return res.status(503).json({ success:false, message:"Push notifications are not configured yet. Add VAPID keys and install web-push on the server." });
   res.set("Cache-Control", "public, max-age=3600"); res.json({ success:true, publicKey:process.env.VAPID_PUBLIC_KEY });
@@ -884,48 +725,7 @@ app.post("/api/push/unsubscribe", csrfCheck, async (req, res) => {
     return res.status(500).json({ success: false, message: "Could not remove subscription." });
   }
 });
-app.post("/api/admin/notifications/broadcast", requireAuth, requireAdmin, csrfCheck, async (req,res)=>{
-  try {
-    const title=String(req.body?.title||"Banker Tips update").trim().slice(0,80);
-    const body=String(req.body?.body||"").trim().slice(0,180);
-    const audience=String(req.body?.audience||"all");
-    const url=String(req.body?.url||"/").trim();
-    if(!body)return res.status(400).json({success:false,message:"Enter a notification message."});
-    if(!["all","vip","free"].includes(audience))return res.status(400).json({success:false,message:"Choose a valid notification audience."});
-    if(!url.startsWith("/") || url.startsWith("//"))return res.status(400).json({success:false,message:"Choose a valid in-app destination."});
-    const result=await sendPushToAudience({title,body,url},audience);
-    await NotificationLog.create({
-      title, body, audience, url, targeted: result.targeted, sent: result.sent,
-      failed: result.failed, removed: result.removed || 0,
-      failureReasons: result.failureReasons || {}, createdBy: req.user._id
-    });
-    await recordAudit(req,"notification.broadcast","push",audience,`${title}; sent ${result.sent}/${result.targeted}`);
-    res.json({success:true,message:`Notification sent to ${result.sent} of ${result.targeted} subscribed devices.`,delivery:result});
-  } catch(err) { res.status(503).json({success:false,message:err.message||"Could not send notifications."}); }
-});
-
-app.get("/api/admin/notifications/status", requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const [subscriptions, linkedSubscriptions] = await Promise.all([
-      PushSubscription.countDocuments({}),
-      PushSubscription.countDocuments({ user: { $ne: null } })
-    ]);
-    res.set("Cache-Control", "no-store");
-    res.json({ success: true, configured: pushConfigReady(), webPushInstalled: Boolean(webpush),
-      database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-      subscriptions, linkedSubscriptions });
-  } catch (err) {
-    console.error("Push diagnostics failed:", err.message);
-    res.status(500).json({ success: false, message: "Could not load notification diagnostics." });
-  }
-});
-
-app.get("/api/admin/notifications/history", requireAuth, requireAdmin, async (req,res)=>{
-  try {
-    const logs = await NotificationLog.find({}).sort({ createdAt: -1 }).limit(30).lean();
-    res.json({ success: true, notifications: logs.map(item => ({ title:item.title, body:item.body, audience:item.audience, targeted:item.targeted, sent:item.sent, failed:item.failed, removed:item.removed || 0, failureReasons:item.failureReasons || {}, createdAt:item.createdAt })) });
-  } catch (_) { res.status(500).json({ success:false, message:"Could not load notification history." }); }
-});
+app.post("/api/admin/notifications/broadcast", requireAuth, requireAdmin, csrfCheck, async (req,res)=>{try{const title=String(req.body?.title||"Banker Tips update").trim().slice(0,80);const body=String(req.body?.body||"").trim().slice(0,180);if(!body)return res.status(400).json({success:false,message:"Enter a notification message."});await sendPushToAll({title,body,url:"/"});await recordAudit(req,"notification.broadcast","push","all",title);res.json({success:true,message:"Notification sent to subscribed devices."});}catch(err){res.status(500).json({success:false,message:"Could not send notifications."});}});
 
 function fixturePayload(doc){const x=doc.toObject?doc.toObject():doc;return {id:String(x._id||x.id),league:x.league||"",homeTeam:x.homeTeam,awayTeam:x.awayTeam,date:x.date,time:x.time||"",status:x.status,homeScore:x.homeScore??null,awayScore:x.awayScore??null};}
 app.get("/api/matches", async (req,res)=>{try{const date=String(req.query.date||footballDateISO());if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return res.status(400).json({success:false,message:"Use a valid match date."});const matches=await MatchFixture.find({date}).sort({time:1,createdAt:1}).lean();res.set("Cache-Control","no-store");res.json({success:true,date,matches:matches.map(fixturePayload)});}catch(err){res.status(500).json({success:false,message:"Could not load fixtures."});}});
@@ -1336,70 +1136,6 @@ app.get("/api/tips/history", async (req, res) => {
   }
 });
 
-// Public homepage advertisement: only the currently published homepage ad is returned.
-app.get("/api/advertisements/active", async (req, res) => {
-  try {
-    res.set("Cache-Control", "no-store, max-age=0");
-    const ad = await Advertisement.findOne({ position: "home_vip", status: "active" })
-      .sort({ updatedAt: -1, createdAt: -1 }).lean();
-    res.json({ success: true, advertisement: ad ? publicAdvertisement(ad) : null });
-  } catch (err) {
-    console.error("Public advertisement lookup error:", err.message);
-    res.status(500).json({ success: false, message: "Could not load homepage advertisement." });
-  }
-});
-
-// Advertisement management is restricted to authenticated administrators.
-app.get("/api/admin/advertisements", requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const ads = await Advertisement.find({}).sort({ updatedAt: -1, createdAt: -1 }).limit(500).lean();
-    res.set("Cache-Control", "private, no-store, max-age=0");
-    res.json({ success: true, advertisements: ads.map(publicAdvertisement) });
-  } catch (err) {
-    console.error("Admin advertisement list error:", err.message);
-    res.status(500).json({ success: false, message: "Could not load advertisements." });
-  }
-});
-
-app.post("/api/admin/advertisements", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
-  try {
-    const data = cleanAdvertisementInput(req.body);
-    const ad = await Advertisement.create({ ...data, createdBy: req.user._id });
-    if (ad.status === "active") await publishSingleHomepageAdvertisement(ad._id);
-    await recordAudit(req, "advertisement.created", "advertisement", ad._id, `Created homepage advertisement: ${ad.title} (${ad.status})`);
-    res.status(201).json({ success: true, message: "Advertisement created.", advertisement: publicAdvertisement(ad) });
-  } catch (err) {
-    res.status(400).json({ success: false, message: err.message || "Could not create advertisement." });
-  }
-});
-
-app.put("/api/admin/advertisements/:id", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
-  try {
-    const data = cleanAdvertisementInput(req.body);
-    const ad = await Advertisement.findByIdAndUpdate(
-      req.params.id,
-      { ...data, updatedAt: new Date() },
-      { new: true, runValidators: true }
-    );
-    if (!ad) return res.status(404).json({ success: false, message: "Advertisement not found." });
-    if (ad.status === "active") await publishSingleHomepageAdvertisement(ad._id);
-    await recordAudit(req, "advertisement.updated", "advertisement", ad._id, `Updated homepage advertisement: ${ad.title} (${ad.status})`);
-    res.json({ success: true, message: "Advertisement updated.", advertisement: publicAdvertisement(ad) });
-  } catch (err) {
-    res.status(400).json({ success: false, message: err.message || "Could not update advertisement." });
-  }
-});
-
-app.delete("/api/admin/advertisements/:id", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
-  try {
-    const ad = await Advertisement.findByIdAndDelete(req.params.id);
-    if (!ad) return res.status(404).json({ success: false, message: "Advertisement not found." });
-    await recordAudit(req, "advertisement.deleted", "advertisement", ad._id, `Deleted homepage advertisement: ${ad.title}`);
-    res.json({ success: true, message: "Advertisement deleted." });
-  } catch (err) {
-    res.status(400).json({ success: false, message: "Could not delete advertisement." });
-  }
-});
 
 app.get("/api/admin/users", requireAuth, requireAdmin, async (req, res) => {
   const users = await User.find({}).sort({ createdAt: -1 }).limit(1000).lean();
@@ -1474,14 +1210,6 @@ app.get("/api/payments/history", requireAuth, async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: "Could not load payment history." }); }
 });
 
-app.get("/api/stats/performance", async (req, res) => {
-  try {
-    const rows = await Tip.aggregate([{ $match: { result: { $in: ["Win", "Lose", "Void"] } } }, { $group: { _id: "$type", total: { $sum: 1 }, wins: { $sum: { $cond: [{ $eq: ["$result", "Win"] }, 1, 0] } }, losses: { $sum: { $cond: [{ $eq: ["$result", "Lose"] }, 1, 0] } }, voids: { $sum: { $cond: [{ $eq: ["$result", "Void"] }, 1, 0] } } } }]);
-    const total = rows.reduce((a, r) => ({ settled: a.settled + r.total, wins: a.wins + r.wins, losses: a.losses + r.losses, voids: a.voids + r.voids }), { settled: 0, wins: 0, losses: 0, voids: 0 });
-    res.set("Cache-Control", "public, max-age=60");
-    res.json({ success: true, ...total, winRate: total.wins + total.losses ? Math.round(total.wins / (total.wins + total.losses) * 1000) / 10 : null, methodology: "Settled recorded tips only; void tips excluded from win-rate denominator. " });
-  } catch (err) { res.status(500).json({ success: false, message: "Performance statistics unavailable." }); }
-});
 
 // Record a page view. Admin sessions are deliberately excluded server-side.
 app.post("/api/analytics/visit", apiLimiter, async (req, res) => {
@@ -1771,7 +1499,7 @@ app.post("/api/admin/tips", requireAuth, requireAdmin, csrfCheck, async (req, re
     if (duplicate) return res.status(409).json({ success: false, code: "DUPLICATE_TIP", message: `This ${data.type === "two_plus" ? "2+ Odds" : data.type === "premium" ? "VIP" : "Free"} tip already exists for ${data.match} on ${data.date}. Change the match, selection, date or category.` });
     const tip = await Tip.create({ ...data, createdBy: req.user._id });
     await recordAudit(req, "tip.created", "tip", tip._id, `${tip.type} tip for ${tip.match}`);
-    if (tip.publicationStatus === "published") sendPushToAudience({ title: tip.type === "two_plus" ? "New 2+ Odds selections available" : tip.type === "premium" ? "New VIP tips available" : "New free tips published", body: "Open Banker Tips to view the latest football selections.", url: tip.type === "two_plus" ? "/2-plus-odds" : tip.type === "premium" ? "/premium-tips" : "/free-tips" }, tip.type === "free" ? "free" : "vip").catch(err => console.warn("Tip notification failed:", err.message));
+    if (tip.publicationStatus === "published") sendPushToAll({ title: tip.type === "two_plus" ? "New 2+ Odds selections available" : tip.type === "premium" ? "New VIP tips available" : "New free tips published", body: "Open Banker Tips to view the latest football selections.", url: tip.type === "two_plus" ? "/2-plus-odds" : tip.type === "premium" ? "/premium-tips" : "/free-tips" }).catch(err => console.warn("Tip notification failed:", err.message));
     res.status(201).json({ success: true, tip: publicTip(tip) });
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ success: false, code: "DUPLICATE_TIP", message: "This tip already exists for the selected date and category. Duplicate tips are not allowed." });
@@ -1920,16 +1648,57 @@ async function bootstrapAdmin() {
   }
 }
 
-module.exports = app;
-
-// Local development only. Vercel imports the exported Express application.
-if (require.main === module) {
-  ensureDatabaseReady()
-    .then(() => app.listen(PORT, () => console.log(`Banker Tips server listening on port ${PORT}`)))
-    .catch(err => {
-      console.error("MongoDB initialization failed:", err.message);
-      process.exitCode = 1;
-    });
-}
+mongoose.connect(process.env.MONGODB_URI)
+  .then(async () => {
+    console.log("MongoDB connected.");
+    // Replace the old case-sensitive email index with case-insensitive email
+    // uniqueness, and require a unique index for every non-empty mobile number.
+    // Fail startup rather than silently accepting duplicates if legacy data
+    // prevents these database constraints from being installed.
+    const existingUserIndexes = await User.collection.indexes();
+    if (existingUserIndexes.some(index => index.name === "email_1")) {
+      await User.collection.dropIndex("email_1");
+    }
+    await User.createIndexes();
+    console.log("User email and mobile-number unique indexes are active.");
+    // Existing duplicate tip rows can prevent MongoDB from building this index;
+    // the API also performs a duplicate check and reports a clear 409 response.
+    try {
+      await Tip.collection.createIndex(
+        { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
+        { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
+      );
+    } catch (indexError) {
+      console.error("Tip duplicate-protection index could not be created. Check for existing duplicate tips:", indexError.message);
+    }
+    await bootstrapAdmin();
+    const repairedAdmins = await User.updateMany(
+      { role: "admin" },
+      { $set: { isActivated: true, membershipStatus: "active", vipExpiresAt: null, selectedPackage: null } }
+    );
+    if (repairedAdmins.modifiedCount) {
+      console.log(`Restored permanent active status for ${repairedAdmins.modifiedCount} admin account(s).`);
+    }
+    await expireMemberships().catch(err => console.error("Initial membership expiry sweep failed:", err.message));
+    await publishScheduledTips().catch(err => console.error("Initial scheduled-tip publication sweep failed:", err.message));
+    const expirySweep = setInterval(() => {
+      expireMemberships().catch(err => console.error("Membership expiry sweep failed:", err.message));
+    }, MEMBERSHIP_SWEEP_INTERVAL_MS);
+    if (typeof expirySweep.unref === "function") expirySweep.unref();
+    const scheduledTipSweep = setInterval(() => {
+      publishScheduledTips().catch(err => console.error("Scheduled-tip publication sweep failed:", err.message));
+    }, 30 * 1000);
+    if (typeof scheduledTipSweep.unref === "function") scheduledTipSweep.unref();
+    await sweepGlobalPayments().catch(err => console.error("Initial Global API payment sweep failed:", err.message));
+    const globalPaymentSweep = setInterval(() => {
+      sweepGlobalPayments().catch(err => console.error("Global API payment sweep failed:", err.message));
+    }, 20 * 1000);
+    if (typeof globalPaymentSweep.unref === "function") globalPaymentSweep.unref();
+    app.listen(PORT, () => console.log(`Banker Tips server listening on port ${PORT}`));
+  })
+  .catch(err => {
+    console.error("MongoDB connection failed:", err.message);
+    process.exit(1);
+  });
 
 process.on("unhandledRejection", err => console.error("Unhandled rejection:", err));
