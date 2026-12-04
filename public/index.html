@@ -1170,9 +1170,349 @@ html.bt-install-required #bankertipsAppGate{
 [data-theme="dark"] #premiumPanel .tips-table tbody tr.total-odds-row .total-odds-value{background:#102b3d!important;color:#bceaff!important}
 </style>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="bankertips-professional-light-mode-v3">
+/* ================================================================
+   BANKER TIPS — PROFESSIONAL LIGHT MODE
+   Light theme only. Dark mode, JavaScript, API and payment flows
+   remain untouched. Load this stylesheet after the existing CSS.
+================================================================ */
+:root:not([data-theme="dark"]) {
+  --bg:#f3f7fd;
+  --surface:#ffffff;
+  --surface-2:#f7fbff;
+  --elevated:#ffffff;
+  --ink:#102e66;
+  --muted:#58739a;
+  --muted-2:#7890b0;
+  --line:#d9e7f8;
+  --blue:#087be5;
+  --blue2:#064eaa;
+  --soft:#eaf4ff;
+  --success:#147a45;
+  --success-bg:#e0f6e9;
+  --warning:#795000;
+  --warning-bg:#ffe58a;
+  --danger:#b42336;
+  --danger-bg:#ffeaed;
+  --shadow:0 10px 28px rgba(31,78,139,.085);
+}
+
+html:not([data-theme="dark"]) body {
+  background:linear-gradient(180deg,#f8fbff 0%,#f0f6ff 54%,#f7faff 100%);
+  color:#173768;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+html:not([data-theme="dark"]) header {
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid #dce8f7;
+  box-shadow:0 4px 18px rgba(23,65,124,.055);
+}
+html:not([data-theme="dark"]) .header-inner {min-height:76px}
+html:not([data-theme="dark"]) .brand-mark {
+  border-radius:50%; border-color:#d7e7fa;
+  box-shadow:0 4px 14px rgba(28,91,165,.12);
+}
+html:not([data-theme="dark"]) .brand-name {color:#102f68;letter-spacing:-.035em}
+html:not([data-theme="dark"]) .brand-name span {color:#087be5}
+html:not([data-theme="dark"]) .icon-btn,
+html:not([data-theme="dark"]) .menu-btn {
+  background:linear-gradient(145deg,#fff,#f2f7ff);
+  color:#12366f; border:1px solid #d9e6f7; border-radius:15px;
+  box-shadow:0 3px 11px rgba(31,77,135,.07);
+}
+html:not([data-theme="dark"]) .icon-btn:hover,
+html:not([data-theme="dark"]) .menu-btn:hover {background:#eaf4ff;border-color:#b9d9ff}
+
+/* Home hero: high-contrast headline, readable copy and clear actions */
+html:not([data-theme="dark"]) .hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  display:grid; grid-template-columns:minmax(0,1.2fr) minmax(150px,.8fr);
+  align-items:center; gap:clamp(14px,3vw,30px);
+  min-height:290px; padding:clamp(24px,4.5vw,42px);
+  color:#102e66;
+  border:1px solid #cfe3fb; border-radius:25px;
+  background:
+    radial-gradient(circle at 88% 16%,rgba(255,255,255,.85),transparent 25%),
+    radial-gradient(ellipse at 78% 100%,rgba(56,160,255,.22),transparent 43%),
+    linear-gradient(118deg,#f1f8ff 0%,#dceeff 54%,#c6e5ff 100%);
+  box-shadow:0 16px 36px rgba(37,94,157,.12);
+}
+html:not([data-theme="dark"]) .hero:before {
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  opacity:.22;
+  background-image:linear-gradient(rgba(30,110,190,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(30,110,190,.10) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:linear-gradient(90deg,transparent 15%,#000 100%);
+}
+html:not([data-theme="dark"]) .hero-copy {max-width:690px;min-width:0;z-index:2}
+html:not([data-theme="dark"]) .hero .eyebrow {
+  display:flex;align-items:center;gap:9px;color:#1267b6;
+  font-size:.72rem;font-weight:900;letter-spacing:.13em;opacity:1;
+}
+html:not([data-theme="dark"]) .hero-eyebrow-icon {
+  width:30px;height:30px;display:grid;place-items:center;
+  border:1px solid #b9dcff;border-radius:10px;
+  background:#fff;color:#087be5;
+}
+html:not([data-theme="dark"]) .hero h1 {
+  margin:15px 0 13px;color:#102f68;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:clamp(2rem,4.5vw,3.2rem);font-weight:850;
+  line-height:1.08;letter-spacing:-.055em;
+}
+html:not([data-theme="dark"]) .hero h1 span {color:#087be5}
+html:not([data-theme="dark"]) .hero p {
+  max-width:590px;margin:0;color:#45658e;
+  font-size:clamp(.94rem,1.45vw,1.04rem);line-height:1.72;
+}
+html:not([data-theme="dark"]) .hero-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:23px}
+html:not([data-theme="dark"]) .hero .btn {
+  min-height:50px;padding:0 21px;border:1px solid #087be5;border-radius:14px;
+  background:linear-gradient(135deg,#168df3,#0759bd);color:#fff;
+  font-weight:850;box-shadow:0 8px 18px rgba(8,123,229,.23);
+}
+html:not([data-theme="dark"]) .hero .btn:hover {filter:brightness(1.04);transform:translateY(-2px)}
+html:not([data-theme="dark"]) .hero-secondary {
+  min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:0 15px;border:1px solid #b5d8ff;border-radius:13px;
+  background:rgba(255,255,255,.68);color:#0755ad;text-decoration:none;font-weight:800;
+}
+html:not([data-theme="dark"]) .hero-secondary:hover {background:#fff;border-color:#7dbaff}
+html:not([data-theme="dark"]) .hero-trust {display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;color:#50749d;font-size:.76rem;font-weight:700}
+html:not([data-theme="dark"]) .hero-trust i {color:#159b77}
+html:not([data-theme="dark"]) .hero-visual {opacity:.72}
+html:not([data-theme="dark"]) .hero-orbit {border-color:rgba(22,113,202,.18)}
+html:not([data-theme="dark"]) .hero-ball {
+  color:#087be5;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(184,222,255,.72));
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 35px rgba(34,105,177,.18),inset 0 1px 0 #fff;
+}
+html:not([data-theme="dark"]) .hero-visual-caption {color:#24649f}
+
+/* Free Tips heading and date selector */
+html:not([data-theme="dark"]) #freePanel .section-head {align-items:center;gap:14px;margin-bottom:15px}
+html:not([data-theme="dark"]) #freePanel .section-head h2 {
+  color:#102f68;font-size:clamp(1.35rem,3vw,1.7rem);font-weight:850;letter-spacing:-.035em;
+}
+html:not([data-theme="dark"]) #freePanel .section-head p {color:#58739a;font-size:.94rem;line-height:1.5}
+html:not([data-theme="dark"]) .tip-date-control label {color:#547097;font-weight:800}
+html:not([data-theme="dark"]) .tip-date-picker {
+  min-height:46px;padding:9px 13px;border:1px solid #d3e3f7;border-radius:14px;
+  background:#fff;color:#173768;box-shadow:0 3px 10px rgba(35,79,132,.045);
+}
+
+/* Match list: crisp white cards with subtle blue edges */
+html:not([data-theme="dark"]) #freePanel>.section .card,
+html:not([data-theme="dark"]) #freePanel .card {
+  background:rgba(255,255,255,.96);border:1px solid #dce9f8;border-radius:21px;
+  box-shadow:0 9px 26px rgba(31,78,139,.075);
+}
+html:not([data-theme="dark"]) #freePanel .table-scroll {padding:8px;overflow-x:auto}
+html:not([data-theme="dark"]) #freePanel .tips-table {border-spacing:0 7px;border-collapse:separate}
+html:not([data-theme="dark"]) #freePanel .tips-table thead th {
+  background:#edf6ff;color:#58749a;border-bottom:1px solid #d7e7f8;
+  font-size:.72rem;font-weight:850;letter-spacing:.055em;
+}
+html:not([data-theme="dark"]) #freePanel .tips-table tbody tr {background:linear-gradient(110deg,#f5faff,#eaf4ff)}
+html:not([data-theme="dark"]) #freePanel .tips-table tbody td {
+  color:#183969;border-top:1px solid #d8e9fa;border-bottom:1px solid #d8e9fa;
+  padding:14px 12px;line-height:1.42;
+}
+html:not([data-theme="dark"]) #freePanel .tips-table tbody td:first-child {
+  border-left:1px solid #d8e9fa;border-radius:13px 0 0 13px;color:#1767b2;font-weight:850;
+}
+html:not([data-theme="dark"]) #freePanel .tips-table tbody td:last-child {
+  border-right:1px solid #d8e9fa;border-radius:0 13px 13px 0;
+}
+html:not([data-theme="dark"]) #freePanel .tips-table .match {color:#102f68;font-weight:850;line-height:1.4}
+html:not([data-theme="dark"]) #freePanel .tips-table .odds {
+  display:inline-flex;align-items:center;justify-content:center;min-width:65px;
+  padding:7px 11px;border:1px solid #b9dcff;border-radius:12px;
+  background:linear-gradient(145deg,#dff0ff,#c9e5ff);color:#103d7b;
+  font-weight:900;font-variant-numeric:tabular-nums;
+}
+html:not([data-theme="dark"]) #freePanel .tips-table .status {padding:6px 11px;border-radius:10px;font-size:.76rem;font-weight:850}
+html:not([data-theme="dark"]) #freePanel .tips-table .pending {background:#ffe58a;color:#684600;border:1px solid #ffda62}
+html:not([data-theme="dark"]) #freePanel .tips-table .won {background:#def6e7;color:#12643a}
+html:not([data-theme="dark"]) #freePanel .tips-table .lost {background:#ffe5e9;color:#a51f32}
+html:not([data-theme="dark"]) #freePanel .tips-table .void {background:#edf1f7;color:#52647b}
+html:not([data-theme="dark"]) #freePanel .tips-table .total-odds-row {background:transparent}
+html:not([data-theme="dark"]) #freePanel .tips-table .total-odds-row td {
+  padding:14px 15px;border:1px solid #b9dcff;border-radius:15px;
+  background:linear-gradient(110deg,#e9f5ff,#dceeff);color:#102f68;
+}
+html:not([data-theme="dark"]) #freePanel .tips-table .total-odds-label {color:#173d75;font-weight:900}
+html:not([data-theme="dark"]) #freePanel .tips-table .total-odds-value {
+  min-width:76px;padding:7px 13px;border:1px solid #a8c7eb;border-radius:12px;
+  background:#fff;color:#102f68;font-weight:900;
+}
+html:not([data-theme="dark"]) #freePanel .notice {color:#58739a;background:#fff;border-top:1px solid #e4edf8}
+
+/* Action buttons, footer and fixed navigation */
+html:not([data-theme="dark"]) #freePanel .form-actions .btn.secondary {
+  background:#eaf4ff;color:#0755a5;border:1px solid #cfe2f8;
+}
+html:not([data-theme="dark"]) #freePanel .form-actions .btn.ghost {
+  background:#fff;color:#244a7b;border:1px solid #dce8f7;
+}
+html:not([data-theme="dark"]) footer {color:#7186a2}
+html:not([data-theme="dark"]) .bottom-nav {
+  background:rgba(255,255,255,.97);border-top:1px solid #dce8f7;
+  box-shadow:0 -7px 24px rgba(25,69,126,.075);
+  backdrop-filter:blur(14px);
+}
+html:not([data-theme="dark"]) .bottom-nav button,
+html:not([data-theme="dark"]) .bottom-nav>a {color:#60799d}
+html:not([data-theme="dark"]) .bottom-nav button.active,
+html:not([data-theme="dark"]) .bottom-nav>a.active {
+  color:#087be5;background:#eaf4ff;border-radius:15px;
+}
+html:not([data-theme="dark"]) .telegram-float {
+  width:50px;height:50px;background:linear-gradient(145deg,#35b7f0,#0789d7);
+  box-shadow:0 8px 20px rgba(13,137,215,.25);
+}
+
+/* Mobile: retain the existing responsive row/card behaviour */
+@media(max-width:700px){
+  html:not([data-theme="dark"]) main.wrap {width:calc(100% - 24px);padding-top:17px}
+  html:not([data-theme="dark"]) .hero {
+    grid-template-columns:minmax(0,1fr);min-height:0;gap:8px;
+    padding:25px 19px;border-radius:21px;
+    background:radial-gradient(circle at 94% 8%,rgba(255,255,255,.9),transparent 28%),linear-gradient(125deg,#f0f8ff,#dceeff 62%,#cce8ff);
+  }
+  html:not([data-theme="dark"]) .hero h1 {font-size:clamp(1.9rem,7.2vw,2.5rem);line-height:1.09;margin:13px 0 11px}
+  html:not([data-theme="dark"]) .hero p {font-size:.91rem;line-height:1.65;max-width:95%}
+  html:not([data-theme="dark"]) .hero-actions {gap:9px;margin-top:18px}
+  html:not([data-theme="dark"]) .hero .btn {min-height:47px;padding:0 15px;font-size:.84rem}
+  html:not([data-theme="dark"]) .hero-secondary {min-height:45px;padding:0 11px;font-size:.82rem}
+  html:not([data-theme="dark"]) .hero-trust {gap:11px;margin-top:14px;font-size:.68rem}
+  html:not([data-theme="dark"]) .hero-visual {position:absolute;right:-43px;bottom:-47px;width:175px;min-height:175px;opacity:.25;pointer-events:none}
+  html:not([data-theme="dark"]) .hero-visual-caption {display:none}
+  html:not([data-theme="dark"]) #freePanel .section-head {align-items:flex-start}
+  html:not([data-theme="dark"]) #freePanel .section-head h2 {font-size:1.35rem}
+  html:not([data-theme="dark"]) #freePanel .section-head p {font-size:.84rem}
+  html:not([data-theme="dark"]) #freePanel .card {border-radius:18px}
+  html:not([data-theme="dark"]) #freePanel .tips-table tbody tr {border-radius:14px;box-shadow:0 3px 10px rgba(36,83,139,.045)}
+  html:not([data-theme="dark"]) #freePanel .tips-table tbody td {padding:11px 10px}
+  html:not([data-theme="dark"]) .bottom-nav {padding-top:7px}
+}
+@media(max-width:380px){
+  html:not([data-theme="dark"]) .hero {padding:22px 16px}
+  html:not([data-theme="dark"]) .hero-actions {align-items:stretch;flex-direction:column}
+  html:not([data-theme="dark"]) .hero .btn,
+  html:not([data-theme="dark"]) .hero-secondary {width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  html:not([data-theme="dark"]) .hero .btn,
+  html:not([data-theme="dark"]) .hero-secondary {transition:none}
+}
+
+</style>
+
+<style id="bankertips-football-hero-background">
+/* Premium football hero artwork — image served from /public/images */
+html:not([data-theme="dark"]) .hero {
+  display: block !important;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 300px;
+  padding: clamp(26px, 4.5vw, 44px);
+  background-color: #d9edff !important;
+  background-image:
+    linear-gradient(90deg,
+      rgba(244,249,255,.98) 0%,
+      rgba(235,246,255,.96) 38%,
+      rgba(224,241,255,.78) 58%,
+      rgba(214,237,255,.16) 100%),
+    url("/images/banker-tips-hero-football.webp") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: cover, cover !important;
+  background-position: center, right center !important;
+  border: 1px solid #c7e2fb;
+  border-radius: 25px;
+  box-shadow: 0 16px 38px rgba(24,88,155,.14), inset 0 1px 0 rgba(255,255,255,.92);
+}
+html:not([data-theme="dark"]) .hero-copy {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 700px);
+  max-width: 68%;
+}
+html:not([data-theme="dark"]) .hero .eyebrow {
+  color: #075da9 !important;
+  opacity: 1 !important;
+  text-shadow: none;
+}
+html:not([data-theme="dark"]) .hero h1 {
+  color: #102f68 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+}
+html:not([data-theme="dark"]) .hero h1 span {
+  color: #087be5 !important;
+}
+html:not([data-theme="dark"]) .hero p {
+  color: #36577f !important;
+  max-width: 590px;
+}
+html:not([data-theme="dark"]) .hero-actions {position:relative;z-index:3}
+html:not([data-theme="dark"]) .hero .btn {
+  background: linear-gradient(135deg,#168df3,#0759bd) !important;
+  color: #fff !important;
+  border: 1px solid #0866c5 !important;
+}
+html:not([data-theme="dark"]) .hero-secondary {
+  color: #0755ad !important;
+  background: rgba(255,255,255,.88) !important;
+  border: 1px solid #a9d1fa !important;
+}
+html:not([data-theme="dark"]) .hero-trust {
+  color: #42658d !important;
+}
+html:not([data-theme="dark"]) .hero-visual {display:none !important}
+
+@media (max-width:700px) {
+  html:not([data-theme="dark"]) .hero {
+    min-height: 320px;
+    padding: 25px 19px;
+    background-image:
+      linear-gradient(90deg,
+        rgba(244,249,255,.98) 0%,
+        rgba(235,246,255,.94) 48%,
+        rgba(224,241,255,.67) 72%,
+        rgba(214,237,255,.26) 100%),
+      url("/images/banker-tips-hero-football.webp") !important;
+    background-size: cover, auto 100% !important;
+    background-position: center, right center !important;
+  }
+  html:not([data-theme="dark"]) .hero-copy {
+    width: 100%;
+    max-width: 100%;
+  }
+  html:not([data-theme="dark"]) .hero h1 {
+    max-width: 95%;
+    font-size: clamp(1.85rem,7vw,2.45rem);
+    line-height: 1.1;
+  }
+  html:not([data-theme="dark"]) .hero p {
+    max-width: 96%;
+    font-size: .9rem;
+    line-height: 1.62;
+  }
+  html:not([data-theme="dark"]) .hero-trust {
+    max-width: 88%;
+    gap: 10px;
+    font-size: .67rem;
+  }
+}
+@media (max-width:380px) {
+  html:not([data-theme="dark"]) .hero {min-height: 340px;padding:22px 16px}
+  html:not([data-theme="dark"]) .hero h1 {font-size:1.82rem}
+  html:not([data-theme="dark"]) .hero-actions {align-items:flex-start}
+}
+</style>
+
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
@@ -3980,6 +4320,8 @@ header,.site-header,.topbar,.main-header{
 [data-theme="dark"] #premiumPanel .tips-table tbody tr.total-odds-row{background:var(--table-blue-cell)!important}
 [data-theme="dark"] #premiumPanel .tips-table .total-odds-value{background:#102b3d!important;color:#bceaff!important;border-color:#8bbbd5!important}
 </style>
+</body>
+</html>
 
 <style>
 /* International checkout and four-market admin dashboard */
@@ -3990,133 +4332,3 @@ header,.site-header,.topbar,.main-header{
 #regPhone:disabled{display:none}
 @media(max-width:700px){.country-overview-grid,.vip-price-country-grid{grid-template-columns:1fr}}
 </style>
-\n<style id="bankertips-premium-darkmode-v2">
-/* Banker Tips — cohesive premium UI refinement. Visual-only overrides; app logic untouched. */
-:root{
-  --bg:#f4f8fc;--surface:#ffffff;--ink:#13243a;--muted:#64778d;
-  --line:#dce7f1;--soft:#edf5fb;--blue:#0787c8;--blue2:#075985;
-  --radius:18px;--shadow:0 10px 28px rgba(15,45,75,.07);
-}
-[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#071827;--surface:#10283b;--ink:#edf6ff;--muted:#a6bbcd;
-  --line:#24445b;--soft:#15344a;--blue:#42b8ee;--blue2:#9bdfff;
-  --green:#86efac;--greenbg:#153c2b;--red:#fca5a5;--redbg:#481e27;
-  --amber:#f7d477;--amberbg:#493719;
-  --shadow:0 12px 32px rgba(0,0,0,.22);
-}
-html{scroll-padding-top:84px;-webkit-tap-highlight-color:transparent}
-body,button,input,select,textarea{font-family:"Comfortaa",system-ui,Arial,sans-serif}
-h1,h2,h3,h4,.brand-name,.package-price,.profile-name,.history-day-title h3,
-.section-head h2,.modal-box h2,.subscription-card h3,.payment-hero h1{font-family:"Comfortaa",system-ui,Arial,sans-serif}
-body{background:var(--bg);color:var(--ink);line-height:1.58;letter-spacing:-.015em}
-header{background:color-mix(in srgb,var(--surface) 92%,transparent);border-bottom:1px solid var(--line);box-shadow:0 5px 22px rgba(4,24,42,.06)}
-.header-inner{min-height:76px}
-.brand-mark{border-radius:15px;box-shadow:0 5px 14px rgba(7,135,200,.12)}
-.brand-name{font-weight:700;letter-spacing:-.045em}
-.brand-tagline{letter-spacing:.12em}
-.icon-btn,.menu-btn{width:44px;height:44px;border-radius:14px;background:var(--soft);border-color:var(--line);color:var(--ink)}
-.icon-btn:hover,.menu-btn:hover{border-color:var(--blue);transform:translateY(-1px)}
-.hero,.payment-hero{border-radius:22px;box-shadow:0 18px 38px rgba(4,66,105,.16)}
-.section{margin-top:28px}
-.section-head{margin-bottom:15px}
-.section-head h2{letter-spacing:-.045em}
-.card,.info-card,.history-day-card{border-color:var(--line);border-radius:18px;box-shadow:var(--shadow)}
-.tips-table{border-spacing:0!important;background:transparent}
-.tips-table thead th{background:var(--soft);color:var(--muted);border-color:var(--line);font-weight:700;letter-spacing:.045em}
-.tips-table tbody td{border-color:var(--line);line-height:1.5}
-.tips-table .match{font-weight:700;letter-spacing:-.025em}
-.tips-table .odds{border:1px solid color-mix(in srgb,var(--blue) 25%,var(--line));background:color-mix(in srgb,var(--blue) 10%,var(--surface));color:var(--blue2);border-radius:11px;font-weight:800;font-variant-numeric:tabular-nums}
-.tips-table .status{border-radius:8px;font-weight:800}
-.tips-table .pending{background:var(--amberbg);color:var(--amber)}
-.tips-table .won{background:var(--greenbg);color:var(--green)}
-.tips-table .lost{background:var(--redbg);color:var(--red)}
-.notice{background:var(--surface);color:var(--muted);border-color:var(--line)}
-.bottom-nav{background:color-mix(in srgb,var(--surface) 94%,transparent);border-color:var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(4,24,42,.09)}
-.bottom-nav button.active,.bottom-nav>a.active{background:var(--soft);color:var(--blue)}
-.bottom-nav button.active:before,.bottom-nav>a.active:before{background:var(--blue)}
-.telegram-float{box-shadow:0 7px 18px rgba(34,158,217,.3)}
-.btn{font-weight:700;letter-spacing:-.02em}
-.field input,.field select,.field textarea{background:var(--surface);color:var(--ink);border-color:var(--line);border-radius:12px}
-.modal-box{background:var(--surface);border-color:var(--line)}
-
-/* Dark surfaces: one consistent midnight-blue palette, no bright text-selection-like blocks. */
-[data-theme="dark"] body{background:#071827;color:#edf6ff}
-[data-theme="dark"] header{background:rgba(9,29,45,.94);border-color:#24445b;box-shadow:0 7px 24px rgba(0,0,0,.2)}
-[data-theme="dark"] .brand-mark{background:#15344a;border-color:#31556d}
-[data-theme="dark"] .brand-tagline,[data-theme="dark"] .section-head p{color:#a9bfd1}
-[data-theme="dark"] .icon-btn,[data-theme="dark"] .menu-btn{background:#15344a;border-color:#294b63;color:#edf6ff}
-[data-theme="dark"] .card,[data-theme="dark"] .info-card,[data-theme="dark"] .history-day-card{background:#10283b;border-color:#24445b;box-shadow:0 12px 30px rgba(0,0,0,.18)}
-[data-theme="dark"] .tips-table{background:transparent!important}
-[data-theme="dark"] .tips-table thead th{background:#17364c!important;color:#bdd9eb!important;border-color:#294b63!important}
-[data-theme="dark"] .tips-table tbody tr,
-[data-theme="dark"] .tips-table tbody tr:nth-child(even){background:#10283b!important}
-[data-theme="dark"] .tips-table tbody td,
-[data-theme="dark"] .tips-table tbody tr:nth-child(even) td{background:transparent!important;color:#d9eaf6!important;border-color:#24445b!important}
-[data-theme="dark"] .tips-table tbody td:nth-child(1),
-[data-theme="dark"] .tips-table tbody td:nth-child(3),
-[data-theme="dark"] .tips-table .subtext{color:#a6bbcd!important}
-[data-theme="dark"] .tips-table tbody td:nth-child(2),
-[data-theme="dark"] .tips-table .match{color:#f0f7ff!important;background:transparent!important}
-[data-theme="dark"] .tips-table .odds{background:#173d55!important;color:#b7e8ff!important;border-color:#315d78!important}
-[data-theme="dark"] .tips-table .pending{background:#493719!important;color:#f7d477!important}
-[data-theme="dark"] .tips-table .won{background:#153c2b!important;color:#9af0b8!important}
-[data-theme="dark"] .tips-table .lost{background:#481e27!important;color:#ffb3b3!important}
-[data-theme="dark"] .tips-table .void{background:#263647!important;color:#d2deea!important}
-[data-theme="dark"] .notice{background:#0d2234!important;color:#a9bfd1!important;border-color:#24445b!important}
-[data-theme="dark"] .bottom-nav{background:rgba(9,29,45,.96);border-color:#24445b}
-[data-theme="dark"] .bottom-nav button,[data-theme="dark"] .bottom-nav>a{color:#9db2c5}
-[data-theme="dark"] .bottom-nav button.active,[data-theme="dark"] .bottom-nav>a.active{background:#173d55;color:#8bd8ff}
-[data-theme="dark"] .bottom-nav button.active:before,[data-theme="dark"] .bottom-nav>a.active:before{background:#42b8ee}
-[data-theme="dark"] .field input,[data-theme="dark"] .field select,[data-theme="dark"] .field textarea{background:#0b2031;color:#edf6ff;border-color:#2b4c63}
-[data-theme="dark"] .modal-box{background:#10283b;border-color:#294b63}
-[data-theme="dark"] .top-links{background:#10283b;border-color:#294b63}
-[data-theme="dark"] .date-chip{background:#15364d;color:#bceaff;border-color:#2b536d}
-[data-theme="dark"] .history-day-heading{background:linear-gradient(115deg,#142e42,#10283b)}
-[data-theme="dark"] .history-day-title h3{color:#eaf6ff}
-[data-theme="dark"] .history-day-title p{color:#a9bfd1}
-[data-theme="dark"] .history-day-card .tips-table thead th{background:#17364c!important;color:#c6e4f6!important}
-[data-theme="dark"] .history-day-card .tips-table tbody tr,
-[data-theme="dark"] .history-day-card .tips-table tbody tr:nth-child(even){background:#10283b!important}
-[data-theme="dark"] .history-day-card .tips-table tbody td{background:transparent!important;color:#d9eaf6!important}
-[data-theme="dark"] .history-overall-notice{background:#10283b;border-color:#294b63}
-[data-theme="dark"] .history-empty{background:#10283b;border-color:#31556d;color:#a9bfd1}
-[data-theme="dark"] .history-empty strong{color:#eaf6ff}
-[data-theme="dark"] .history-empty>i{color:#75cef7}
-[data-theme="dark"] .vip-pricing-banner{background:#132d41;border-color:#294b63}
-[data-theme="dark"] .vip-pricing-banner strong{color:#eaf6ff}
-[data-theme="dark"] .vip-pricing-banner p{color:#a9bfd1}
-[data-theme="dark"] .visitor-counter-widget{background:#10283b;border-color:#294b63}
-[data-theme="dark"] .visitor-counter-label{color:#c7e7f9}
-[data-theme="dark"] .visitor-counter-widget a{color:#9db8ca}
-
-/* Mobile match cards: keep all text on one clean card surface. */
-@media(max-width:700px){
-  .tips-table{min-width:0!important;width:100%!important}
-  .tips-table tbody tr:not(.total-odds-row){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin:7px;padding:14px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface)!important;overflow:hidden}
-  .tips-table tbody tr:not(.total-odds-row) td{min-width:0;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow-wrap:anywhere}
-  .tips-table tbody tr:not(.total-odds-row) td:nth-child(1){grid-column:1;grid-row:1;color:var(--muted)!important;font-size:.74rem;font-weight:700}
-  .tips-table tbody tr:not(.total-odds-row) td:nth-child(2){grid-column:1;grid-row:2;color:var(--ink)!important;background:transparent!important;font-size:.96rem;line-height:1.4;font-weight:700;padding:3px 0 6px!important}
-  .tips-table tbody tr:not(.total-odds-row) td:nth-child(3){grid-column:1;grid-row:3;color:var(--muted)!important;font-size:.82rem}
-  .tips-table tbody tr:not(.total-odds-row) td:nth-child(4){grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end}
-  .tips-table tbody tr:not(.total-odds-row) td:nth-child(5){grid-column:2;grid-row:3;align-self:center;justify-self:end}
-  .tips-table .odds{min-width:64px;padding:7px 10px;font-size:.85rem}
-  .tips-table .status{min-width:78px;padding:7px 9px;font-size:.72rem}
-  [data-theme="dark"] .tips-table tbody tr:not(.total-odds-row){background:#10283b!important;border-color:#294b63!important}
-  [data-theme="dark"] .tips-table tbody tr:not(.total-odds-row) td:nth-child(2){color:#f0f7ff!important}
-  .history-day-card .tips-table tbody tr:not(.total-odds-row){margin:0;padding:13px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0}
-  .history-day-card .tips-table tbody tr:not(.total-odds-row):last-child{border-bottom:0}
-  .bottom-nav{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-  .bottom-nav button,.bottom-nav>a{min-height:54px}
-}
-@media(max-width:380px){
-  .header-inner{gap:8px}.brand{gap:8px}.brand-mark{width:38px;height:38px}
-  .brand-name{font-size:1rem}.brand-tagline{font-size:.48rem;letter-spacing:.08em}
-  .head-actions{gap:5px}.icon-btn,.menu-btn{width:39px;height:39px}
-  .tips-table tbody tr:not(.total-odds-row){padding:12px 11px;gap:3px 8px}
-}
-@media(prefers-reduced-motion:reduce){.card,.info-card,.btn,.icon-btn,.menu-btn{transition:none!important}}
-</style>
-
-</body>
-</html>
