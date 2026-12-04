@@ -3201,7 +3201,68 @@ function downloadMembershipPdf() {
   if(!w){alert('Please allow pop-ups to generate the membership PDF.');return;}
   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   w.document.write(`<!doctype html><html><head><title>Banker Tips - Membership Register</title><style>
-  @page{size:A4 landscape;margin:14mm}body{font:500 11px system-ui, sans-serif;color:#172b43}h1{font:700 21px system-ui, sans-serif;margin:0 0 5px;color:#075985}.meta{color:#64748b;margin-bottom:18px;font-size:10px}.brand{font-weight:bold;letter-spacing:2px;color:#0879c9;margin-bottom:7px}table{width:100%;border-collapse:collapse}th{background:#075985;color:#fff;text-align:left;padding:9px 7px;font-size:9px}td{padding:8px 7px;border-bottom:1px solid #dbe5ef;vertical-align:top;font-size:9px}tr:nth-child(even) td{background:#f2f7fb}.foot{margin-top:16px;color:#64748b;font-size:9px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
+  @page{size:A4 landscape;margin:14mm}body{font:500 11px system-ui, sans-serif;color:#172b43}h1{font:700 21px system-ui, sans-serif;margin:0 0 5px;color:#075985}.meta{color:#64748b;margin-bottom:18px;font-size:10px}.brand{font-weight:bold;letter-spacing:2px;color:#0879c9;margin-bottom:7px}table{width:100%;border-collapse:collapse}th{background:#075985;color:#fff;text-align:left;padding:9px 7px;font-size:9px}td{padding:8px 7px;border-bottom:1px solid #dbe5ef;vertical-align:top;font-size:9px}tr:nth-child(even) td{background:#f2f7fb}.foot{margin-top:16px;color:#64748b;font-size:9px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+
+<style id="banker-vip-table-spacing-width-refinement">
+/* Premium VIP tables: controlled width, tighter rhythm and consistent card geometry. */
+#premiumPanel,
+#vipHistoryPanel{min-width:0;width:100%;}
+#premiumPanel .table-scroll,
+#vipHistoryPanel .table-scroll{width:100%;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box;}
+#premiumPanel .table-scroll{padding:0 2px;}
+#premiumPanel table.tips-table{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto;border-spacing:2px 2px;}
+#premiumPanel table.tips-table thead th{padding:11px 8px;font-size:.76rem;line-height:1.25;}
+#premiumPanel table.tips-table tbody td{padding:10px 8px;line-height:1.32;}
+#premiumPanel table.tips-table tbody tr:not(.total-odds-row){border-radius:12px;}
+#premiumPanel table.tips-table .match{font-weight:800;line-height:1.32;}
+#premiumPanel table.tips-table .odds,
+#premiumPanel table.tips-table .status{padding:6px 9px;border-radius:8px;font-size:.76rem;line-height:1.2;}
+#premiumPanel .premium-bottom-crown{max-width:100%;box-sizing:border-box;}
+#vipHistoryPanel .history-day-card{width:100%;max-width:100%;margin-left:auto;margin-right:auto;border-radius:16px;overflow:hidden;}
+#vipHistoryPanel .history-day-heading{padding:13px 16px;gap:11px;}
+#vipHistoryPanel .history-day-card .table-scroll{margin:0;width:100%;overflow-x:auto;}
+#vipHistoryPanel .history-table{width:100%;min-width:0;table-layout:fixed;border-spacing:0;}
+#vipHistoryPanel .history-table th{padding:11px 9px;font-size:.74rem;}
+#vipHistoryPanel .history-table td{padding:11px 9px;font-size:.82rem;line-height:1.35;overflow-wrap:anywhere;}
+#vipHistoryPanel .history-day-card + .history-day-card{margin-top:12px;}
+@media(min-width:900px){
+  #premiumPanel .table-scroll,
+  #vipHistoryPanel .history-day-card{max-width:100%;}
+  #premiumPanel table.tips-table{border-spacing:3px 3px;}
+}
+@media(max-width:700px){
+  #premiumPanel .table-scroll{padding:0!important;border-radius:14px;}
+  #premiumPanel table.tips-table{border-spacing:0!important;}
+  #premiumPanel table.tips-table tbody tr:not(.total-odds-row){
+    width:calc(100% - 12px)!important;margin:6px!important;padding:11px 12px!important;
+    gap:4px 9px!important;border-radius:11px!important;
+  }
+  #premiumPanel table.tips-table tbody tr:not(.total-odds-row) td{padding:2px 0!important;}
+  #premiumPanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(2){font-size:.93rem;line-height:1.3;padding:3px 0!important;}
+  #premiumPanel table.tips-table tbody tr:not(.total-odds-row) td:nth-child(3){font-size:.78rem;}
+  #premiumPanel table.tips-table tbody tr:not(.total-odds-row) .odds,
+  #premiumPanel table.tips-table tbody tr:not(.total-odds-row) .status{min-width:0;padding:6px 8px;font-size:.74rem;}
+  #premiumPanel table.tips-table tbody tr.total-odds-row{width:calc(100% - 12px)!important;margin:7px 6px 6px!important;border-radius:11px!important;}
+  #premiumPanel table.tips-table .total-odds-row td{padding:10px 12px!important;}
+  #premiumPanel .premium-bottom-crown{margin:0 10px;padding:10px 7px;}
+  #vipHistoryPanel .history-day-card{border-radius:13px;margin-top:10px;}
+  #vipHistoryPanel .history-day-heading{padding:11px 12px;}
+  #vipHistoryPanel .history-day-card .table-scroll{overflow:visible;}
+  #vipHistoryPanel .history-table{display:block;width:100%;}
+  #vipHistoryPanel .history-table thead{display:none!important;}
+  #vipHistoryPanel .history-table tbody{display:block;width:100%;}
+  #vipHistoryPanel .history-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 9px;padding:10px 12px;border-bottom:1px solid var(--table-blue-border,#d5e8f5);}
+  #vipHistoryPanel .history-table tbody tr:last-child{border-bottom:0;}
+  #vipHistoryPanel .history-table tbody td{display:block;min-width:0;padding:2px 0!important;border:0!important;font-size:.8rem;overflow-wrap:anywhere;}
+  #vipHistoryPanel .history-table tbody td:nth-child(1){grid-column:1;grid-row:1;font-size:.72rem;color:var(--muted);}
+  #vipHistoryPanel .history-table tbody td:nth-child(2){grid-column:1;grid-row:2;font-size:.91rem;font-weight:800;}
+  #vipHistoryPanel .history-table tbody td:nth-child(3){grid-column:1;grid-row:3;font-size:.78rem;color:var(--muted);}
+  #vipHistoryPanel .history-table tbody td:nth-child(4){grid-column:2;grid-row:1;justify-self:end;align-self:center;}
+  #vipHistoryPanel .history-table tbody td:nth-child(5){grid-column:2;grid-row:2 / span 2;justify-self:end;align-self:center;}
+}
+[data-theme="dark"] #vipHistoryPanel .history-day-card{border-color:var(--line);}
+</style>
+</head><body>
 <a class="skip-link" href="#mainContent">Skip to main content</a><div class="brand">BANKER TIPS</div><h1>Membership Approval Register</h1><div class="meta">Generated ${esc(new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}))} EAT · Subscribers listed newest first</div><table><thead><tr><th>#</th><th>Email</th><th>Phone</th><th>Package</th><th>Payment date &amp; time</th><th>Status</th><th>Membership expiry</th></tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')}</tbody></table><div class="foot">Payment times are shown only where a payment timestamp is available in the membership data. All displayed times use East Africa Time (EAT).</div><script>window.onload=()=>{window.print();};<\/script>
 
 
