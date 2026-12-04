@@ -5410,4 +5410,81 @@ header,.site-header,.topbar,.main-header{
 [data-theme="dark"] #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row):nth-child(even) {
   background: var(--surface-2, var(--surface));
 }
+
+
+/* FINAL DARK-THEME TABLE ALIGNMENT FIX — applies consistently to every table */
+[data-theme="dark"] .tips-table,
+[data-theme="dark"] .history-day-card .tips-table,
+[data-theme="dark"] #premiumPanel .tips-table,
+[data-theme="dark"] #vipHistoryPanel .tips-table {
+  color:var(--ink); background:transparent; border-color:var(--line);
+}
+[data-theme="dark"] .tips-table thead th,
+[data-theme="dark"] .history-day-card .tips-table thead th {
+  background:#142d42; color:#c5dced; border-color:#29465d;
+}
+[data-theme="dark"] .tips-table tbody tr,
+[data-theme="dark"] .history-day-card .tips-table tbody tr {
+  background:#10283c; color:#e7f3fc;
+}
+[data-theme="dark"] .tips-table tbody tr:nth-child(even),
+[data-theme="dark"] .history-day-card .tips-table tbody tr:nth-child(even) {
+  background:#132e44;
+}
+[data-theme="dark"] .tips-table tbody tr:hover,
+[data-theme="dark"] .history-day-card .tips-table tbody tr:hover {
+  background:#193a52;
+}
+[data-theme="dark"] .tips-table tbody td,
+[data-theme="dark"] .history-day-card .tips-table tbody td {
+  color:inherit; border-color:#29465d;
+}
+[data-theme="dark"] .tips-table .match {color:#f1f7fc}
+[data-theme="dark"] .tips-table .subtext {color:#a9bfd1}
+[data-theme="dark"] .tips-table .odds {background:#183b53;color:#bce8ff;border:1px solid #315b76}
+[data-theme="dark"] .tips-table .pending {background:#493719;color:#ffdc78}
+[data-theme="dark"] .tips-table .won {background:#153c2b;color:#91efb5}
+[data-theme="dark"] .tips-table .lost {background:#481e27;color:#ffb1b1}
+[data-theme="dark"] .tips-table .void {background:#334155;color:#e2e8f0}
+
+/* Remove conflicting cell fills that create rectangular patches behind text on phones. */
+@media(max-width:700px){
+  .table-scroll{width:100%;max-width:100%;overflow-x:hidden}
+  .tips-table,
+  .tips-table tbody,
+  .tips-table tbody tr {width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .tips-table tbody tr {
+    grid-template-columns:minmax(0,1fr) minmax(68px,auto);
+    align-items:center;gap:5px 10px;padding:13px 13px;
+    border-bottom:1px solid var(--line);border-radius:0;
+  }
+  .tips-table tbody td,
+  [data-theme="dark"] .tips-table tbody td,
+  [data-theme="dark"] .history-day-card .tips-table tbody td {
+    background:transparent!important;background-color:transparent!important;
+    box-shadow:none!important;border:0!important;min-width:0;max-width:100%;
+    padding:2px 0!important;white-space:normal;overflow-wrap:anywhere;
+  }
+  .tips-table tbody td:nth-child(1){grid-column:1;grid-row:1}
+  .tips-table tbody td:nth-child(2){grid-column:1;grid-row:2;line-height:1.35;padding:3px 0!important}
+  .tips-table tbody td:nth-child(3){grid-column:1;grid-row:3}
+  .tips-table tbody td:nth-child(4){grid-column:2;grid-row:1;justify-self:end;align-self:center;text-align:right}
+  .tips-table tbody td:nth-child(5){grid-column:2;grid-row:2 / span 2;justify-self:end;align-self:center;text-align:right}
+  .tips-table .odds,.tips-table .status{min-width:0;max-width:100%;white-space:nowrap;padding:6px 9px;font-size:.76rem}
+  [data-theme="dark"] .tips-table tbody tr,
+  [data-theme="dark"] .tips-table tbody tr:nth-child(even),
+  [data-theme="dark"] .history-day-card .tips-table tbody tr,
+  [data-theme="dark"] .history-day-card .tips-table tbody tr:nth-child(even){
+    background:#10283c!important;
+  }
+  [data-theme="dark"] .tips-table tbody tr:nth-child(even),
+  [data-theme="dark"] .history-day-card .tips-table tbody tr:nth-child(even){background:#132e44!important}
+  #premiumPanel .tips-table tbody tr{padding:13px!important}
+  #vipHistoryPanel .history-day-card .tips-table tbody tr{padding:13px!important}
+}
+@media(max-width:380px){
+  .tips-table tbody tr{grid-template-columns:minmax(0,1fr) 66px;gap:4px 7px;padding:11px 10px}
+  .tips-table .odds,.tips-table .status{padding:5px 7px;font-size:.72rem}
+}
+
 </style>
