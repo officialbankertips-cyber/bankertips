@@ -1514,229 +1514,276 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 </style>
 
 
-<style id="bankertips-free-tips-match-history-style">
-/* Free Tips home table now shares the same visual system as Free Tips History. */
-#freePanel .free-day-card{
-  padding:0!important;
-  overflow:hidden;
-  border:1px solid #cfe7f8!important;
-  border-radius:17px!important;
-  background:var(--surface)!important;
-  box-shadow:0 7px 22px rgba(24,101,151,.07)!important;
+<style id="bankertips-free-home-history-parity">
+/* Home Free Tips deliberately reuses the exact History day-card design system. */
+#freePanel .free-home-day-card {
+  margin: 0;
+  border: 1px solid #cfe7f8;
+  border-radius: 17px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 7px 22px rgba(24,101,151,.07);
 }
-#freePanel .free-day-heading{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:17px 18px;
-  background:linear-gradient(115deg,#eaf6ff,#f8fcff);
+#freePanel .free-home-day-card .history-day-heading {
+  padding: 17px 18px;
 }
-#freePanel .free-day-icon{
-  width:42px;height:42px;flex:0 0 42px;
-  display:grid;place-items:center;
-  border-radius:13px;
-  background:#d8efff;color:#0879b9;
-  font-size:1.05rem;
+#freePanel .free-home-day-card .table-scroll {
+  overflow-x: auto;
+  border-radius: 0;
 }
-#freePanel .free-day-title{min-width:0;flex:1}
-#freePanel .free-day-title h3{
-  margin:0;color:#123e60;
-  font:800 1rem Outfit,sans-serif;
-  letter-spacing:-.02em;
+#freePanel .free-home-day-card .tips-table {
+  width: 100%;
+  min-width: 610px;
+  border-spacing: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
-#freePanel .free-day-title p{
-  margin:4px 0 0;color:#607d94;
-  font-size:.77rem;font-weight:700;
-  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+#freePanel .free-home-day-card .tips-table thead th {
+  background: #e7f4ff;
+  color: #315c78;
+  border-bottom: 1px solid #cfe7f8;
+  padding: 13px 15px;
 }
-#freePanel .free-day-count{
-  display:inline-flex;align-items:center;
-  border:1px solid #c9e7fb;background:#fff;color:#17638f;
-  border-radius:99px;padding:3px 8px;font-size:.69rem;
+#freePanel .free-home-day-card .tips-table tbody tr:nth-child(even) {
+  background: #f5faff;
 }
-#freePanel .free-day-badge{
-  display:grid;place-items:center;
-  min-width:34px;height:34px;padding:0 8px;
-  border-radius:11px;background:#d8efff;color:#075985;
-  font-weight:900;font-size:.85rem;
+#freePanel .free-home-day-card .tips-table tbody tr:hover {
+  background: #eaf6ff;
 }
-#freePanel .free-day-rule{
-  height:3px;
-  background:linear-gradient(90deg,#0b91d0 0%,#8dd8ff 45%,#e5f5ff 100%);
+#freePanel .free-home-day-card .tips-table tbody td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #e0eef8;
 }
-#freePanel .free-day-card .table-scroll{
-  overflow-x:auto;
-  border-radius:0;
-  padding:0;
-  background:transparent;
-  border:0;
-  box-shadow:none;
+#freePanel .free-home-day-card .tips-table tbody tr:last-child td {
+  border-bottom: 0;
 }
-#freePanel .free-day-card table.tips-table{
-  width:100%;min-width:610px;
-  border-spacing:0;border-radius:0;
-  box-shadow:none;
-  background:transparent;
+#freePanel .free-home-day-card .tips-table .match {
+  color: #123e60;
+  font-weight: 800;
 }
-#freePanel .free-day-card table.tips-table thead th{
-  padding:13px 15px;
-  background:#e7f4ff;color:#315c78;
-  border-bottom:1px solid #cfe7f8;
-  font-size:.75rem;font-weight:800;
+#freePanel .free-home-day-card .tips-table .odds {
+  min-width: 60px;
+  text-align: center;
+  padding: 6px 10px;
+  border: 1px solid #b9dff3;
+  border-radius: 10px;
+  background: linear-gradient(145deg,#dff3ff,#cceaff);
+  color: #15537b;
+  font-variant-numeric: tabular-nums;
 }
-#freePanel .free-day-card table.tips-table tbody tr:nth-child(even){background:#f5faff}
-#freePanel .free-day-card table.tips-table tbody tr:hover{background:#eaf6ff}
-#freePanel .free-day-card table.tips-table tbody td{
-  padding:13px 15px;
-  border-bottom:1px solid #e0eef8;
-  color:#365875;
-  font-size:.86rem;
-  line-height:1.45;
-  vertical-align:middle;
+#freePanel .free-home-day-card .tips-table .status {
+  min-width: 74px;
+  justify-content: center;
+  padding: 6px 9px;
+  border-radius: 10px;
+  font-size: .74rem;
 }
-#freePanel .free-day-card table.tips-table tbody td.match{
-  color:#123e60;font-weight:800;
+#freePanel .free-home-day-card .notice {
+  margin: 0;
+  padding: 13px 17px;
+  border-top: 1px solid #e0eef8;
+  background: #f8fcff;
+  color: #607d94;
+  border-radius: 0 0 16px 16px;
 }
-#freePanel .free-day-card table.tips-table .odds{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:66px;padding:7px 10px;
-  border:1px solid #b9dff3;border-radius:10px;
-  background:linear-gradient(145deg,#dff3ff,#cceaff);
-  color:#15537b;font-size:.84rem;font-weight:850;
-  font-variant-numeric:tabular-nums;
-}
-#freePanel .free-day-card table.tips-table .status{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:76px;padding:7px 10px;
-  border:1px solid #f1d98d;border-radius:10px;
-  background:linear-gradient(145deg,#fff3c8,#ffe8a1);
-  color:#805a13;font-size:.73rem;font-weight:800;
-}
-#freePanel .free-day-card table.tips-table tbody tr.total-odds-row{
-  background:#e5f4ff!important;
-}
-#freePanel .free-day-card table.tips-table tbody tr.total-odds-row td{
-  padding:16px 18px;
-  border-bottom:0;
-  background:transparent;
-}
-#freePanel .free-day-card table.tips-table .total-odds-label{
-  color:#315d7c;font-size:.8rem;font-weight:900;letter-spacing:.055em;
-}
-#freePanel .free-day-card table.tips-table .total-odds-value{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:76px;min-height:40px;padding:6px 12px;
-  border:1px solid #b7d3e6;border-radius:11px;
-  background:#fff;color:#123e70;font-weight:900;
-  font-variant-numeric:tabular-nums;
-}
-#freePanel #freeNotice{
-  margin:0;padding:14px 17px;
-  border-top:1px solid #e0eef8;
-  border-radius:0 0 16px 16px;
-  background:#f8fcff;color:#607d94;
-  font-size:.82rem;line-height:1.5;
-}
-/* Keep the history page untouched; reproduce its compact mobile card layout here. */
-@media(max-width:700px){
-  #freePanel .free-day-card{border-radius:15px!important}
-  #freePanel .free-day-heading{padding:14px 13px;gap:10px}
-  #freePanel .free-day-icon{width:38px;height:38px;flex-basis:38px;border-radius:11px}
-  #freePanel .free-day-title h3{font-size:.94rem}
-  #freePanel .free-day-badge{min-width:30px;height:30px;border-radius:10px}
-  #freePanel .free-day-card .table-scroll{overflow:visible}
-  #freePanel .free-day-card table.tips-table{min-width:0;width:100%;table-layout:auto}
-  #freePanel .free-day-card table.tips-table thead{display:none}
-  #freePanel .free-day-card table.tips-table,
-  #freePanel .free-day-card table.tips-table tbody{display:block;width:100%}
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row){
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
-    gap:0 10px;
-    padding:13px 13px;
-    border-bottom:1px solid #dcecf7;
-    background:var(--surface);
+/* The Home table now uses the same stacked match-card layout as History on phones. */
+@media (max-width:700px) {
+  #freePanel .free-home-day-card {
+    border-radius: 15px;
   }
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row):last-of-type{border-bottom:0}
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td{
-    display:block;min-width:0;
-    padding:2px 0!important;
-    border:0!important;
-    background:transparent!important;
-    font-size:.82rem;
-    line-height:1.4;
-    overflow-wrap:anywhere;
+  #freePanel .free-home-day-card .history-day-heading {
+    padding: 14px 13px;
+    gap: 10px;
   }
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td:nth-child(1){
-    grid-column:1;grid-row:1;
-    color:#718198;font-size:.74rem;font-weight:800;
+  #freePanel .free-home-day-card .history-day-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 11px;
   }
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td:nth-child(2){
-    grid-column:1;grid-row:2;
-    padding:3px 0!important;
-    color:#123e60;font-size:.96rem;font-weight:800;line-height:1.35;
+  #freePanel .free-home-day-card .history-day-title h3 {
+    font-size: .94rem;
   }
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td:nth-child(3){
-    grid-column:1;grid-row:3;
-    color:#718198;font-size:.81rem;
+  #freePanel .free-home-day-card .history-day-badge {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 10px;
   }
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td:nth-child(4){
-    grid-column:2;grid-row:1;
-    align-self:center;justify-self:end;
+  #freePanel .free-home-day-card .table-scroll {
+    overflow: visible;
   }
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td:nth-child(5){
-    grid-column:2;grid-row:2 / span 2;
-    align-self:center;justify-self:end;
+  #freePanel .free-home-day-card .tips-table {
+    min-width: 0;
+    width: 100%;
+    table-layout: auto;
   }
-  #freePanel .free-day-card table.tips-table .odds{
-    min-width:60px;padding:6px 9px;font-size:.82rem;
+  #freePanel .free-home-day-card .tips-table thead {
+    display: none;
   }
-  #freePanel .free-day-card table.tips-table .status{
-    min-width:74px;padding:6px 8px;font-size:.7rem;
+  #freePanel .free-home-day-card .tips-table,
+  #freePanel .free-home-day-card .tips-table tbody {
+    display: block;
+    width: 100%;
   }
-  #freePanel .free-day-card table.tips-table tbody tr.total-odds-row{
-    display:block;margin:0;padding:0;
-    border-top:1px solid #cfe7f8;
-    background:#e5f4ff!important;
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 0 10px;
+    padding: 13px 13px;
+    border-bottom: 1px solid #dcecf7;
+    background: var(--surface);
   }
-  #freePanel .free-day-card table.tips-table tbody tr.total-odds-row td{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:10px;width:100%;padding:15px 13px!important;
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row):nth-child(even) {
+    background: #f5faff;
   }
-  #freePanel .free-day-card table.tips-table .total-odds-label{
-    min-width:0;font-size:.72rem;line-height:1.35;
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row):last-child {
+    border-bottom: 0;
   }
-  #freePanel .free-day-card table.tips-table .total-odds-value{
-    flex:0 0 auto;min-width:72px;min-height:39px;
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) td {
+    display: block;
+    min-width: 0;
+    padding: 2px 0 !important;
+    border: 0 !important;
+    font-size: .82rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
-  #freePanel #freeNotice{padding:13px 14px}
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+    color: #718198;
+    font-size: .74rem;
+    font-weight: 800;
+  }
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 3px 0 !important;
+    color: #123e60;
+    font-size: .96rem;
+    line-height: 1.35;
+    font-weight: 800;
+  }
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 3;
+    color: #718198;
+    font-size: .81rem;
+  }
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+  }
+  #freePanel .free-home-day-card .tips-table tbody tr:not(.total-odds-row) td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: center;
+    justify-self: end;
+  }
+  #freePanel .free-home-day-card .tips-table .odds {
+    min-width: 60px;
+    padding: 6px 9px;
+    font-size: .82rem;
+  }
+  #freePanel .free-home-day-card .tips-table .status {
+    min-width: 74px;
+    padding: 6px 8px;
+    font-size: .7rem;
+  }
+  #freePanel .free-home-day-card .tips-table .total-odds-row {
+    display: block !important;
+    padding: 0;
+    background: #e5f4ff !important;
+  }
+  #freePanel .free-home-day-card .tips-table .total-odds-row td {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 13px !important;
+    border: 0 !important;
+    border-top: 1px solid #cfe7f8 !important;
+    border-radius: 0 !important;
+    text-align: left;
+  }
+  #freePanel .free-home-day-card .tips-table .total-odds-label {
+    margin-right: auto;
+    font-size: .7rem;
+    line-height: 1.35;
+  }
+  #freePanel .free-home-day-card .tips-table .total-odds-value {
+    min-width: 70px;
+  }
+  #freePanel .free-home-day-card .notice {
+    padding: 12px 14px;
+  }
 }
-@media(max-width:380px){
-  #freePanel .free-day-heading{padding:12px 11px}
-  #freePanel .free-day-title h3{font-size:.9rem}
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row){padding:12px 11px}
-  #freePanel .free-day-card table.tips-table tbody tr:not(.total-odds-row) td:nth-child(2){font-size:.91rem}
-  #freePanel .free-day-card table.tips-table .total-odds-label{font-size:.67rem}
+/* Dark mode parity with the History tables. */
+[data-theme="dark"] #freePanel .free-home-day-card {
+  border-color: var(--line);
+  background: var(--surface);
 }
-/* Theme-aware matching styles for dark mode. */
-[data-theme="dark"] #freePanel .free-day-card{background:var(--surface)!important;border-color:var(--line)!important}
-[data-theme="dark"] #freePanel .free-day-heading{background:linear-gradient(115deg,#142e42,#142638)}
-[data-theme="dark"] #freePanel .free-day-title h3{color:#e3f4ff}
-[data-theme="dark"] #freePanel .free-day-title p{color:#a4c2d8}
-[data-theme="dark"] #freePanel .free-day-icon,
-[data-theme="dark"] #freePanel .free-day-badge{background:#1a4058;color:#bceaff}
-[data-theme="dark"] #freePanel .free-day-count{background:#132b3d;color:#bceaff;border-color:#28516b}
-[data-theme="dark"] #freePanel .free-day-rule{background:linear-gradient(90deg,#168dc4,#24506b)}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table thead th{background:#17374d;color:#c2e6fa;border-color:var(--line)}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table tbody tr:nth-child(even){background:#132438}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table tbody tr:hover{background:#18364b}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table tbody td{color:#a4c2d8;border-color:var(--line)}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table tbody td.match{color:#e3f4ff}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table .odds{background:#1a4058;color:#c7eaff;border-color:#28516b}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table tbody tr.total-odds-row{background:#17364c!important}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table .total-odds-label{color:#bceaff}
-[data-theme="dark"] #freePanel .free-day-card table.tips-table .total-odds-value{background:#102b3d;color:#d6efff;border-color:#527b99}
-[data-theme="dark"] #freePanel #freeNotice{background:var(--surface);color:#a4c2d8;border-color:var(--line)}
+[data-theme="dark"] #freePanel .free-home-day-card .history-day-heading {
+  background: linear-gradient(115deg,#142e42,#142638);
+}
+[data-theme="dark"] #freePanel .free-home-day-card .history-day-title h3 {
+  color: #e3f4ff;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .history-day-title p {
+  color: #a4c2d8;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .history-day-icon,
+[data-theme="dark"] #freePanel .free-home-day-card .history-day-badge {
+  background: #1a4058;
+  color: #bceaff;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .history-count {
+  background: #132b3d;
+  color: #bceaff;
+  border-color: #28516b;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .history-day-rule {
+  background: linear-gradient(90deg,#168dc4,#24506b);
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table thead th {
+  background: #17374d;
+  color: #c2e6fa;
+  border-color: var(--line);
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table tbody tr:nth-child(even) {
+  background: #132438;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table tbody td {
+  color: #a4c2d8;
+  border-color: var(--line);
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .match {
+  color: #e3f4ff;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .odds {
+  background: #1a4058;
+  color: #c7eaff;
+  border-color: #28516b;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .total-odds-row td {
+  background: #17364c !important;
+  color: #d6efff !important;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .total-odds-label {
+  color: #bceaff;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .tips-table .total-odds-value {
+  background: #102b3d;
+  color: #bceaff;
+  border-color: #527b99;
+}
+[data-theme="dark"] #freePanel .free-home-day-card .notice {
+  background: var(--surface);
+  color: #a4c2d8;
+  border-color: var(--line);
+}
 </style>
 
 </head>
@@ -1832,17 +1879,24 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
  <section class="panel active" id="freePanel">
   <div class="section">
    <div class="section-head"><div><h2>Free Tips</h2><p>Explore our Free Tips Selections</p></div><div class="tip-date-control"><label for="freeTipDate">Match date</label><input type="date" id="freeTipDate" class="tip-date-picker" aria-label="Choose free tips date"></div></div>
-   <div class="card free-day-card">
-      <div class="free-day-heading">
-       <span class="free-day-icon"><i class="fa-solid fa-calendar-day"></i></span>
-       <div class="free-day-title">
-        <h3 id="freeDayTitle">Free Tips</h3>
-        <p><span id="freeDayDate">Today</span><span class="free-day-count" id="freeDayCount">0 matches</span></p>
-       </div>
-       <span class="free-day-badge" id="freeDayBadge" aria-label="0 matches">0</span>
-      </div>
-      <div class="free-day-rule" aria-hidden="true"></div>
-      <div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Prediction</th><th>Leg Odds</th><th>Result</th></tr></thead><tbody id="freeRows"><tr><td colspan="5">Loading tips…</td></tr></tbody></table></div><div class="notice" id="freeNotice">Preparing today’s selections…</div></div>
+   <section class="history-day-card free-home-day-card" aria-labelledby="freeDayTitle">
+    <div class="history-day-heading">
+     <span class="history-day-icon"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span>
+     <div class="history-day-title">
+      <h3 id="freeDayTitle">Free Tips</h3>
+      <p><span id="freeDayDate">Today</span><span class="history-count" id="freeDayCount">0 matches</span></p>
+     </div>
+     <span class="history-day-badge" id="freeDayBadge" aria-label="0 matches">0</span>
+    </div>
+    <div class="history-day-rule" aria-hidden="true"></div>
+    <div class="table-scroll">
+     <table class="tips-table history-table" aria-label="Free Tips selections">
+      <thead><tr><th>Kick-off</th><th>Match</th><th>Free Tip</th><th>Odds</th><th>Result</th></tr></thead>
+      <tbody id="freeRows"><tr><td colspan="5">Loading tips…</td></tr></tbody>
+     </table>
+    </div>
+    <div class="notice" id="freeNotice">Preparing today’s selections…</div>
+   </section>
    <div class="form-actions"><button class="btn secondary" id="historyButton"><i class="fa-solid fa-clock-rotate-left"></i> Free Tips History</button><button class="btn ghost" id="refreshTips"><i class="fa-solid fa-rotate"></i> Refresh tips</button></div>
   </div>
  </section>
@@ -2247,16 +2301,19 @@ function renderTipRows(tips, target, withDate=false) {
   $(target).innerHTML = rows + totalOddsRow(tips,withDate?6:5);
 }
 function selectedTipDate(id) { return $(id)?.value || todayISO(); }
-function updateFreeDayHeading(date, count){
-  const display = prettyDate(date);
+function updateFreeDayHeading(date, count) {
+  const displayDate = prettyDate(date);
   const title = $('freeDayTitle');
   const dateNode = $('freeDayDate');
   const countNode = $('freeDayCount');
   const badge = $('freeDayBadge');
-  if(title) title.textContent = `Free Tips — ${display}`;
-  if(dateNode) dateNode.textContent = display;
-  if(countNode) countNode.textContent = `${count} ${count === 1 ? 'match' : 'matches'}`;
-  if(badge){ badge.textContent = String(count); badge.setAttribute('aria-label', `${count} matches`); }
+  if (title) title.textContent = `Free Tips — ${displayDate}`;
+  if (dateNode) dateNode.textContent = displayDate;
+  if (countNode) countNode.textContent = `${count} ${count === 1 ? 'match' : 'matches'}`;
+  if (badge) {
+    badge.textContent = String(count);
+    badge.setAttribute('aria-label', `${count} ${count === 1 ? 'match' : 'matches'}`);
+  }
 }
 async function loadFreeTips({silent=false} = {}) {
   const date=selectedTipDate('freeTipDate');
@@ -2268,7 +2325,10 @@ async function loadFreeTips({silent=false} = {}) {
     renderTipRows(lastTips,'freeRows');
     $('freeNotice').textContent=`${lastTips.length} Free selection(s) for ${prettyDate(date)}.`;
   } catch(e) {
-    if(!silent) { updateFreeDayHeading(date,0); showEmpty('freeRows',5,'Tips could not be loaded.'); }
+    if(!silent) {
+      updateFreeDayHeading(date,0);
+      showEmpty('freeRows',5,'Tips could not be loaded.');
+    }
     if(!silent) $('freeNotice').textContent='Tips could not be refreshed. Please try again.';
   }
 }
