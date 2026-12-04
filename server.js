@@ -748,12 +748,11 @@ function zonedDateTimeToEpoch(date, time, timeZone) {
 
 
 // Vercel serverless instances are short-lived. Cache MongoDB initialization
-// within each warm instance and perform due maintenance opportunistically.
+// per warm instance. Keep the request path lean: scheduled-tip publication is
+// already handled by the /api/tips query when publishAt <= now, while membership
+// expiry is checked for the authenticated user. Do not run global payment or
+// maintenance sweeps before serving every API request.
 let databaseInitializationPromise = null;
-let lastMembershipSweepAt = 0;
-let lastTipSweepAt = 0;
-let lastGlobalPaymentSweepAt = 0;
-let maintenancePromise = null;
 
 async function ensureDatabaseReady() {
   if (mongoose.connection.readyState === 1 && databaseInitializationPromise) {
@@ -796,28 +795,6 @@ async function ensureDatabaseReady() {
 app.use("/api", apiLimiter, async (req, res, next) => {
   try {
     await ensureDatabaseReady();
-    const now = Date.now();
-    if (!maintenancePromise && (
-      now - lastMembershipSweepAt > 60000 ||
-      now - lastTipSweepAt > 20000 ||
-      now - lastGlobalPaymentSweepAt > 30000
-    )) {
-      maintenancePromise = (async () => {
-        if (now - lastMembershipSweepAt > 60000) {
-          await expireMemberships().catch(err => console.error("Membership expiry sweep failed:", err.message));
-          lastMembershipSweepAt = Date.now();
-        }
-        if (now - lastTipSweepAt > 20000) {
-          await publishScheduledTips().catch(err => console.error("Scheduled-tip publication sweep failed:", err.message));
-          lastTipSweepAt = Date.now();
-        }
-        if (now - lastGlobalPaymentSweepAt > 30000) {
-          await sweepGlobalPayments().catch(err => console.error("Global payment sweep failed:", err.message));
-          lastGlobalPaymentSweepAt = Date.now();
-        }
-      })().finally(() => { maintenancePromise = null; });
-    }
-    if (maintenancePromise) await maintenancePromise;
     next();
   } catch (err) {
     console.error("API database initialization failed:", err.message);
