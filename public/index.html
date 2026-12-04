@@ -2567,7 +2567,12 @@ function setPanel(panelId) {
   if(panelId==='adminPanel') { loadAdminVipPricing(); loadAdminTips(); loadAdminUsers(); loadAdminAudit(); loadVisitorAnalytics(); if(typeof loadAdminOverview==='function'){loadAdminOverview();loadAdminPayments();} }
 }
 function showEmpty(tbodyId, columns, message) {
-  $(tbodyId).innerHTML = `<tr><td colspan="${columns}">${escapeHTML(message)}</td></tr>`;
+  const loading = /loading|verifying|preparing|checking/i.test(String(message || ''));
+  if (loading) {
+    $(tbodyId).innerHTML = `<tr class="bt-empty-row"><td colspan="${columns}" class="bt-empty"><span>${escapeHTML(message)}</span><div class="bt-skeleton"></div><div class="bt-skeleton" style="width:82%"></div><div class="bt-skeleton" style="width:64%"></div></td></tr>`;
+  } else {
+    $(tbodyId).innerHTML = `<tr class="bt-empty-row"><td colspan="${columns}" class="bt-empty">${escapeHTML(message)}</td></tr>`;
+  }
 }
 function parseDecimalOdds(value){
   if(typeof value==='number') return Number.isFinite(value)&&value>=1?value:null;
@@ -4994,6 +4999,42 @@ header,.site-header,.topbar,.main-header{
 [data-theme="dark"] #premiumPanel .tips-table tbody tr.total-odds-row{background:var(--table-blue-cell)!important}
 [data-theme="dark"] #premiumPanel .tips-table .total-odds-value{background:#102b3d!important;color:#bceaff!important;border-color:#8bbbd5!important}
 </style>
+
+<script id="bankertips-premium-table-tools">
+(function(){
+ const $=id=>document.getElementById(id);
+ const configs=[
+  {panel:'freePanel',body:'freeRows',date:'freeTipDate',load:()=>window.loadFreeTips?.()},
+  {panel:'premiumPanel',body:'premiumRows',date:'vipTipDate',load:()=>window.loadPremium?.()},
+  {panel:'twoPlusPanel',body:'twoPlusRows',date:'twoPlusDate',load:()=>window.loadTwoPlus?.()}
+ ];
+ function addTools(c){
+  const body=$(c.body), panel=$(c.panel); if(!body||!panel||panel.querySelector('.bt-table-tools'))return;
+  const table=body.closest('table'), card=table?.closest('.card')||table?.closest('.history-day-card'); if(!card)return;
+  const tools=document.createElement('div'); tools.className='bt-table-tools';
+  tools.innerHTML='<div class="bt-date-nav"><button type="button" class="bt-prev" aria-label="Previous day" title="Previous day"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="bt-next" aria-label="Next day" title="Next day"><i class="fa-solid fa-chevron-right"></i></button><span class="bt-current-date" style="font-size:.8rem;font-weight:750;color:var(--muted)"></span></div><label class="bt-filter-label"><span class="sr-only">Filter tips by result</span><select class="bt-filter" aria-label="Filter tips by result"><option value="all">All results</option><option value="pending">Pending</option><option value="won">Won</option><option value="lost">Lost</option><option value="void">Void</option></select></label>';
+  table.parentElement.insertBefore(tools,table);
+  const date=$(c.date), dateLabel=tools.querySelector('.bt-current-date');
+  const updateDate=()=>{if(dateLabel)dateLabel.textContent=date?.value||''}; updateDate();
+  date?.addEventListener('change',updateDate);
+  tools.querySelector('.bt-prev').addEventListener('click',()=>shiftDate(-1));
+  tools.querySelector('.bt-next').addEventListener('click',()=>shiftDate(1));
+  function shiftDate(n){if(!date)return;const d=new Date((date.value||new Date().toISOString().slice(0,10))+'T12:00:00');d.setDate(d.getDate()+n);date.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');date.dispatchEvent(new Event('change',{bubbles:true}));updateDate()}
+  tools.querySelector('.bt-filter').addEventListener('change',e=>filterRows(body,e.target.value));
+  const summary=document.createElement('div');summary.className='bt-summary-grid';summary.setAttribute('aria-live','polite');
+  summary.innerHTML='<div class="bt-stat"><strong data-stat="matches">0</strong><span>Matches</span></div><div class="bt-stat"><strong data-stat="pending">0</strong><span>Pending</span></div><div class="bt-stat"><strong data-stat="won">0</strong><span>Won</span></div><div class="bt-stat"><strong data-stat="lost">0</strong><span>Lost</span></div><div class="bt-stat total"><strong data-stat="odds">—</strong><span>Total accumulator odds</span></div>';
+  tools.insertAdjacentElement('afterend',summary);
+  const refresh=()=>{const rows=[...body.querySelectorAll('tr:not(.total-odds-row)')].filter(r=>!r.classList.contains('bt-empty-row'));let count=0,pending=0,won=0,lost=0,odds=1,valid=0;rows.forEach(r=>{const status=(r.querySelector('.status')?.textContent||'').trim().toLowerCase();if(!r.querySelector('.status')&&/loading|verifying|could not|no tips/i.test(r.textContent))return;count++;if(status==='pending')pending++;if(status==='won')won++;if(status==='lost')lost++;const v=Number((r.querySelector('.odds')?.textContent||'').replace(',','.'));if(Number.isFinite(v)&&v>=1){odds*=v;valid++}});summary.querySelector('[data-stat=matches]').textContent=count;summary.querySelector('[data-stat=pending]').textContent=pending;summary.querySelector('[data-stat=won]').textContent=won;summary.querySelector('[data-stat=lost]').textContent=lost;summary.querySelector('[data-stat=odds]').textContent=valid?odds.toFixed(2):'—';rows.forEach(r=>r.classList.add('bt-row-enter'));filterRows(body,tools.querySelector('.bt-filter').value)};
+  const observer=new MutationObserver(refresh);observer.observe(body,{childList:true,subtree:true});refresh();
+ }
+ function filterRows(body,value){body.querySelectorAll('tr:not(.total-odds-row)').forEach(r=>{const status=(r.querySelector('.status')?.textContent||'').trim().toLowerCase();r.hidden=value!=='all'&&status!==value})}
+ function init(){configs.forEach(addTools);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ // Re-check after panels are first rendered or switched into view.
+ document.addEventListener('click',()=>setTimeout(init,80));
+})();
+</script>
+
 </body>
 </html>
 
@@ -5486,5 +5527,18 @@ header,.site-header,.topbar,.main-header{
   .tips-table tbody tr{grid-template-columns:minmax(0,1fr) 66px;gap:4px 7px;padding:11px 10px}
   .tips-table .odds,.tips-table .status{padding:5px 7px;font-size:.72rem}
 }
+
+
+/* Banker Tips premium UI refinement: unified palette, dimensions and responsive controls */
+:root{--bg:#f2f7fc;--surface:#ffffff;--ink:#102a43;--muted:#62788e;--line:#d9e6f0;--blue:#168ac2;--blue2:#075985;--soft:#e7f3fb;--green:#16834a;--greenbg:#e0f5e9;--red:#c43c4b;--redbg:#fde8eb;--amber:#a66a08;--amberbg:#fff2cf;--radius:18px;--shadow:0 8px 24px rgba(15,55,86,.065)}
+[data-theme=dark]{--bg:#081a28;--surface:#10283a;--ink:#f1f7fc;--muted:#a9bfd0;--line:#29465b;--blue:#39a9dc;--blue2:#8bd7f5;--soft:#17384f;--green:#8de3ae;--greenbg:#173e32;--red:#ffabb4;--redbg:#512833;--amber:#ffdc7a;--amberbg:#4b3b1d;--shadow:0 10px 28px rgba(0,0,0,.18)}
+.tips-table{border-spacing:0 0!important}.history-day-card,.panel>.card{border-radius:19px;overflow:hidden}.history-day-heading{padding:16px 18px}.history-day-rule{height:4px;background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 12%,transparent))}
+.tips-table td{padding:13px 14px}.tips-table .match{font-weight:800;letter-spacing:-.015em}.tips-table .odds{min-width:58px;text-align:center;border-radius:11px;padding:7px 10px;font-variant-numeric:tabular-nums}.tips-table .status{justify-content:center;min-width:70px;padding:6px 10px}.total-odds-row td{padding:13px 16px!important;background:var(--soft)!important;border-top:1px solid var(--line)!important}.total-odds-value{font-size:1.12rem;font-variant-numeric:tabular-nums}
+[data-theme=dark] .tips-table tbody tr,[data-theme=dark] .history-day-card .tips-table tbody tr{background:#10283a!important}
+[data-theme=dark] .tips-table tbody tr:nth-child(even),[data-theme=dark] .history-day-card .tips-table tbody tr:nth-child(even){background:#132f43!important}
+[data-theme=dark] .tips-table tbody td{color:var(--ink)}[data-theme=dark] .tips-table .subtext{color:var(--muted)}[data-theme=dark] .total-odds-row td{background:#17384f!important;color:var(--ink)}
+.bt-table-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line)}.bt-table-tools .bt-date-nav{display:flex;align-items:center;gap:6px}.bt-table-tools button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}.bt-table-tools select{min-height:36px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface);color:var(--ink);font:600 .82rem system-ui}.bt-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 12px}.bt-stat{min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}.bt-stat strong{display:block;font-size:1.08rem;line-height:1.2;font-variant-numeric:tabular-nums}.bt-stat span{display:block;margin-top:4px;color:var(--muted);font-size:.72rem;font-weight:700}.bt-stat.total{background:var(--soft);border-color:color-mix(in srgb,var(--blue) 28%,var(--line))}.bt-empty{padding:24px 16px!important;text-align:center!important;color:var(--muted)!important}.bt-skeleton{height:13px;border-radius:8px;background:linear-gradient(90deg,var(--soft),color-mix(in srgb,var(--surface) 55%,var(--soft)),var(--soft));background-size:200% 100%;animation:btShimmer 1.25s linear infinite;margin:7px 0}@keyframes btShimmer{to{background-position:-200% 0}}.bt-row-enter{animation:btRowIn .24s ease both}@keyframes btRowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.bt-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.bt-stat{padding:9px 10px}.bt-stat strong{font-size:1rem}.bt-table-tools{padding:10px}.tips-table .odds,.tips-table .status{min-height:30px}.history-day-heading{padding:13px 14px}}
+@media(prefers-reduced-motion:reduce){.bt-skeleton,.bt-row-enter{animation:none!important}}
 
 </style>
