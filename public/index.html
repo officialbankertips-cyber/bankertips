@@ -2791,30 +2791,69 @@ async function loadPremium({silent=false} = {}) {
     if(!silent){ $('vipSubheading').textContent='Membership verification required'; showEmpty('premiumRows',5,e.message); $('premiumNotice').textContent='Access is pending verification. If you have paid, contact support or sign in with the activated account.'; }
   }
 }
-async function loadTwoPlus({silent=false} = {}) {
+// Keep the 2+ Odds feed warm so navigation does not wait for a fresh round trip.
+// The server still verifies membership on every network request.
+const twoPlusDataCache = new Map();
+const twoPlusRequests = new Map();
+const TWO_PLUS_CACHE_TTL = 30000;
+function getTwoPlusData(date, force=false) {
+  const cached = twoPlusDataCache.get(date);
+  if (!force && cached && Date.now() - cached.savedAt < TWO_PLUS_CACHE_TTL) return Promise.resolve(cached.data);
+  if (twoPlusRequests.has(date)) return twoPlusRequests.get(date);
+  const request = api(`/api/tips?type=two_plus&date=${encodeURIComponent(date)}`)
+    .then(data => { twoPlusDataCache.set(date, { data, savedAt: Date.now() }); return data; })
+    .finally(() => twoPlusRequests.delete(date));
+  twoPlusRequests.set(date, request);
+  return request;
+}
+function renderTwoPlusData(data, date) {
+  const selections = Array.isArray(data.tips) ? data.tips : [];
+  const subheading = $('twoPlusSubheading');
+  const notice = $('twoPlusNotice');
+  renderTipRows(selections, 'twoPlusRows');
+  if (subheading) subheading.textContent = currentUser?.role === 'admin' ? 'Access verified' : `${packageLabel(currentUser?.selectedPackage)} membership verified`;
+  if (notice) {
+    const accumulator = data.accumulator || null;
+    notice.textContent = accumulator?.ready
+      ? `Today’s accumulator · ${accumulator.legCount} legs · Total odds ${Number(accumulator.totalOdds).toFixed(2)}.`
+      : selections.length < 2
+        ? `Add at least two different match selections for ${prettyDate(date)}. Combined odds must reach 2.00–2.99.`
+        : `Current combined odds: ${Number(accumulator?.totalOdds || calculateTotalOdds(selections) || 0).toFixed(2)}. Adjust the selections so the total is 2.00–2.99 and every match is different.`;
+  }
+}
+function warmTwoPlusCache() {
+  if (!canAccessTwoPlus(currentUser)) return;
+  const date = selectedTipDate('twoPlusDate');
+  getTwoPlusData(date).catch(error => console.debug('2+ Odds warm-up skipped:', error.message));
+}
+async function loadTwoPlus({silent=false, force=false} = {}) {
   const date = selectedTipDate('twoPlusDate');
   const subheading = $('twoPlusSubheading');
   const notice = $('twoPlusNotice');
-  if (!silent) {
-    showEmpty('twoPlusRows',5,'Verifying access…');
-    if (subheading) subheading.textContent = 'Checking your membership permissions…';
-    if (notice) notice.textContent = '2+ Odds access is restricted to Admin, active Weekly and active Monthly members.';
-  }
   try {
     if (!currentUser) await checkSession();
     if (!canAccessTwoPlus(currentUser)) throw new Error('2+ Odds is available to Admin, active Weekly and active Monthly subscribers only.');
-    const data = await api(`/api/tips?type=two_plus&date=${encodeURIComponent(date)}`);
-    const selections = Array.isArray(data.tips) ? data.tips : [];
-    renderTipRows(selections, 'twoPlusRows');
-    if (subheading) subheading.textContent = currentUser?.role === 'admin' ? 'Access Verified ' : `${packageLabel(currentUser.selectedPackage)} membership verified`;
-    if (notice) {
-      const accumulator = data.accumulator || null;
-      notice.textContent = accumulator?.ready
-        ? `Todays  ${accumulator.legCount}· Total Odds ${Number(accumulator.totalOdds).toFixed(2)} (Target 2+ Odds).`
-        : selections.length < 2
-          ? `Add at least two different match selections for ${prettyDate(date)}. Combined odds must reach 2.00–2.99.`
-          : `Current combined odds: ${Number(accumulator?.totalOdds || calculateTotalOdds(selections) || 0).toFixed(2)}. Adjust the selections so the total is 2.00–2.99 and every match is different.`;
+
+    const cached = twoPlusDataCache.get(date);
+    if (cached) {
+      // Render cached selections immediately; refresh expired data without blocking the screen.
+      renderTwoPlusData(cached.data, date);
+      if (!force && Date.now() - cached.savedAt < TWO_PLUS_CACHE_TTL) return;
+      getTwoPlusData(date, true).then(data => {
+        if ($('twoPlusPanel')?.classList.contains('active') && selectedTipDate('twoPlusDate') === date) renderTwoPlusData(data, date);
+      }).catch(error => {
+        if (!silent) console.warn('2+ Odds background refresh failed:', error);
+      });
+      return;
     }
+
+    if (!silent) {
+      showEmpty('twoPlusRows',5,'Loading 2+ Odds selections…');
+      if (subheading) subheading.textContent = 'Loading your selections…';
+      if (notice) notice.textContent = 'Checking membership and preparing the accumulator.';
+    }
+    const data = await getTwoPlusData(date, force);
+    renderTwoPlusData(data, date);
   } catch (e) {
     if (!silent) {
       showEmpty('twoPlusRows',5,e.message || 'Access could not be verified.');
@@ -3362,7 +3401,7 @@ async function saveTip(event) {
     if(!user || String(user.role||'').toLowerCase()!=='admin') throw new Error('Admin authentication is required.');
     const path=id?`/api/admin/tips/${encodeURIComponent(id)}`:'/api/admin/tips';
     const data=await api(path,{method:id?'PUT':'POST',body:JSON.stringify(payload)});
-    showAdminMessage(data.message||(id?'Tip updated.':(payload.publicationStatus==='scheduled'?'Tip scheduled. It will appear automatically on the selected date.':'Tip published.')),'ok'); clearTipForm(); await loadAdminTips(); await loadFreeTips(); await loadTwoPlus({silent:true});
+    showAdminMessage(data.message||(id?'Tip updated.':(payload.publicationStatus==='scheduled'?'Tip scheduled. It will appear automatically on the selected date.':'Tip published.')),'ok'); clearTipForm(); await loadAdminTips(); await loadFreeTips(); await loadTwoPlus({silent:true,force:true});
   } catch(e) { showAdminMessage(e.message,'error'); }
 }
 async function adminRowAction(event) {
@@ -3375,7 +3414,7 @@ async function adminRowAction(event) {
     if(del) {
       if(!confirm('Delete this tip permanently?')) return;
       await api(`/api/admin/tips/${encodeURIComponent(id)}`,{method:'DELETE'});
-      await loadAdminTips(); await loadFreeTips(); await loadTwoPlus({silent:true}); return;
+      await loadAdminTips(); await loadFreeTips(); await loadTwoPlus({silent:true,force:true}); return;
     }
     const data=await api('/api/admin/tips');
     const tip=(data.tips||[]).find(t=>String(t.id||t._id)===String(id));
@@ -3657,7 +3696,7 @@ $('freeTipDate')?.addEventListener('change',()=>loadFreeTips());
 $('vipTipDate')?.addEventListener('change',()=>loadPremium());
 if($('twoPlusDate')) $('twoPlusDate').value=todayISO();
 $('twoPlusDate')?.addEventListener('change',()=>loadTwoPlus());
-$('refreshTwoPlus')?.addEventListener('click',()=>loadTwoPlus());
+$('refreshTwoPlus')?.addEventListener('click',()=>loadTwoPlus({force:true}));
 $('historyButton').addEventListener('click',()=>setPanel('historyPanel'));
 $('vipHistoryButton').addEventListener('click',async()=>{if(!currentUser){openModal('vipModal');return;}const expired=currentUser.membershipStatus==='expired'||(currentUser.vipExpiresAt&&new Date(currentUser.vipExpiresAt)<=new Date());if(expired||!(currentUser.membershipStatus==='active'||currentUser.isActivated)){setPanel('subscriptionPanel');openModal('renewModal');return;}setPanel('vipHistoryPanel');loadVipHistory();});
 $('backVipToday').addEventListener('click',()=>setPanel('premiumPanel'));
@@ -3748,7 +3787,7 @@ async function enableBankerPush(){try{if(!('serviceWorker'in navigator)||!('Push
 $('notifyButton').addEventListener('click',enableBankerPush);
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('PWA service worker registration failed',e)));}
 $('adminOverviewReload')?.addEventListener('click',loadAdminOverview);$('paymentsReload')?.addEventListener('click',loadAdminPayments);$('paymentHistoryReload')?.addEventListener('click',loadCustomerPayments);
-checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder();});
+checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder();warmTwoPlusCache();});
 </script>
 
 <style id="independent-route-styles">
