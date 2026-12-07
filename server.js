@@ -145,6 +145,8 @@ tipSchema.index(
   { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
   { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
 );
+// Fast daily feed lookup and chronological ordering for Free, VIP and 2+ Odds.
+tipSchema.index({ type: 1, date: 1, createdAt: 1 }, { name: "tip_feed_by_type_date_created" });
 
 tipSchema.pre("save", function(next) {
   this.updatedAt = new Date();
