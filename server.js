@@ -23,14 +23,19 @@ const OPTIMAPAY_BASE_URL = "https://optimapaybridge.co.ke/api/v2";
 const OPTIMAPAY_GLOBAL_BASE_URL = "https://global.optimapaybridge.co.ke/api/v2";
 const SUPPORTED_COUNTRIES = Object.freeze(["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "OTHER"]);
 const INTERNATIONAL_COUNTRIES = Object.freeze(["GH", "NG", "ZA", "GB", "OTHER"]);
+const COUNTRY_CURRENCY = Object.freeze({ KE: "KES", TZ: "TZS", UG: "UGX", GH: "GHS", NG: "NGN", ZA: "ZAR", GB: "GBP", OTHER: "USD" });
+const CURRENCY_DECIMALS = Object.freeze({ KES: 0, TZS: 0, UGX: 0, GHS: 2, NGN: 0, ZAR: 2, GBP: 2, USD: 2 });
+// Indicative 7 Dec 2026 mid-market rates used only to migrate the old USD-denominated
+// Ghana/Nigeria/South Africa/UK price table once. Admins can then set their own prices.
+const LEGACY_USD_TO_LOCAL = Object.freeze({ GH: 11.9066, NG: 1363.6421, ZA: 17.4267, GB: 0.772405 });
 const DEFAULT_VIP_PRICES = Object.freeze({
   KE: Object.freeze({ daily: 250, weekly: 1500, monthly: 3500 }),
   TZ: Object.freeze({ daily: 5000, weekly: 35000, monthly: 75000 }),
   UG: Object.freeze({ daily: 5000, weekly: 50000, monthly: 110000 }),
-  GH: Object.freeze({ daily: 3, weekly: 15, monthly: 35 }),
-  NG: Object.freeze({ daily: 3, weekly: 15, monthly: 35 }),
-  ZA: Object.freeze({ daily: 3, weekly: 15, monthly: 35 }),
-  GB: Object.freeze({ daily: 3, weekly: 15, monthly: 35 }),
+  GH: Object.freeze({ daily: 36, weekly: 179, monthly: 417 }),
+  NG: Object.freeze({ daily: 4100, weekly: 20500, monthly: 47750 }),
+  ZA: Object.freeze({ daily: 52.28, weekly: 261.40, monthly: 609.93 }),
+  GB: Object.freeze({ daily: 2.32, weekly: 11.59, monthly: 27.03 }),
   OTHER: Object.freeze({ daily: 3, weekly: 15, monthly: 35 })
 });
 const PACKAGE_DAYS = Object.freeze({ daily: 1, weekly: 7, monthly: 30 });
@@ -159,7 +164,7 @@ const paymentSchema = new mongoose.Schema({
   amount: { type: Number, required: true, min: 1 },
   phone: { type: String, default: "" },
   country: { type: String, enum: ["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "OTHER"], default: "KE", index: true },
-  currency: { type: String, enum: ["KES", "TZS", "UGX", "USD"], default: "KES" },
+  currency: { type: String, enum: ["KES", "TZS", "UGX", "GHS", "NGN", "ZAR", "GBP", "USD"], default: "KES" },
   provider: { type: String, default: "kenya_mpesa" },
   providerCode: { type: String, default: null },
   globalReference: { type: String, default: null },
@@ -206,19 +211,37 @@ const MatchFixture = mongoose.model("MatchFixture", matchFixtureSchema);
 // One persistent document stores the editable VIP prices for all supported countries.
 const vipPricingSchema = new mongoose.Schema({
   key: { type: String, unique: true, default: "default" },
-  prices: { type: mongoose.Schema.Types.Mixed, required: true }
+  prices: { type: mongoose.Schema.Types.Mixed, required: true },
+  currencyVersion: { type: String, default: "legacy-usd-v1" }
 }, { timestamps: true, versionKey: false });
 const VipPricing = mongoose.model("VipPricing", vipPricingSchema);
 
 async function getVipPrices() {
   const saved = await VipPricing.findOne({ key: "default" }).lean();
   const stored = saved && saved.prices && typeof saved.prices === "object" ? saved.prices : {};
+  // The previous release stored GH/NG/ZA/GB amounts as USD. Convert that saved table
+  // once so existing customers do not suddenly see USD amounts interpreted as local units.
+  if (saved && saved.currencyVersion !== "local-v2") {
+    const migrated = { ...stored };
+    for (const [country, rate] of Object.entries(LEGACY_USD_TO_LOCAL)) {
+      migrated[country] = {};
+      for (const plan of ["daily", "weekly", "monthly"]) {
+        const oldAmount = Number(stored?.[country]?.[plan]);
+        const raw = Number.isFinite(oldAmount) && oldAmount > 0 ? oldAmount * rate : DEFAULT_VIP_PRICES[country][plan];
+        const digits = CURRENCY_DECIMALS[COUNTRY_CURRENCY[country]];
+        migrated[country][plan] = Number(raw.toFixed(digits));
+      }
+    }
+    await VipPricing.updateOne({ key: "default", currencyVersion: { $ne: "local-v2" } }, { $set: { prices: migrated, currencyVersion: "local-v2" } });
+    Object.assign(stored, migrated);
+  }
   const result = {};
   for (const country of SUPPORTED_COUNTRIES) {
     result[country] = {};
+    const digits = CURRENCY_DECIMALS[COUNTRY_CURRENCY[country]] ?? 0;
     for (const plan of ["daily", "weekly", "monthly"]) {
       const value = Number(stored?.[country]?.[plan]);
-      const valid = INTERNATIONAL_COUNTRIES.includes(country) ? Number.isFinite(value) && value > 0 && Math.round(value * 100) === value * 100 : Number.isSafeInteger(value) && value > 0;
+      const valid = Number.isFinite(value) && value > 0 && (digits === 0 ? Number.isSafeInteger(value) : Math.round(value * 100) === value * 100);
       result[country][plan] = valid ? value : DEFAULT_VIP_PRICES[country][plan];
     }
   }
@@ -231,12 +254,13 @@ function validateVipPrices(input) {
     output[country] = {};
     for (const plan of ["daily", "weekly", "monthly"]) {
       const amount = Number(input?.[country]?.[plan]);
-      const validAmount = INTERNATIONAL_COUNTRIES.includes(country)
-        ? Number.isFinite(amount) && amount >= 0.01 && amount <= 100000000 && Math.round(amount * 100) === amount * 100
-        : Number.isSafeInteger(amount) && amount >= 1 && amount <= 100000000;
-      if (!validAmount) throw new Error(INTERNATIONAL_COUNTRIES.includes(country)
-        ? `Enter a USD ${plan} price with up to two decimal places.`
-        : `Enter a whole-number ${country} ${plan} price between 1 and 100,000,000.`);
+      const currency = COUNTRY_CURRENCY[country];
+      const digits = CURRENCY_DECIMALS[currency] ?? 0;
+      const validAmount = Number.isFinite(amount) && amount >= 0.01 && amount <= 100000000
+        && (digits === 0 ? Number.isSafeInteger(amount) : Math.round(amount * 100) === amount * 100);
+      if (!validAmount) throw new Error(digits === 0
+        ? `Enter a whole-number ${currency} ${plan} price between 1 and 100,000,000.`
+        : `Enter a ${currency} ${plan} price with up to two decimal places.`);
       output[country][plan] = amount;
     }
   }
@@ -773,7 +797,7 @@ app.put("/api/admin/vip-prices", requireAuth, requireAdmin, csrfCheck, async (re
     const prices = validateVipPrices(req.body?.prices);
     await VipPricing.findOneAndUpdate(
       { key: "default" },
-      { $set: { prices }, $setOnInsert: { key: "default" } },
+      { $set: { prices, currencyVersion: "local-v2" }, $setOnInsert: { key: "default" } },
       { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
     await recordAudit(req, "vip-prices.updated", "vip-pricing", "default", "Updated VIP package prices for all supported registration countries.");
@@ -1000,10 +1024,11 @@ app.post("/api/payments/international/manual", requireAuth, csrfCheck, async (re
     const prices = await getVipPrices();
     const amount = Number(prices[internationalCountry]?.[packageKey]);
     if (!["daily", "weekly", "monthly"].includes(packageKey) || !Number.isFinite(amount) || amount < 1) return res.status(400).json({ success: false, message: "Choose a valid VIP package before checkout." });
-    const reference = `BTUSD${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(4).toString("hex").toUpperCase()}`.slice(0, 50);
-    const payment = await Payment.create({ user: req.user._id, package: packageKey, amount, phone: req.user.phoneNumber || "", country: internationalCountry, currency: "USD", provider: `manual_${method}`, reference, status: "pending", providerMessage: "Awaiting payment proof and administrator verification." });
-    await recordAudit(req, "international-payment.initiated", "payment", payment._id, `USD ${amount} ${packageKey} payment initiated via ${method}. Reference ${reference}.`);
-    res.status(201).json({ success: true, paymentId: String(payment._id), reference, amount, currency: "USD", method, status: "pending", message: "Payment reference created. Complete the transfer and send your receipt for manual verification." });
+    const currency = COUNTRY_CURRENCY[internationalCountry] || "USD";
+    const reference = `BT${currency}${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(4).toString("hex").toUpperCase()}`.slice(0, 50);
+    const payment = await Payment.create({ user: req.user._id, package: packageKey, amount, phone: req.user.phoneNumber || "", country: internationalCountry, currency, provider: `manual_${method}`, reference, status: "pending", providerMessage: "Awaiting payment proof and administrator verification." });
+    await recordAudit(req, "international-payment.initiated", "payment", payment._id, `${currency} ${amount} ${packageKey} payment initiated via ${method}. Reference ${reference}.`);
+    res.status(201).json({ success: true, paymentId: String(payment._id), reference, amount, currency, method, status: "pending", message: "Payment reference created. Complete the transfer and send your receipt for manual verification." });
   } catch (err) {
     console.error("International payment creation failed:", err.message);
     res.status(500).json({ success: false, message: "Could not create the international payment record." });
@@ -1447,7 +1472,7 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, async (req, res) => {
       ]),
       Tip.aggregate([{ $group: { _id: "$result", count: { $sum: 1 } } }])
     ]);
-    const countryCurrencies = { KE: "KES", TZ: "TZS", UG: "UGX", GH: "USD", NG: "USD", ZA: "USD", GB: "USD", OTHER: "USD" };
+    const countryCurrencies = COUNTRY_CURRENCY;
     const countries = Object.fromEntries(SUPPORTED_COUNTRIES.map(code => [code, {
       currency: countryCurrencies[code], users: 0, activeVip: 0, verifiedPayments: 0, verifiedAmount: 0
     }]));
@@ -1461,9 +1486,12 @@ app.get("/api/admin/overview", requireAuth, requireAdmin, async (req, res) => {
     for (const row of paymentRows) {
       const code = String(row._id?.country || "KE").toUpperCase();
       if (countries[code]) {
-        countries[code].currency = row._id?.currency || countries[code].currency;
-        countries[code].verifiedPayments += row.verifiedPayments || 0;
-        countries[code].verifiedAmount += row.verifiedAmount || 0;
+        const recordedCurrency = String(row._id?.currency || countries[code].currency).toUpperCase();
+        // Never add historical USD transactions to a new local-currency total.
+        if (recordedCurrency === countries[code].currency) {
+          countries[code].verifiedPayments += row.verifiedPayments || 0;
+          countries[code].verifiedAmount += row.verifiedAmount || 0;
+        }
       }
     }
     res.json({ success: true, countries, tips: tips.map(t => ({ result: t._id, count: t.count })) });
