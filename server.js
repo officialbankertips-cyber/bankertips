@@ -21,10 +21,10 @@ const COOKIE_NAME = "banker_tips_session";
 const TOKEN_TTL = "12h";
 const OPTIMAPAY_BASE_URL = "https://optimapaybridge.co.ke/api/v2";
 const OPTIMAPAY_GLOBAL_BASE_URL = "https://global.optimapaybridge.co.ke/api/v2";
-const SUPPORTED_COUNTRIES = Object.freeze(["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "OTHER"]);
-const INTERNATIONAL_COUNTRIES = Object.freeze(["GH", "NG", "ZA", "GB", "OTHER"]);
-const COUNTRY_CURRENCY = Object.freeze({ KE: "KES", TZ: "TZS", UG: "UGX", GH: "GHS", NG: "NGN", ZA: "ZAR", GB: "GBP", OTHER: "USD" });
-const CURRENCY_DECIMALS = Object.freeze({ KES: 0, TZS: 0, UGX: 0, GHS: 2, NGN: 0, ZAR: 2, GBP: 2, USD: 2 });
+const SUPPORTED_COUNTRIES = Object.freeze(["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "SN", "CI", "BJ", "CG", "GN", "ZM", "CM", "SL", "CD", "GA", "RW", "OTHER"]);
+const INTERNATIONAL_COUNTRIES = Object.freeze(SUPPORTED_COUNTRIES.filter(code => !["KE", "TZ", "UG"].includes(code)));
+const COUNTRY_CURRENCY = Object.freeze({ KE: "KES", TZ: "TZS", UG: "UGX", GH: "GHS", NG: "NGN", ZA: "ZAR", GB: "GBP", SN: "XOF", CI: "XOF", BJ: "XOF", CG: "XAF", GN: "GNF", ZM: "ZMW", CM: "XAF", SL: "SLE", CD: "CDF", GA: "XAF", RW: "RWF", OTHER: "USD" });
+const CURRENCY_DECIMALS = Object.freeze({ KES: 0, TZS: 0, UGX: 0, GHS: 2, NGN: 0, ZAR: 2, GBP: 2, XOF: 0, XAF: 0, GNF: 0, ZMW: 2, SLE: 2, CDF: 0, RWF: 0, USD: 2 });
 // Indicative 7 Dec 2026 mid-market rates used only to migrate the old USD-denominated
 // Ghana/Nigeria/South Africa/UK price table once. Admins can then set their own prices.
 const LEGACY_USD_TO_LOCAL = Object.freeze({ GH: 11.9066, NG: 1363.6421, ZA: 17.4267, GB: 0.772405 });
@@ -36,6 +36,17 @@ const DEFAULT_VIP_PRICES = Object.freeze({
   NG: Object.freeze({ daily: 4100, weekly: 20500, monthly: 47750 }),
   ZA: Object.freeze({ daily: 52.28, weekly: 261.40, monthly: 609.93 }),
   GB: Object.freeze({ daily: 2.32, weekly: 11.59, monthly: 27.03 }),
+  SN: Object.freeze({ daily: 1820, weekly: 9100, monthly: 21200 }),
+  CI: Object.freeze({ daily: 1820, weekly: 9100, monthly: 21200 }),
+  BJ: Object.freeze({ daily: 1820, weekly: 9100, monthly: 21200 }),
+  CG: Object.freeze({ daily: 1820, weekly: 9090, monthly: 21200 }),
+  GN: Object.freeze({ daily: 26500, weekly: 132600, monthly: 309400 }),
+  ZM: Object.freeze({ daily: 63.54, weekly: 317.7, monthly: 741.3 }),
+  CM: Object.freeze({ daily: 1820, weekly: 9090, monthly: 21200 }),
+  SL: Object.freeze({ daily: 69.72, weekly: 348.6, monthly: 813.4 }),
+  CD: Object.freeze({ daily: 6780, weekly: 33900, monthly: 79100 }),
+  GA: Object.freeze({ daily: 1820, weekly: 9090, monthly: 21200 }),
+  RW: Object.freeze({ daily: 4430, weekly: 22200, monthly: 51700 }),
   OTHER: Object.freeze({ daily: 3, weekly: 15, monthly: 35 })
 });
 const PACKAGE_DAYS = Object.freeze({ daily: 1, weekly: 7, monthly: 30 });
@@ -101,7 +112,7 @@ const apiLimiter = rateLimit({
 const userSchema = new mongoose.Schema({
   email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
   phoneNumber: { type: String, trim: true, maxlength: 30, default: "" },
-  country: { type: String, enum: ["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "OTHER"], default: "KE", index: true },
+  country: { type: String, enum: ["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "SN", "CI", "BJ", "CG", "GN", "ZM", "CM", "SL", "CD", "GA", "RW", "OTHER"], default: "KE", index: true },
   mobileMoneyProvider: { type: String, default: "" },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["user", "admin"], default: "user", index: true },
@@ -163,8 +174,8 @@ const paymentSchema = new mongoose.Schema({
   package: { type: String, enum: ["daily", "weekly", "monthly"], required: true },
   amount: { type: Number, required: true, min: 1 },
   phone: { type: String, default: "" },
-  country: { type: String, enum: ["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "OTHER"], default: "KE", index: true },
-  currency: { type: String, enum: ["KES", "TZS", "UGX", "GHS", "NGN", "ZAR", "GBP", "USD"], default: "KES" },
+  country: { type: String, enum: ["KE", "GH", "NG", "ZA", "TZ", "UG", "GB", "SN", "CI", "BJ", "CG", "GN", "ZM", "CM", "SL", "CD", "GA", "RW", "OTHER"], default: "KE", index: true },
+  currency: { type: String, enum: ["KES", "TZS", "UGX", "GHS", "NGN", "ZAR", "GBP", "XOF", "XAF", "GNF", "ZMW", "SLE", "CDF", "RWF", "USD"], default: "KES" },
   provider: { type: String, default: "kenya_mpesa" },
   providerCode: { type: String, default: null },
   globalReference: { type: String, default: null },
@@ -1017,7 +1028,7 @@ app.post("/api/payments/international/manual", requireAuth, csrfCheck, async (re
   try {
     if (req.user.role === "admin") return res.status(400).json({ success: false, message: "Admin accounts do not need VIP payments." });
     const internationalCountry = String(req.user.country || "").toUpperCase();
-    if (!INTERNATIONAL_COUNTRIES.includes(internationalCountry)) return res.status(403).json({ success: false, message: "This manual checkout is for Ghana, Nigeria, South Africa, United Kingdom and other international accounts." });
+    if (!INTERNATIONAL_COUNTRIES.includes(internationalCountry)) return res.status(403).json({ success: false, message: "This manual checkout is for countries without an enabled local mobile-money gateway." });
     const method = String(req.body.method || "").toLowerCase();
     if (!["skrill", "eversend", "binance"].includes(method)) return res.status(400).json({ success: false, message: "Choose Skrill, Eversend or Binance Pay." });
     const packageKey = String(req.user.selectedPackage || "").toLowerCase();
