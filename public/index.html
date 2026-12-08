@@ -2091,6 +2091,95 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 }
 </style>
 
+
+<style id="bankertips-vip-header-final-override">
+/* Final cascade fix: keep the VIP header treatment above all responsive overrides. */
+#premiumPanel .section-head,
+#vipHistoryPanel .section-head {
+  position:relative !important; isolation:isolate !important;
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  gap:14px !important; padding:17px 19px !important; margin:0 0 16px !important;
+  border:1px solid rgba(205,166,83,.78) !important; border-radius:17px !important;
+  background:linear-gradient(112deg,#071f3c 0%,#0a3d63 58%,#075b83 100%) !important;
+  box-shadow:0 9px 24px rgba(5,37,65,.18), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  overflow:hidden !important;
+}
+#premiumPanel .section-head:before,
+#vipHistoryPanel .section-head:before {
+  content:"" !important; position:absolute !important; inset:0 !important; z-index:-1 !important;
+  pointer-events:none !important;
+  background:radial-gradient(circle at 92% 8%,rgba(247,201,103,.25),transparent 32%),
+             linear-gradient(105deg,transparent 52%,rgba(255,255,255,.07)) !important;
+}
+#premiumPanel .section-head h2,
+#vipHistoryPanel .section-head h2 {
+  color:#fff !important; font-weight:900 !important; letter-spacing:-.025em !important;
+  text-shadow:0 2px 8px rgba(0,0,0,.2) !important;
+}
+#premiumPanel .section-head h2 i,
+#vipHistoryPanel .section-head h2 i { color:#f4cc76 !important; }
+#premiumPanel .section-head p,
+#vipHistoryPanel .section-head p { color:#d8e9f5 !important; }
+#premiumPanel .section-head .tip-date-control label { color:#f5d99a !important; }
+#premiumPanel .section-head .tip-date-control input {
+  border:1px solid rgba(244,211,143,.8) !important; border-radius:10px !important;
+  background:#fff !important; color:#153a56 !important; font-weight:800 !important;
+}
+#vipHistoryPanel .section-head .btn {
+  border:1px solid #e8c777 !important; color:#153a56 !important;
+  background:linear-gradient(135deg,#fff0c7,#dfb653) !important; font-weight:900 !important;
+}
+/* Each dated VIP history group: strong navy title bar and gold date/count details. */
+#vipHistoryPanel .history-day-card {
+  border:1px solid rgba(205,166,83,.68) !important;
+  border-radius:16px !important; overflow:hidden !important;
+  box-shadow:0 8px 22px rgba(8,48,76,.09) !important;
+}
+#vipHistoryPanel .history-day-heading {
+  position:relative !important; isolation:isolate !important;
+  background:linear-gradient(112deg,#071f3c 0%,#0a3d63 58%,#075b83 100%) !important;
+  border-bottom:2px solid #d2aa59 !important;
+}
+#vipHistoryPanel .history-day-icon {
+  background:linear-gradient(145deg,#fff0c7,#dcb45e) !important;
+  color:#123957 !important; border:1px solid #f0d28d !important;
+}
+#vipHistoryPanel .history-day-title h3 { color:#fff !important; font-weight:900 !important; }
+#vipHistoryPanel .history-day-title p { color:#d8e9f5 !important; }
+#vipHistoryPanel .history-count {
+  color:#ffedc1 !important; background:rgba(255,255,255,.1) !important;
+  border:1px solid rgba(244,211,143,.55) !important;
+}
+#vipHistoryPanel .history-day-badge {
+  color:#173a55 !important; background:linear-gradient(145deg,#fff0c7,#dcb45e) !important;
+  border:1px solid #f0d28d !important; font-weight:950 !important;
+}
+#vipHistoryPanel .history-day-rule { background:linear-gradient(90deg,#a87827,#f4d78e,#c99b43) !important; }
+/* Desktop column labels use the same VIP palette. */
+#premiumPanel .tips-table thead th,
+#vipHistoryPanel .history-table thead th {
+  background:linear-gradient(180deg,#16496d 0%,#082b49 100%) !important;
+  color:#ffedc1 !important; border:0 !important; border-bottom:2px solid #d0a653 !important;
+  font-weight:900 !important; letter-spacing:.075em !important; text-transform:uppercase !important;
+  text-align:center !important;
+}
+@media(max-width:700px) {
+  #premiumPanel .section-head,
+  #vipHistoryPanel .section-head { align-items:flex-start !important; flex-wrap:wrap !important; padding:14px !important; gap:10px !important; }
+  #premiumPanel .section-head h2,
+  #vipHistoryPanel .section-head h2 { font-size:1.08rem !important; }
+  #premiumPanel .section-head p,
+  #vipHistoryPanel .section-head p { font-size:.76rem !important; }
+  #premiumPanel .section-head .tip-date-control { width:100% !important; }
+  #vipHistoryPanel .history-day-heading { padding:12px 13px !important; }
+}
+[data-theme="dark"] #premiumPanel .section-head,
+[data-theme="dark"] #vipHistoryPanel .section-head,
+[data-theme="dark"] #vipHistoryPanel .history-day-heading {
+  background:linear-gradient(112deg,#061a30 0%,#0a304b 58%,#104565 100%) !important;
+}
+</style>
+
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
