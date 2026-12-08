@@ -2091,95 +2091,6 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 }
 </style>
 
-
-<style id="bankertips-vip-header-final-override">
-/* Final cascade fix: keep the VIP header treatment above all responsive overrides. */
-#premiumPanel .section-head,
-#vipHistoryPanel .section-head {
-  position:relative !important; isolation:isolate !important;
-  display:flex !important; align-items:center !important; justify-content:space-between !important;
-  gap:14px !important; padding:17px 19px !important; margin:0 0 16px !important;
-  border:1px solid rgba(205,166,83,.78) !important; border-radius:17px !important;
-  background:linear-gradient(112deg,#071f3c 0%,#0a3d63 58%,#075b83 100%) !important;
-  box-shadow:0 9px 24px rgba(5,37,65,.18), inset 0 1px 0 rgba(255,255,255,.16) !important;
-  overflow:hidden !important;
-}
-#premiumPanel .section-head:before,
-#vipHistoryPanel .section-head:before {
-  content:"" !important; position:absolute !important; inset:0 !important; z-index:-1 !important;
-  pointer-events:none !important;
-  background:radial-gradient(circle at 92% 8%,rgba(247,201,103,.25),transparent 32%),
-             linear-gradient(105deg,transparent 52%,rgba(255,255,255,.07)) !important;
-}
-#premiumPanel .section-head h2,
-#vipHistoryPanel .section-head h2 {
-  color:#fff !important; font-weight:900 !important; letter-spacing:-.025em !important;
-  text-shadow:0 2px 8px rgba(0,0,0,.2) !important;
-}
-#premiumPanel .section-head h2 i,
-#vipHistoryPanel .section-head h2 i { color:#f4cc76 !important; }
-#premiumPanel .section-head p,
-#vipHistoryPanel .section-head p { color:#d8e9f5 !important; }
-#premiumPanel .section-head .tip-date-control label { color:#f5d99a !important; }
-#premiumPanel .section-head .tip-date-control input {
-  border:1px solid rgba(244,211,143,.8) !important; border-radius:10px !important;
-  background:#fff !important; color:#153a56 !important; font-weight:800 !important;
-}
-#vipHistoryPanel .section-head .btn {
-  border:1px solid #e8c777 !important; color:#153a56 !important;
-  background:linear-gradient(135deg,#fff0c7,#dfb653) !important; font-weight:900 !important;
-}
-/* Each dated VIP history group: strong navy title bar and gold date/count details. */
-#vipHistoryPanel .history-day-card {
-  border:1px solid rgba(205,166,83,.68) !important;
-  border-radius:16px !important; overflow:hidden !important;
-  box-shadow:0 8px 22px rgba(8,48,76,.09) !important;
-}
-#vipHistoryPanel .history-day-heading {
-  position:relative !important; isolation:isolate !important;
-  background:linear-gradient(112deg,#071f3c 0%,#0a3d63 58%,#075b83 100%) !important;
-  border-bottom:2px solid #d2aa59 !important;
-}
-#vipHistoryPanel .history-day-icon {
-  background:linear-gradient(145deg,#fff0c7,#dcb45e) !important;
-  color:#123957 !important; border:1px solid #f0d28d !important;
-}
-#vipHistoryPanel .history-day-title h3 { color:#fff !important; font-weight:900 !important; }
-#vipHistoryPanel .history-day-title p { color:#d8e9f5 !important; }
-#vipHistoryPanel .history-count {
-  color:#ffedc1 !important; background:rgba(255,255,255,.1) !important;
-  border:1px solid rgba(244,211,143,.55) !important;
-}
-#vipHistoryPanel .history-day-badge {
-  color:#173a55 !important; background:linear-gradient(145deg,#fff0c7,#dcb45e) !important;
-  border:1px solid #f0d28d !important; font-weight:950 !important;
-}
-#vipHistoryPanel .history-day-rule { background:linear-gradient(90deg,#a87827,#f4d78e,#c99b43) !important; }
-/* Desktop column labels use the same VIP palette. */
-#premiumPanel .tips-table thead th,
-#vipHistoryPanel .history-table thead th {
-  background:linear-gradient(180deg,#16496d 0%,#082b49 100%) !important;
-  color:#ffedc1 !important; border:0 !important; border-bottom:2px solid #d0a653 !important;
-  font-weight:900 !important; letter-spacing:.075em !important; text-transform:uppercase !important;
-  text-align:center !important;
-}
-@media(max-width:700px) {
-  #premiumPanel .section-head,
-  #vipHistoryPanel .section-head { align-items:flex-start !important; flex-wrap:wrap !important; padding:14px !important; gap:10px !important; }
-  #premiumPanel .section-head h2,
-  #vipHistoryPanel .section-head h2 { font-size:1.08rem !important; }
-  #premiumPanel .section-head p,
-  #vipHistoryPanel .section-head p { font-size:.76rem !important; }
-  #premiumPanel .section-head .tip-date-control { width:100% !important; }
-  #vipHistoryPanel .history-day-heading { padding:12px 13px !important; }
-}
-[data-theme="dark"] #premiumPanel .section-head,
-[data-theme="dark"] #vipHistoryPanel .section-head,
-[data-theme="dark"] #vipHistoryPanel .history-day-heading {
-  background:linear-gradient(112deg,#061a30 0%,#0a304b 58%,#104565 100%) !important;
-}
-</style>
-
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
@@ -2319,7 +2230,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 
  <section class="panel" id="premiumPanel">
   <div class="section-head"><div><h2><i class="fa-solid fa-crown" style="color:var(--blue)"></i> VIP Premium Tips</h2><p id="vipSubheading">Checking membership access…</p></div><div class="tip-date-control"><label for="vipTipDate">Match date</label><input type="date" id="vipTipDate" class="tip-date-picker" aria-label="Choose VIP tips date"></div></div>
-  <div class="card"><div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Tip</th><th>Odds</th><th>Result</th></tr></thead><tbody id="premiumRows"><tr><td colspan="5">Verifying access…</td></tr></tbody></table></div><div class="history-separator vip-history-separator premium-bottom-crown" role="separator" aria-label="End of VIP Premium tips"><span></span><i class="fa-solid fa-crown" aria-hidden="true"></i><span></span></div><div class="notice" id="premiumNotice">VIP selections appear here after your membership is approved.</div></div><div class="form-actions vip-history-actions"><button class="btn" type="button" id="copyVipTicket"><i class="fa-solid fa-copy"></i> Copy VIP Ticket</button><button class="btn secondary" type="button" id="vipHistoryButton"><i class="fa-solid fa-clock-rotate-left"></i> VIP Tips History</button><button class="btn ghost" type="button" data-panel="freePanel"><i class="fa-solid fa-house"></i> Home / Free Tips</button></div>
+  <div class="card vip-premium-card"><div class="vip-table-heading"><span class="vip-table-crown" aria-hidden="true"><i class="fa-solid fa-crown"></i></span><div class="vip-table-heading-copy"><h3>Today’s VIP Premium Tips</h3><p>Exclusive premium selections</p></div><span class="vip-table-tag">VIP</span></div><div class="table-scroll"><table class="tips-table"><thead><tr><th>Kick-off</th><th>Match</th><th>Tip</th><th>Odds</th><th>Result</th></tr></thead><tbody id="premiumRows"><tr><td colspan="5">Verifying access…</td></tr></tbody></table></div><div class="history-separator vip-history-separator premium-bottom-crown" role="separator" aria-label="End of VIP Premium tips"><span></span><i class="fa-solid fa-crown" aria-hidden="true"></i><span></span></div><div class="notice" id="premiumNotice">VIP selections appear here after your membership is approved.</div></div><div class="form-actions vip-history-actions"><button class="btn" type="button" id="copyVipTicket"><i class="fa-solid fa-copy"></i> Copy VIP Ticket</button><button class="btn secondary" type="button" id="vipHistoryButton"><i class="fa-solid fa-clock-rotate-left"></i> VIP Tips History</button><button class="btn ghost" type="button" data-panel="freePanel"><i class="fa-solid fa-house"></i> Home / Free Tips</button></div>
  </section>
 
  <section class="panel" id="twoPlusPanel">
@@ -2854,8 +2765,8 @@ async function loadVipHistory() {
         <td>${safeStatus(t.status)}</td>
       </tr>`).join('');
       return `<section class="history-day-card" aria-labelledby="history-day-${index}">
-        <div class="history-day-heading">
-          <span class="history-day-icon"><i class="fa-solid fa-calendar-day"></i></span>
+        <div class="history-day-heading vip-history-heading">
+          <span class="history-day-icon vip-history-crown" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
           <div class="history-day-title">
             <h3 id="history-day-${index}">${escapeHTML(heading)}</h3>
             <p><span>${escapeHTML(displayDate)}</span><span class="history-count">${dayTips.length} ${dayTips.length === 1 ? 'match' : 'matches'}</span></p>
@@ -3428,106 +3339,6 @@ function downloadMembershipPdf() {
   #vipHistoryPanel .history-table tbody td:nth-child(5){grid-column:2;grid-row:2 / span 2;justify-self:end;align-self:center;}
 }
 [data-theme="dark"] #vipHistoryPanel .history-day-card{border-color:var(--line);}
-</style>
-
-
-<style id="bankertips-vip-table-header-premium-redesign">
-/* VIP header-only refinement: today's premium table + every dated history table. */
-#premiumPanel > .section-head,
-#vipHistoryPanel > .section-head{
-  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;
-  gap:16px;margin:0 0 16px;padding:17px 19px;overflow:hidden;
-  border:1px solid rgba(197,157,76,.48);border-radius:18px;
-  background:linear-gradient(112deg,#082944 0%,#0b4168 58%,#12577e 100%);
-  box-shadow:0 10px 25px rgba(7,42,69,.13);
-}
-#premiumPanel > .section-head:before,
-#vipHistoryPanel > .section-head:before{
-  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 92% 5%,rgba(245,190,82,.20),transparent 34%),
-             linear-gradient(105deg,transparent 55%,rgba(255,255,255,.055));
-}
-#premiumPanel > .section-head h2,
-#vipHistoryPanel > .section-head h2{
-  display:flex;align-items:center;gap:10px;margin:0;color:#fff!important;
-  font-size:clamp(1.08rem,2.5vw,1.42rem);font-weight:900;letter-spacing:-.025em;
-}
-#premiumPanel > .section-head h2 i,
-#vipHistoryPanel > .section-head h2 i{color:#f4c96b!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))}
-#premiumPanel > .section-head p,
-#vipHistoryPanel > .section-head p{margin:5px 0 0;color:#d2e5f3!important;font-size:.82rem;line-height:1.5}
-#premiumPanel > .section-head .tip-date-control{position:relative;z-index:1;flex:0 0 auto}
-#premiumPanel > .section-head .tip-date-control label{display:block;margin:0 0 5px;color:#f3d58e;font-size:.68rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
-#premiumPanel > .section-head .tip-date-control input{
-  min-height:40px;padding:8px 11px;border:1px solid rgba(239,204,126,.55);border-radius:11px;
-  background:rgba(255,255,255,.96);color:#153a56;font-size:.82rem;font-weight:800;
-  box-shadow:0 3px 10px rgba(0,0,0,.09)
-}
-#vipHistoryPanel > .section-head .btn{border:1px solid rgba(239,204,126,.55);background:linear-gradient(135deg,#f8e2a8,#e9bd5e);color:#173a55;font-weight:900;box-shadow:0 5px 13px rgba(0,0,0,.12)}
-#premiumPanel .card:has(>#premiumRows),#premiumPanel .card:has(#premiumRows){border-color:#d9c18b}
-#premiumPanel .tips-table thead th{
-  background:linear-gradient(180deg,#123f60 0%,#082b49 100%)!important;color:#f8e8bd!important;
-  border:0!important;border-bottom:2px solid #cda653!important;
-  font-size:.7rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;
-  padding:15px 12px;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.2)
-}
-#premiumPanel .tips-table thead th:first-child{border-top-left-radius:12px}
-#premiumPanel .tips-table thead th:last-child{border-top-right-radius:12px}
-/* Each VIP history date group gets the same navy-and-gold title treatment. */
-#vipHistoryPanel .history-day-card{border:1px solid rgba(197,157,76,.48);box-shadow:0 8px 22px rgba(14,53,82,.075)}
-#vipHistoryPanel .history-day-heading{
-  position:relative;isolation:isolate;gap:13px;padding:15px 17px;
-  background:linear-gradient(112deg,#082944 0%,#0b4168 58%,#12577e 100%)!important;
-}
-#vipHistoryPanel .history-day-heading:after{
-  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 95% 0%,rgba(245,190,82,.18),transparent 34%);
-}
-#vipHistoryPanel .history-day-icon{
-  width:43px;height:43px;flex-basis:43px;border:1px solid rgba(244,201,107,.55);
-  border-radius:13px;background:linear-gradient(145deg,#f7e4b5,#d9ad53)!important;
-  color:#173b58!important;box-shadow:0 4px 12px rgba(0,0,0,.13);font-size:1.05rem
-}
-#vipHistoryPanel .history-day-title h3{color:#fff!important;font-size:1.02rem;font-weight:900;letter-spacing:-.02em}
-#vipHistoryPanel .history-day-title p{color:#d5e7f4!important;font-size:.77rem}
-#vipHistoryPanel .history-count{
-  border:1px solid rgba(239,204,126,.5);background:rgba(255,255,255,.10)!important;
-  color:#f8e4b2!important;border-radius:99px;padding:4px 10px;font-weight:800
-}
-#vipHistoryPanel .history-day-badge{
-  min-width:36px;height:36px;border:1px solid rgba(239,204,126,.55);border-radius:11px;
-  background:linear-gradient(145deg,#f8e4b2,#d9ad53)!important;color:#173a55!important;
-  font-weight:950;box-shadow:0 4px 12px rgba(0,0,0,.12)
-}
-#vipHistoryPanel .history-day-rule{height:3px;background:linear-gradient(90deg,#a87827 0%,#f4d78e 42%,#c99b43 72%,#f8eac7 100%)!important}
-#vipHistoryPanel .history-table thead th{
-  background:linear-gradient(180deg,#123f60 0%,#082b49 100%)!important;color:#f8e8bd!important;
-  border:0!important;border-bottom:2px solid #cda653!important;
-  font-size:.68rem;font-weight:900;letter-spacing:.075em;text-transform:uppercase;text-align:center
-}
-[data-theme="dark"] #premiumPanel > .section-head,
-[data-theme="dark"] #vipHistoryPanel > .section-head,
-[data-theme="dark"] #vipHistoryPanel .history-day-heading{box-shadow:0 10px 26px rgba(0,0,0,.22)}
-[data-theme="dark"] #premiumPanel .tips-table thead th,
-[data-theme="dark"] #vipHistoryPanel .history-table thead th{background:linear-gradient(180deg,#173d57,#0b263b)!important;color:#f5dda4!important;border-bottom-color:#987638!important}
-@media(max-width:700px){
-  #premiumPanel > .section-head,#vipHistoryPanel > .section-head{align-items:flex-start;flex-wrap:wrap;gap:11px;padding:14px 14px;border-radius:15px}
-  #premiumPanel > .section-head h2,#vipHistoryPanel > .section-head h2{font-size:1.08rem}
-  #premiumPanel > .section-head p,#vipHistoryPanel > .section-head p{font-size:.76rem}
-  #premiumPanel > .section-head .tip-date-control{width:100%;display:flex;align-items:center;gap:9px}
-  #premiumPanel > .section-head .tip-date-control label{margin:0;white-space:nowrap}
-  #premiumPanel > .section-head .tip-date-control input{margin-left:auto;max-width:58%;min-width:0}
-  #vipHistoryPanel > .section-head .btn{min-height:38px;padding:8px 11px;font-size:.78rem}
-  #vipHistoryPanel .history-day-heading{padding:12px 13px;gap:10px}
-  #vipHistoryPanel .history-day-icon{width:38px;height:38px;flex-basis:38px}
-  #vipHistoryPanel .history-day-title h3{font-size:.94rem}
-  #vipHistoryPanel .history-day-title p{font-size:.72rem;gap:6px}
-  #vipHistoryPanel .history-day-badge{min-width:32px;height:32px}
-}
-@media(max-width:380px){
-  #premiumPanel > .section-head .tip-date-control{align-items:flex-start;flex-direction:column;gap:5px}
-  #premiumPanel > .section-head .tip-date-control input{margin-left:0;max-width:100%;width:100%}
-}
 </style>
 </head><body>
 <a class="skip-link" href="#mainContent">Skip to main content</a><div class="brand">BANKER TIPS</div><h1>Membership Approval Register</h1><div class="meta">Generated ${esc(new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}))} EAT · Subscribers listed newest first</div><table><thead><tr><th>#</th><th>Email</th><th>Phone</th><th>Package</th><th>Payment date &amp; time</th><th>Status</th><th>Membership expiry</th></tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')}</tbody></table><div class="foot">Payment times are shown only where a payment timestamp is available in the membership data. All displayed times use East Africa Time (EAT).</div><script>window.onload=()=>{window.print();};<\/script>
@@ -5753,5 +5564,89 @@ header,.site-header,.topbar,.main-header{
   .tips-table tbody tr{grid-template-columns:minmax(0,1fr) 66px;gap:4px 7px;padding:11px 10px}
   .tips-table .odds,.tips-table .status{padding:5px 7px;font-size:.72rem}
 }
+
+
+
+/* VIP header refresh: soft blue in light mode, coordinated deep blue in dark mode.
+   Scoped to current VIP tips and VIP history only; match rows remain untouched. */
+#premiumPanel .vip-premium-card{overflow:hidden;border-color:#cfe5f5}
+#premiumPanel .vip-table-heading,
+#vipHistoryPanel .vip-history-heading{
+  display:flex;align-items:center;gap:13px;min-width:0;
+  padding:15px 17px;
+  background:linear-gradient(112deg,#e4f3ff 0%,#edf8ff 54%,#f8fcff 100%);
+  border-bottom:1px solid #c9e4f5;
+}
+#premiumPanel .vip-table-crown,
+#vipHistoryPanel .vip-history-crown{
+  width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;
+  border:1px solid #e5c66f;border-radius:13px;
+  background:linear-gradient(145deg,#fff9e8,#f8e6ad);
+  color:#a87919;font-size:1.12rem;
+  box-shadow:0 3px 9px rgba(157,119,34,.10);
+}
+#premiumPanel .vip-table-heading-copy{min-width:0;flex:1}
+#premiumPanel .vip-table-heading h3{
+  margin:0;color:#174b70;font-size:1.02rem;font-weight:900;
+  letter-spacing:-.025em;line-height:1.25;
+}
+#premiumPanel .vip-table-heading p{
+  margin:4px 0 0;color:#5c7d98;font-size:.78rem;font-weight:650;line-height:1.35;
+}
+#premiumPanel .vip-table-tag{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-width:43px;padding:7px 10px;border:1px solid #e5cd89;border-radius:11px;
+  background:#fff9e8;color:#946b18;font-size:.75rem;font-weight:950;letter-spacing:.06em;
+}
+#vipHistoryPanel .vip-history-heading{border-bottom:1px solid #c9e4f5}
+#vipHistoryPanel .vip-history-heading .history-day-icon{
+  background:linear-gradient(145deg,#fff9e8,#f8e6ad)!important;
+  border:1px solid #e5c66f;color:#a87919!important;
+  box-shadow:0 3px 9px rgba(157,119,34,.10);
+}
+#vipHistoryPanel .vip-history-heading .history-day-title h3{color:#174b70}
+#vipHistoryPanel .vip-history-heading .history-day-title p{color:#5c7d98}
+#vipHistoryPanel .vip-history-heading .history-count,
+#vipHistoryPanel .vip-history-heading .history-day-badge{
+  background:#fff;color:#245c80;border:1px solid #c9e4f5;
+}
+#vipHistoryPanel .vip-history-heading .history-day-badge{border-radius:11px;min-width:36px;height:36px}
+#vipHistoryPanel .vip-history-heading .history-day-rule{background:linear-gradient(90deg,#2496cf,#9bdcff 48%,#e8f6ff)}
+@media(max-width:700px){
+  #premiumPanel .vip-table-heading,
+  #vipHistoryPanel .vip-history-heading{padding:13px 12px;gap:10px}
+  #premiumPanel .vip-table-crown,
+  #vipHistoryPanel .vip-history-crown{width:39px;height:39px;flex-basis:39px;border-radius:11px;font-size:1rem}
+  #premiumPanel .vip-table-heading h3,
+  #vipHistoryPanel .vip-history-heading .history-day-title h3{font-size:.94rem}
+  #premiumPanel .vip-table-heading p,
+  #vipHistoryPanel .vip-history-heading .history-day-title p{font-size:.73rem;gap:7px}
+  #premiumPanel .vip-table-tag{min-width:38px;padding:6px 8px;font-size:.68rem}
+}
+[data-theme="dark"] #premiumPanel .vip-premium-card{border-color:#294b64}
+[data-theme="dark"] #premiumPanel .vip-table-heading,
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading{
+  background:linear-gradient(112deg,#142f45 0%,#173b55 56%,#142b40 100%);
+  border-color:#31566f;
+}
+[data-theme="dark"] #premiumPanel .vip-table-crown,
+[data-theme="dark"] #vipHistoryPanel .vip-history-crown,
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading .history-day-icon{
+  background:linear-gradient(145deg,#3c351f,#51421e)!important;
+  border-color:#8b7137;color:#f3d47f!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+[data-theme="dark"] #premiumPanel .vip-table-heading h3,
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading .history-day-title h3{color:#e5f4ff}
+[data-theme="dark"] #premiumPanel .vip-table-heading p,
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading .history-day-title p{color:#a9c8de}
+[data-theme="dark"] #premiumPanel .vip-table-tag{
+  background:#3a321d;border-color:#806a32;color:#f2d27a;
+}
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading .history-count,
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading .history-day-badge{
+  background:#183b54;color:#c9eaff;border-color:#315b76;
+}
+[data-theme="dark"] #vipHistoryPanel .vip-history-heading .history-day-rule{background:linear-gradient(90deg,#278fc0,#315e79)}
 
 </style>
