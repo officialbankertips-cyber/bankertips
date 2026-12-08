@@ -2384,7 +2384,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
    <div class="card"><div class="pad"><div class="field"><label for="adminTipSearch">Search tips</label><input id="adminTipSearch" type="search" placeholder="Search by match, category or date"></div></div><div class="table-scroll"><table><thead><tr><th>Date / Match</th><th>Category</th><th>Result</th><th>Action</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">Load tips after admin authentication.</td></tr></tbody></table></div><div class="notice" id="adminNotice">Changes are available to authorized administrators only.</div></div>
   </div>
   <section class="section" id="adminWebsiteAnalyticsSection">
-   <div class="section-head"><div><h2><i class="fa-solid fa-chart-line"></i> Website Analytics</h2><p>Private traffic statistics. Administrator visits are excluded from tracking.</p></div><button class="btn secondary small" type="button" id="visitorAnalyticsReload"><i class="fa-solid fa-rotate"></i> Refresh analytics</button></div>
+   <div class="section-head"><div><h2><i class="fa-solid fa-chart-line"></i> Website Analytics</h2><p>Private traffic statistics. Administrator visits are excluded from tracking.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="analyticsPeriod" aria-label="Analytics period" class="form-control" style="min-width:120px"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn secondary small" type="button" id="analyticsExportCsv"><i class="fa-solid fa-file-csv"></i> Export CSV</button><button class="btn secondary small" type="button" id="visitorAnalyticsReload"><i class="fa-solid fa-rotate"></i> Refresh</button></div></div>
    <div class="section-head" style="margin-top:18px"><div><h3><i class="fa-solid fa-mobile-screen-button"></i> Web App Downloads</h3><p>Unique browsers that tapped Download and installations confirmed by the browser.</p></div></div>
    <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
     <div class="summary-tile"><strong id="appDownloadUsers">—</strong><span>Download attempts</span></div>
@@ -2405,7 +2405,8 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
     <div class="summary-tile"><strong id="visitorToday">—</strong><span>Today's unique visitors</span></div>
     <div class="summary-tile"><strong id="visitorOnlineNow">—</strong><span>Online now · last 5 min</span></div>
    </div>
-   <div class="card admin-members" style="margin-bottom:16px"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">Daily traffic</h3><p>Unique visitors and page views over the last 30 days.</p></div><span class="admin-ad-status active">Last 30 days</span></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Unique visitors</th><th>Page views</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="3">Load analytics from your administrator account.</td></tr></tbody></table></div></div>
+   <div class="card admin-members" style="margin-bottom:16px"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">Daily traffic</h3><p id="visitorPeriodCaption">Unique visitors and page views over the last 30 days.</p></div><span class="admin-ad-status active" id="visitorPeriodBadge">Last 30 days</span></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Unique visitors</th><th>Page views</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="3">Load analytics from your administrator account.</td></tr></tbody></table></div></div>
+   <div class="card admin-members" style="margin-bottom:16px"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">App installation activity</h3><p>Download attempts compared with browser-confirmed installs by day.</p></div></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Download attempts</th><th>Confirmed installs</th></tr></thead><tbody id="appInstallDailyRows"><tr><td colspan="3">Load analytics from your administrator account.</td></tr></tbody></table></div></div>
    <div class="card admin-members"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">Most visited pages</h3><p>Top pages by recorded page views over the last 30 days.</p></div></div><div class="table-scroll"><table><thead><tr><th>Page</th><th>Page views</th></tr></thead><tbody id="visitorTopPagesRows"><tr><td colspan="2">No page data loaded.</td></tr></tbody></table></div><div class="notice" id="visitorAnalyticsNotice">Unique visitors use a random first-party browser identifier. No raw IP addresses are stored.</div></div>
   </section>
   <div class="section business-overview-section">
@@ -3764,38 +3765,69 @@ if($('vipTipDate')) $('vipTipDate').value=todayISO();
 function renderUserProfile(){const u=currentUser||{};const email=String(u.email||u.emailAddress||'').trim();const name=String(u.name||u.fullName||u.displayName||'').trim()||(email?email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):'Your Profile');const pkg=({daily:'Daily VIP',weekly:'Weekly VIP',monthly:'Monthly VIP'})[String(u.selectedPackage||u.package||'').toLowerCase()]||'No active plan';const active=u.isActivated===true||String(u.membershipStatus||'').toLowerCase()==='active';const expiry=u.vipExpiresAt?new Date(u.vipExpiresAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not set';const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'BT';const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};set('profileAvatar',initials);set('profileTitle',name);set('profileEmail',email||'Sign in to view your account details');set('profileEmailDetail',email||'—');set('profilePlan',active?pkg:(u.selectedPackage?pkg+' · Pending':'No active plan'));set('profileExpiry',expiry);const status=$('profileStatus');if(status){status.classList.toggle('is-active',active);status.innerHTML='<span class="status-dot"></span> '+(currentUser?(active?'Active':String(u.membershipStatus||'Pending').replace(/_/g,' ')):'Guest');}}
 async function loadCustomerPayments(){const body=$('customerPaymentsRows');if(!body||!currentUser){if(body)body.innerHTML='<tr><td colspan="5">Sign in to view your payment history.</td></tr>';return;}try{const d=await api('/api/payments/history');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'—')}</td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference||'—')}</td></tr>`).join(''):'<tr><td colspan="5">No payment history yet.</td></tr>';$('customerPaymentsNotice').textContent='Keep your M-Pesa receipt for your records.';}catch(e){$('customerPaymentsNotice').textContent=e.message||'Could not load payment history.';}}
 function checkExpiryReminder(){try{if(!currentUser?.vipExpiresAt||!('Notification'in window)||Notification.permission!=='granted')return;const expiry=new Date(currentUser.vipExpiresAt);const remaining=expiry-Date.now();if(remaining>0&&remaining<=3*86400000){const key='bt-expiry-reminder-'+currentUser.id+'-'+expiry.toISOString().slice(0,10);if(!sessionStorage.getItem(key)){new Notification('Banker Tips VIP expiry reminder',{body:'Your VIP membership expires '+expiry.toLocaleDateString()+'. Review your subscription to avoid interruption.'});sessionStorage.setItem(key,'1');}}}catch(e){console.debug('Expiry reminder unavailable',e);}}
-async function loadVisitorAnalytics(){
-  const notice=$('visitorAnalyticsNotice');
+let analyticsPeriodDays=30;
+let analyticsExportCache={visitors:null,app:null};
+const analyticsNumber=v=>Number(v||0).toLocaleString();
+async function loadAppInstallAnalytics(days){
+  const appNotice=$('appInstallAnalyticsNotice');
   try{
-    const [d, appStats]=await Promise.all([api('/api/admin/visitors'),api('/api/admin/app-installs')]);
-    const appFmt=v=>Number(v||0).toLocaleString();
-    $('appDownloadUsers').textContent=appFmt(appStats.downloadAttempts ?? appStats.downloadUsers);
-    $('appInstallAccepted').textContent=appFmt(appStats.installAccepted);
-    $('appConfirmedInstalls').textContent=appFmt(appStats.installedDevices);
-    $('appRegisteredDevices').textContent=appFmt(appStats.registeredDevices ?? appStats.installedDevices);
-    $('appActiveDevices24h').textContent=appFmt(appStats.activeDevices24h);
-    $('appDownloadsToday').textContent=appFmt(appStats.todayDownloads);
-    $('appInstallsToday').textContent=appFmt(appStats.todayInstalls);
-    $('appInstallConversion').textContent=appFmt(appStats.confirmationRate ?? appStats.conversionRate)+'%';
-    const appNotice=$('appInstallAnalyticsNotice');
-    if(appNotice)appNotice.textContent=appStats.note||'Active devices are unique app installations with a standalone launch recorded in the last 24 hours. Browser-confirmed installs are available only on browsers that emit the appinstalled event.';
-    const fmt=v=>Number(v||0).toLocaleString();
-    $('visitorTotalViews').textContent=fmt(d.totals?.pageViews);
-    $('visitorUniqueTotal').textContent=fmt(d.totals?.uniqueVisitors);
-    $('visitorToday').textContent=fmt(d.today?.uniqueVisitors);
-    $('visitorOnlineNow').textContent=fmt(d.onlineNow);
-    const daily=Array.isArray(d.daily)?d.daily:[];
-    $('visitorDailyRows').innerHTML=daily.length?daily.slice().reverse().map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${fmt(x.uniqueVisitors)}</td><td>${fmt(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="3">No visitor activity recorded yet.</td></tr>';
-    const pages=Array.isArray(d.topPages)?d.topPages:[];
-    $('visitorTopPagesRows').innerHTML=pages.length?pages.map(x=>`<tr><td>${escapeHTML(x.path)}</td><td>${fmt(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="2">No page views recorded yet.</td></tr>';
-    if(notice)notice.textContent=d.note||'Visitor analytics loaded.';
+    const appStats=await api('/api/admin/app-installs?days='+encodeURIComponent(days));
+    $('appDownloadUsers').textContent=analyticsNumber(appStats.downloadAttempts ?? appStats.downloadUsers);
+    $('appInstallAccepted').textContent=analyticsNumber(appStats.installAccepted);
+    $('appConfirmedInstalls').textContent=analyticsNumber(appStats.installedDevices);
+    $('appRegisteredDevices').textContent=analyticsNumber(appStats.registeredDevices ?? appStats.installedDevices);
+    $('appActiveDevices24h').textContent=analyticsNumber(appStats.activeDevices24h);
+    $('appDownloadsToday').textContent=analyticsNumber(appStats.todayDownloads);
+    $('appInstallsToday').textContent=analyticsNumber(appStats.todayInstalls);
+    $('appInstallConversion').textContent=analyticsNumber(appStats.confirmationRate ?? appStats.conversionRate)+'%';
+    if(appNotice)appNotice.textContent=(appStats.note||'')+' The period selector changes daily trends; headline totals are lifetime unless labelled today or last 24 hours.';
+    const daily=Array.isArray(appStats.daily)?appStats.daily:[];
+    analyticsExportCache.app=daily;
+    $('appInstallDailyRows').innerHTML=daily.length?daily.slice().reverse().map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${analyticsNumber(x.downloadUsers)}</td><td>${analyticsNumber(x.installedDevices)}</td></tr>`).join(''):'<tr><td colspan="3">No app installation activity in this period.</td></tr>';
   }catch(e){
-    const appNotice=$('appInstallAnalyticsNotice');
-    if(appNotice)appNotice.textContent='App installation statistics could not be loaded. Check that the updated backend has been deployed.';
-    if(notice)notice.textContent=e.message||'Visitor analytics unavailable.';
-    $('visitorDailyRows').innerHTML='<tr><td colspan="3">Analytics could not be loaded. Please refresh.</td></tr>';
+    if(appNotice)appNotice.textContent=e.message||'App installation statistics could not be loaded.';
+    $('appInstallDailyRows').innerHTML='<tr><td colspan="3">App installation activity could not be loaded. You can still view website traffic.</td></tr>';
   }
 }
+async function loadWebsiteTrafficAnalytics(days){
+  const notice=$('visitorAnalyticsNotice');
+  try{
+    const d=await api('/api/admin/visitors?days='+encodeURIComponent(days));
+    $('visitorTotalViews').textContent=analyticsNumber(d.totals?.pageViews);
+    $('visitorUniqueTotal').textContent=analyticsNumber(d.totals?.uniqueVisitors);
+    $('visitorToday').textContent=analyticsNumber(d.today?.uniqueVisitors);
+    $('visitorOnlineNow').textContent=analyticsNumber(d.onlineNow);
+    const daily=Array.isArray(d.daily)?d.daily:[];
+    const pages=Array.isArray(d.topPages)?d.topPages:[];
+    analyticsExportCache.visitors={daily,topPages:pages};
+    $('visitorDailyRows').innerHTML=daily.length?daily.slice().reverse().map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${analyticsNumber(x.uniqueVisitors)}</td><td>${analyticsNumber(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="3">No visitor activity recorded in this period.</td></tr>';
+    $('visitorTopPagesRows').innerHTML=pages.length?pages.map(x=>`<tr><td>${escapeHTML(x.path)}</td><td>${analyticsNumber(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="2">No page views recorded in this period.</td></tr>';
+    if(notice)notice.textContent=d.note||'Visitor analytics loaded. Unique visitors use a random first-party browser identifier; no raw IP addresses are stored.';
+  }catch(e){
+    if(notice)notice.textContent=e.message||'Website traffic analytics unavailable.';
+    $('visitorDailyRows').innerHTML='<tr><td colspan="3">Website analytics could not be loaded. App installation analytics may still be available.</td></tr>';
+  }
+}
+async function loadVisitorAnalytics(){
+  const days=[7,30,90].includes(Number($('analyticsPeriod')?.value))?Number($('analyticsPeriod').value):30;
+  analyticsPeriodDays=days;
+  const badge=$('visitorPeriodBadge');if(badge)badge.textContent='Last '+days+' days';
+  const caption=$('visitorPeriodCaption');if(caption)caption.textContent='Unique visitors and page views over the last '+days+' days.';
+  // Keep the two analytics panels independent: a failed endpoint must not hide the other report.
+  await Promise.allSettled([loadWebsiteTrafficAnalytics(days),loadAppInstallAnalytics(days)]);
+}
+function exportAnalyticsCsv(){
+  const rows=[['Section','Date','Metric','Value']];
+  const v=analyticsExportCache.visitors;
+  if(v?.daily)for(const x of v.daily) { rows.push(['Website traffic',x.date,'Unique visitors',x.uniqueVisitors],['Website traffic',x.date,'Page views',x.pageViews]); }
+  if(v?.topPages)for(const x of v.topPages)rows.push(['Top pages','',x.path,x.pageViews]);
+  if(Array.isArray(analyticsExportCache.app))for(const x of analyticsExportCache.app)rows.push(['App installs',x.date,'Download attempts',x.downloadUsers],['App installs',x.date,'Confirmed installs',x.installedDevices]);
+  if(rows.length===1){const n=$('visitorAnalyticsNotice');if(n)n.textContent='Load analytics before exporting a report.';return;}
+  const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='banker-tips-analytics-'+analyticsPeriodDays+'-days.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+document.getElementById('analyticsPeriod')?.addEventListener('change',loadVisitorAnalytics);
+document.getElementById('analyticsExportCsv')?.addEventListener('click',exportAnalyticsCsv);
 document.getElementById('visitorAnalyticsReload')?.addEventListener('click',loadVisitorAnalytics);
 document.getElementById('adminOpenVisitorAnalytics')?.addEventListener('click',()=>{const section=document.getElementById('adminWebsiteAnalyticsSection');if(section){section.scrollIntoView({behavior:'smooth',block:'start'});loadVisitorAnalytics();}});
 async function loadAdminOverview(){try{const d=await api('/api/admin/overview');const countries=d.countries||{};for(const code of supportedPricingCountries){const x=countries[code]||{};const cfg=countryPackagePrices[code]||countryPackagePrices.OTHER;$('overview'+code+'Users').textContent=Number(x.users||0).toLocaleString(cfg.locale);$('overview'+code+'Vip').textContent=Number(x.activeVip||0).toLocaleString(cfg.locale);$('overview'+code+'Paid').textContent=formatCountryAmount(code,Number(x.verifiedAmount||0));$('overview'+code+'Count').textContent=Number(x.verifiedPayments||0).toLocaleString(cfg.locale)+' completed payment(s)';}$('overviewNotice').textContent='Collections are displayed in each country’s local currency. Older payments recorded in USD remain visible with their original currency in the payment ledger.';}catch(e){$('overviewNotice').textContent=e.message||'Overview unavailable.';}}
