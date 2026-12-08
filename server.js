@@ -1364,7 +1364,9 @@ app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) =
   try {
     const now = new Date();
     const since24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    const since30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const requestedDays = Number.parseInt(req.query.days, 10);
+    const periodDays = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
+    const sincePeriod = new Date(now.getTime() - periodDays * 24 * 60 * 60 * 1000);
     const todayParts = nairobiDateParts(now);
     const sinceToday = new Date(Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day, -3, 0, 0, 0));
     const [downloadAttempts, installAccepted, installedDevices, registeredDevices, activeDevices24h, todayDownloads, todayInstalls, daily] = await Promise.all([
@@ -1376,10 +1378,10 @@ app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) =
       AppInstall.countDocuments({ downloadClickedAt: { $gte: sinceToday } }),
       AppInstall.countDocuments({ installedAt: { $gte: sinceToday } }),
       AppInstall.aggregate([
-        { $match: { $or: [{ downloadClickedAt: { $gte: since30 } }, { installedAt: { $gte: since30 } }] } },
+        { $match: { $or: [{ downloadClickedAt: { $gte: sincePeriod } }, { installedAt: { $gte: sincePeriod } }] } },
         { $project: {
-          downloadDay: { $cond: [{ $gte: ["$downloadClickedAt", since30] }, { $dateToString: { date: "$downloadClickedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] },
-          installDay: { $cond: [{ $gte: ["$installedAt", since30] }, { $dateToString: { date: "$installedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] }
+          downloadDay: { $cond: [{ $gte: ["$downloadClickedAt", sincePeriod] }, { $dateToString: { date: "$downloadClickedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] },
+          installDay: { $cond: [{ $gte: ["$installedAt", sincePeriod] }, { $dateToString: { date: "$installedAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, null] }
         } },
         { $project: { events: [{ type: "download", date: "$downloadDay" }, { type: "install", date: "$installDay" }] } },
         { $unwind: "$events" }, { $match: { "events.date": { $ne: null } } },
@@ -1393,13 +1395,19 @@ app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) =
       if (!dailyMap.has(date)) dailyMap.set(date, { date, downloadUsers: 0, installedDevices: 0 });
       dailyMap.get(date)[row._id.type === "install" ? "installedDevices" : "downloadUsers"] = row.count;
     }
-    const confirmationRate = downloadAttempts ? Math.round(installedDevices / downloadAttempts * 1000) / 10 : 0;
+    const confirmedAfterDownloadRows = await AppInstall.aggregate([
+      { $match: { downloadClickedAt: { $ne: null }, installedAt: { $ne: null } } },
+      { $match: { $expr: { $gte: ["$installedAt", "$downloadClickedAt"] } } },
+      { $count: "count" }
+    ]);
+    const confirmedAfterDownload = confirmedAfterDownloadRows[0]?.count || 0;
+    const confirmationRate = downloadAttempts ? Math.round(confirmedAfterDownload / downloadAttempts * 1000) / 10 : 0;
     res.set("Cache-Control", "private, no-store, max-age=0");
     return res.json({
       success: true, downloadAttempts, downloadUsers: downloadAttempts,
       installAccepted, installedDevices, registeredDevices, activeDevices24h,
-      todayDownloads, todayInstalls, confirmationRate, conversionRate: confirmationRate,
-      daily: [...dailyMap.values()],
+      todayDownloads, todayInstalls, confirmedAfterDownload, confirmationRate, conversionRate: confirmationRate,
+      periodDays, daily: [...dailyMap.values()],
       note: "Unique anonymous install IDs are counted once. Active devices are installed app instances that launched or sent a visible-app heartbeat within the last 24 hours. Browser-confirmed installs are counted separately and may be unavailable on browsers that do not emit appinstalled."
     });
   } catch (err) {
@@ -1411,7 +1419,9 @@ app.get("/api/admin/app-installs", requireAuth, requireAdmin, async (req, res) =
 app.get("/api/admin/visitors", requireAuth, requireAdmin, async (req, res) => {
   try {
     const now = new Date();
-    const since30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const requestedDays = Number.parseInt(req.query.days, 10);
+    const periodDays = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
+    const sincePeriod = new Date(now.getTime() - periodDays * 24 * 60 * 60 * 1000);
     const todayParts = nairobiDateParts(now);
     const sinceToday = new Date(Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day, -3, 0, 0, 0));
     const sinceOnline = new Date(now.getTime() - 5 * 60 * 1000);
@@ -1427,13 +1437,13 @@ app.get("/api/admin/visitors", requireAuth, requireAdmin, async (req, res) => {
       ]),
       VisitorPresence.countDocuments({ lastSeen: { $gte: sinceOnline } }),
       VisitorEvent.aggregate([
-        { $match: { createdAt: { $gte: since30 } } },
+        { $match: { createdAt: { $gte: sincePeriod } } },
         { $group: { _id: { $dateToString: { date: "$createdAt", format: "%Y-%m-%d", timezone: "Africa/Nairobi" } }, pageViews: { $sum: 1 }, visitors: { $addToSet: "$visitorId" } } },
         { $project: { date: "$_id", _id: 0, pageViews: 1, uniqueVisitors: { $size: "$visitors" } } },
         { $sort: { date: 1 } }
       ]),
       VisitorEvent.aggregate([
-        { $match: { createdAt: { $gte: since30 } } },
+        { $match: { createdAt: { $gte: sincePeriod } } },
         { $group: { _id: "$path", pageViews: { $sum: 1 } } },
         { $sort: { pageViews: -1 } }, { $limit: 8 },
         { $project: { _id: 0, path: "$_id", pageViews: 1 } }
@@ -1446,7 +1456,7 @@ app.get("/api/admin/visitors", requireAuth, requireAdmin, async (req, res) => {
       today: today[0] || { pageViews: 0, uniqueVisitors: 0 },
       onlineNow: online,
       daily, topPages,
-      period: "Last 30 days",
+      period: `Last ${periodDays} days`, periodDays,
       note: "Unique visitors are estimated using an anonymous first-party browser identifier. Online means activity in the last 5 minutes."
     });
   } catch (err) {
