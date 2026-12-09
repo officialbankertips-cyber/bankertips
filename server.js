@@ -772,11 +772,36 @@ app.post("/api/admin/notifications/broadcast", requireAuth, requireAdmin, csrfCh
 
 function fixturePayload(doc){const x=doc.toObject?doc.toObject():doc;return {id:String(x._id||x.id),league:x.league||"",homeTeam:x.homeTeam,awayTeam:x.awayTeam,date:x.date,time:x.time||"",status:x.status,homeScore:x.homeScore??null,awayScore:x.awayScore??null};}
 app.get("/api/matches", async (req,res)=>{try{const date=String(req.query.date||footballDateISO());if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return res.status(400).json({success:false,message:"Use a valid match date."});const matches=await MatchFixture.find({date}).sort({time:1,createdAt:1}).lean();res.set("Cache-Control","no-store");res.json({success:true,date,matches:matches.map(fixturePayload)});}catch(err){res.status(500).json({success:false,message:"Could not load fixtures."});}});
-app.get("/api/admin/matches/:id",requireAuth,requireAdmin,async(req,res)=>{const match=await MatchFixture.findById(req.params.id);if(!match)return res.status(404).json({success:false,message:"Fixture not found."});res.json({success:true,match:fixturePayload(match)});});
+app.get("/api/admin/matches/:id", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid fixture ID." });
+    }
+    const match = await MatchFixture.findById(req.params.id);
+    if (!match) return res.status(404).json({ success: false, message: "Fixture not found." });
+    return res.json({ success: true, match: fixturePayload(match) });
+  } catch (err) {
+    console.error("Admin fixture lookup failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not load fixture." });
+  }
+});
 function validateFixture(body){const data={league:String(body.league||"").trim().slice(0,100),homeTeam:String(body.homeTeam||"").trim().slice(0,100),awayTeam:String(body.awayTeam||"").trim().slice(0,100),date:String(body.date||""),time:String(body.time||"").trim(),status:String(body.status||"scheduled"),homeScore:body.homeScore===null||body.homeScore===""?null:Number(body.homeScore),awayScore:body.awayScore===null||body.awayScore===""?null:Number(body.awayScore)};if(!data.homeTeam||!data.awayTeam||data.homeTeam===data.awayTeam)throw new Error("Enter two different team names.");if(!/^\d{4}-\d{2}-\d{2}$/.test(data.date))throw new Error("Choose a valid match date.");if(data.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(data.time))throw new Error("Enter kick-off time in HH:MM format.");if(!["scheduled","live","finished","postponed","cancelled"].includes(data.status))throw new Error("Choose a valid fixture status.");for(const k of ["homeScore","awayScore"])if(data[k]!==null&&(!Number.isInteger(data[k])||data[k]<0||data[k]>99))throw new Error("Scores must be whole numbers from 0 to 99.");return data;}
 app.post("/api/admin/matches",requireAuth,requireAdmin,csrfCheck,async(req,res)=>{try{const match=await MatchFixture.create(validateFixture(req.body));await recordAudit(req,"match.created","match",match._id,`${match.homeTeam} vs ${match.awayTeam}`);res.status(201).json({success:true,match:fixturePayload(match)});}catch(err){res.status(400).json({success:false,message:err.message||"Could not create fixture."});}});
 app.put("/api/admin/matches/:id",requireAuth,requireAdmin,csrfCheck,async(req,res)=>{try{const match=await MatchFixture.findByIdAndUpdate(req.params.id,{...validateFixture(req.body),updatedAt:new Date()},{new:true,runValidators:true});if(!match)return res.status(404).json({success:false,message:"Fixture not found."});await recordAudit(req,"match.updated","match",match._id,`${match.homeTeam} vs ${match.awayTeam} · ${match.status}`);res.json({success:true,match:fixturePayload(match)});}catch(err){res.status(400).json({success:false,message:err.message||"Could not update fixture."});}});
-app.delete("/api/admin/matches/:id",requireAuth,requireAdmin,csrfCheck,async(req,res)=>{const match=await MatchFixture.findByIdAndDelete(req.params.id);if(!match)return res.status(404).json({success:false,message:"Fixture not found."});await recordAudit(req,"match.deleted","match",match._id,`${match.homeTeam} vs ${match.awayTeam}`);res.json({success:true,message:"Fixture deleted."});});
+app.delete("/api/admin/matches/:id", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid fixture ID." });
+    }
+    const match = await MatchFixture.findByIdAndDelete(req.params.id);
+    if (!match) return res.status(404).json({ success: false, message: "Fixture not found." });
+    await recordAudit(req, "match.deleted", "match", match._id, `${match.homeTeam} vs ${match.awayTeam}`);
+    return res.json({ success: true, message: "Fixture deleted." });
+  } catch (err) {
+    console.error("Admin fixture deletion failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not delete fixture." });
+  }
+});
 
 
 app.get("/api/health", (req, res) => {
@@ -1548,8 +1573,13 @@ async function findDuplicateTip(data, excludeId = null) {
 }
 
 app.get("/api/admin/tips", requireAuth, requireAdmin, async (req, res) => {
-  const tips = await Tip.find({}).sort({ date: -1, createdAt: 1 }).limit(2000).lean();
-  res.json({ success: true, tips: tips.map(publicTip) });
+  try {
+    const tips = await Tip.find({}).sort({ date: -1, createdAt: 1 }).limit(2000).lean();
+    return res.json({ success: true, tips: tips.map(publicTip) });
+  } catch (err) {
+    console.error("Admin tips load failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not load tips." });
+  }
 });
 
 app.post("/api/admin/tips", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
@@ -1583,10 +1613,18 @@ app.put("/api/admin/tips/:id", requireAuth, requireAdmin, csrfCheck, async (req,
 });
 
 app.delete("/api/admin/tips/:id", requireAuth, requireAdmin, csrfCheck, async (req, res) => {
-  const tip = await Tip.findByIdAndDelete(req.params.id);
-  if (!tip) return res.status(404).json({ success: false, message: "Tip not found." });
-  await recordAudit(req, "tip.deleted", "tip", tip._id, `Deleted ${tip.type} tip: ${tip.match}`);
-  res.json({ success: true, message: "Tip deleted." });
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid tip ID." });
+    }
+    const tip = await Tip.findByIdAndDelete(req.params.id);
+    if (!tip) return res.status(404).json({ success: false, message: "Tip not found." });
+    await recordAudit(req, "tip.deleted", "tip", tip._id, `Deleted ${tip.type} tip: ${tip.match}`);
+    return res.json({ success: true, message: "Tip deleted." });
+  } catch (err) {
+    console.error("Admin tip deletion failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not delete tip." });
+  }
 });
 
 const FRONTEND_ROUTES = new Set([
