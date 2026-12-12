@@ -1046,60 +1046,8 @@ img{max-width:100%}
 </style>
 
 
-<style id="bankertips-installed-app-gate-styles">
-/* Website access is intentionally restricted to the installed PWA. */
-html.bt-install-required,html.bt-install-required body{min-height:100%;overflow:hidden!important}
-html.bt-install-required body>*:not(#bankertipsAppGate){display:none!important}
-#bankertipsAppGate{display:none}
-html.bt-install-required #bankertipsAppGate{
-  display:flex!important;position:fixed;inset:0;z-index:2147483000;
-  align-items:center;justify-content:center;padding:22px;
-  overflow:auto;background:
-    radial-gradient(circle at 85% 8%,rgba(56,189,248,.22),transparent 30%),
-    linear-gradient(145deg,#071d35 0%,#083e66 55%,#087eb8 100%);
-  color:#10243a;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-#bankertipsAppGate .bt-gate-card{
-  width:min(440px,100%);padding:30px 25px 24px;border-radius:26px;
-  background:#fff;box-shadow:0 28px 90px rgba(0,0,0,.28);text-align:center;
-  border:1px solid rgba(255,255,255,.65)
-}
-#bankertipsAppGate .bt-gate-logo{
-  width:76px;height:76px;margin:0 auto 17px;border-radius:22px;
-  display:grid;place-items:center;background:#edf7ff;border:1px solid #d7eafa;
-  overflow:hidden
-}
-#bankertipsAppGate .bt-gate-logo img{width:100%;height:100%;object-fit:contain;padding:5px}
-#bankertipsAppGate .bt-gate-kicker{margin:0 0 8px;color:#0879b9;font-size:.7rem;font-weight:900;letter-spacing:.16em}
-#bankertipsAppGate h1{margin:0 0 11px;color:#102b46;font-size:clamp(1.55rem,6vw,2rem);line-height:1.15;letter-spacing:-.045em}
-#bankertipsAppGate .bt-gate-copy{margin:0 auto 19px;max-width:340px;color:#61758a;font-size:.91rem;line-height:1.65}
-#bankertipsAppGate .bt-gate-benefits{display:grid;gap:9px;margin:0 0 21px;padding:14px 15px;border:1px solid #dcecf8;border-radius:15px;background:#f5faff;text-align:left}
-#bankertipsAppGate .bt-gate-benefits span{display:flex;gap:10px;align-items:center;color:#31536e;font-size:.83rem;font-weight:750}
-#bankertipsAppGate .bt-gate-benefits i{color:#0784c7}
-#bankertipsAppGate .bt-gate-download{
-  width:100%;min-height:52px;border:0;border-radius:14px;padding:13px 18px;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  background:linear-gradient(135deg,#078bd5,#075985);color:#fff;
-  font-size:.96rem;font-weight:850;box-shadow:0 9px 20px rgba(7,121,185,.22)
-}
-#bankertipsAppGate .bt-gate-download:disabled{opacity:.65}
-#bankertipsAppGate .bt-gate-help{margin:13px 0 0;color:#8291a2;font-size:.72rem;line-height:1.5}
-#bankertipsAppGate .bt-gate-instructions{display:none;margin-top:15px;padding:13px 14px;text-align:left;border:1px solid #dcecf8;border-radius:13px;background:#f8fbff;color:#526b82;font-size:.8rem;line-height:1.55}
-#bankertipsAppGate .bt-gate-instructions.show{display:block}
-#bankertipsAppGate .bt-gate-instructions strong{color:#173e5d}
-@media(max-width:380px){#bankertipsAppGate .bt-gate-card{padding:25px 18px 20px;border-radius:22px}}
-</style>
-<script id="bankertips-installed-app-detection">
-(function(){
-  var standalone = false;
-  try {
-    standalone = window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.navigator.standalone === true;
-  } catch(e) {}
-  if (!standalone) document.documentElement.classList.add('bt-install-required');
-})();
-</script>
+
+
 
 <style id="bt-soccer-loader-styles">
 /* Banker Tips animated football launch screen */
@@ -2103,24 +2051,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 </div>
 
 
-<div id="bankertipsAppGate" role="dialog" aria-modal="true" aria-labelledby="btGateTitle">
-  <div class="bt-gate-card">
-    <div class="bt-gate-logo"><img src="/images/bankertipslogo.png" alt="Banker Tips"></div>
-    <p class="bt-gate-kicker">THE BANKER TIPS EXPERIENCE</p>
-    <h1 id="btGateTitle">Continue in the Banker Tips App</h1>
-    <p class="bt-gate-copy">To access our Free Tips and Premium Tips, please download and install the Banker Tips Web App on your phone. The website is available only through the installed app.</p>
-    <div class="bt-gate-benefits">
-      <span><i class="fa-solid fa-check-circle"></i> Access Free Tips in the app</span>
-      <span><i class="fa-solid fa-crown"></i> View Premium Tips with an active membership</span>
-      <span><i class="fa-solid fa-mobile-screen-button"></i> A clean, app-style mobile experience</span>
-    </div>
-    <button type="button" class="bt-gate-download" id="btGateInstall">
-      <i class="fa-solid fa-download"></i><span>Download the Web App</span>
-    </button>
-    <div class="bt-gate-instructions" id="btGateInstructions" aria-live="polite"></div>
-    <p class="bt-gate-help">Already installed? Close this browser tab and open Banker Tips from your phone's home screen.</p>
-  </div>
-</div>
+
 
 <script>
 (function(){
@@ -3841,7 +3772,7 @@ loadVipPricing();
 let adminTipsCache=[];
 let installPrompt=window.__btDeferredInstallPrompt||null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;window.__btDeferredInstallPrompt=e;const b=$('installAppButton');if(b)b.style.display='inline-grid';});
-/* The shared install handler is attached once by the installed-app gate below. */
+/* The shared install handler is attached by the PWA analytics controller below. */
 async function enableBankerPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){alert('Push notifications are not supported by this browser.');return;}const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Please allow notifications in your browser settings.');return;}const keyResponse=await fetch('/api/push/public-key',{credentials:'include'});const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.message||'Push notifications are not configured on the server yet.');const registration=await navigator.serviceWorker.ready;const applicationServerKey=Uint8Array.from(atob(keyData.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});const saved=await fetch('/api/push/subscribe',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscription)});const savedData=await saved.json();if(!saved.ok)throw new Error(savedData.message||'Could not save notification settings.');$('notifyButton').classList.add('push-enabled');$('notifyButton').innerHTML='<i class="fa-solid fa-bell"></i>';alert('Banker Tips push notifications are enabled on this device.');}catch(e){console.warn('Push setup:',e);alert(e.message||'Could not enable notifications.');}}
 $('notifyButton').addEventListener('click',enableBankerPush);
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('PWA service worker registration failed',e)));}
@@ -4964,51 +4895,60 @@ header,.site-header,.topbar,.main-header{
  window.loadBankerMatchCentre=function(){return checkAdmin().then(loadMatches);};window.loadBankerMatchCentre();
 })();
 </script>
-<script id="bankertips-installed-app-gate">
+<script id="bankertips-pwa-install-analytics">
 (function(){
-  var gate=document.getElementById('bankertipsAppGate');
-  var installButton=document.getElementById('btGateInstall');
-  var instructions=document.getElementById('btGateInstructions');
-  var deferredPrompt=window.__btDeferredInstallPrompt||null;
+  'use strict';
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var isAndroid=/android/i.test(navigator.userAgent);
   var storageKey='bt-pwa-install-id-v1';
   function getInstallId(){
-    try{var id=localStorage.getItem(storageKey);if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'bt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem(storageKey,id);}return id;}catch(e){return 'session-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);}
+    try{
+      var id=localStorage.getItem(storageKey);
+      if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'bt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem(storageKey,id);}
+      return id;
+    }catch(e){return 'session-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);}
   }
   var installId=getInstallId();
-  var standalone=false;
-  try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}catch(e){}
+  function isStandalone(){
+    try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}catch(e){return false;}
+  }
+  var standalone=isStandalone();
   function track(eventName,extra){
     var payload=Object.assign({event:eventName,installId:installId,standalone:standalone,platform:isIOS?'ios':(isAndroid?'android':'other'),displayMode:standalone?'standalone':'browser',occurredAt:new Date().toISOString()},extra||{});
     try{return fetch('/api/analytics/app-install',{method:'POST',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(err){console.debug('App analytics delivery failed',err);});}catch(e){return Promise.resolve();}
   }
-  function showInstructions(message){if(!instructions)return;instructions.innerHTML=message;instructions.classList.add('show');instructions.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function manualInstructions(){
-    if(isIOS)return '<strong>Install on iPhone or iPad</strong><br>1. Open this page in Safari.<br>2. Tap the Share icon.<br>3. Choose <strong>Add to Home Screen</strong>.<br>4. Tap <strong>Add</strong>, then open Banker Tips from your Home Screen.';
-    if(isAndroid)return '<strong>Install Banker Tips on Android</strong><br>1. Open this page in <strong>Google Chrome</strong> (not inside WhatsApp, Facebook or another app).<br>2. Tap Chrome’s menu <strong>⋮</strong>.<br>3. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>4. Confirm, then open Banker Tips from your phone’s app screen.<br><br>If neither option appears, Chrome has not marked this website as installable yet.';
-    return '<strong>Install Banker Tips</strong><br>Open this page in Chrome, Edge or another supported browser. Open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.';
+    if(isIOS)return 'To install Banker Tips: open this page in Safari, tap Share, choose Add to Home Screen, then tap Add.';
+    if(isAndroid)return 'To install Banker Tips: open this page in Chrome, tap the menu ⋮, then choose Install app or Add to Home screen.';
+    return 'Open this page in a supported browser and use its menu to choose Install app or Add to Home Screen.';
   }
-  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferredPrompt=event;window.__btDeferredInstallPrompt=event;});
   window.__btInstallBankerTips=async function(source){
-    track('download_click',{source:source||'unknown'});
-    var button=source==='header'?document.getElementById('installAppButton'):installButton;if(button)button.disabled=true;
-    try{deferredPrompt=deferredPrompt||window.__btDeferredInstallPrompt||null;if(deferredPrompt){var promptEvent=deferredPrompt;deferredPrompt=null;window.__btDeferredInstallPrompt=null;await promptEvent.prompt();var result=await promptEvent.userChoice;if(result&&result.outcome==='accepted'){track('install_accepted',{source:source||'unknown'});showInstructions('<strong>Installation accepted.</strong><br>Open Banker Tips from your home screen to register this device as active.');}else{track('install_dismissed',{source:source||'unknown'});showInstructions('<strong>Installation was cancelled.</strong><br>You can tap the install button again whenever you are ready.');}}else{showInstructions(manualInstructions());}}
-    catch(err){console.warn('Banker Tips installation could not start:',err);showInstructions(manualInstructions());}
+    track('download_click',{source:source||'header'});
+    var button=document.getElementById('installAppButton');
+    if(button)button.disabled=true;
+    try{
+      var promptEvent=window.__btDeferredInstallPrompt||null;
+      if(promptEvent){
+        window.__btDeferredInstallPrompt=null;
+        await promptEvent.prompt();
+        var result=await promptEvent.userChoice;
+        if(result&&result.outcome==='accepted')track('install_accepted',{source:source||'header'});
+        else track('install_dismissed',{source:source||'header'});
+      }else{
+        window.alert(manualInstructions());
+      }
+    }catch(err){console.warn('Banker Tips installation could not start:',err);window.alert(manualInstructions());}
     finally{if(button)button.disabled=false;}
   };
-  if(installButton)installButton.addEventListener('click',function(){window.__btInstallBankerTips('gate');});
-  var headerButton=document.getElementById('installAppButton');if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
-  window.addEventListener('appinstalled',function(){track('installed');if(installButton){showInstructions('<strong>Banker Tips is installed.</strong><br>Open it from your phone’s home screen.');var label=installButton.querySelector('span');if(label)label.textContent='App Installed';installButton.disabled=true;}});
-  // A standalone launch is the strongest cross-platform signal that the installed PWA actually opened.
-  function recordLaunch(){if(standalone)track('app_launch',{launchSource:'standalone'});}
-  recordLaunch();
+  var headerButton=document.getElementById('installAppButton');
+  if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
+  window.addEventListener('appinstalled',function(){track('installed');if(headerButton){headerButton.title='Banker Tips installed';headerButton.setAttribute('aria-label','Banker Tips installed');}});
+  if(standalone)track('app_launch',{launchSource:'standalone'});
   var heartbeatTimer=null;
-  function heartbeat(){if(!standalone||document.visibilityState!=='visible')return;track('app_heartbeat');}
+  function heartbeat(){standalone=isStandalone();if(!standalone||document.visibilityState!=='visible')return;track('app_heartbeat');}
   function startHeartbeat(){if(heartbeatTimer)clearInterval(heartbeatTimer);heartbeat();heartbeatTimer=setInterval(heartbeat,5*60*1000);}
-  if(standalone){startHeartbeat();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')startHeartbeat();});window.addEventListener('pageshow',function(){startHeartbeat();});}
-  // Expose a harmless diagnostics snapshot for support/admin troubleshooting.
-  window.__btPwaTracking={getInstallId:function(){return installId;},isStandalone:function(){return standalone;}};
+  if(standalone){startHeartbeat();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')startHeartbeat();});window.addEventListener('pageshow',function(){standalone=isStandalone();if(standalone)startHeartbeat();});}
+  window.__btPwaTracking={getInstallId:function(){return installId;},isStandalone:isStandalone};
 })();
 </script>
 
