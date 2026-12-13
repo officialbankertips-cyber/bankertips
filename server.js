@@ -1628,8 +1628,11 @@ app.delete("/api/admin/tips/:id", requireAuth, requireAdmin, csrfCheck, async (r
 });
 
 const FRONTEND_ROUTES = new Set([
-  "/", "/register", "/login", "/free-tips", "/free-tips-history",
-  "/vip-packages", "/subscription", "/my-account", "/payment-history", "/checkout",
+  "/", "/home",
+  "/register", "/sign-up", "/login", "/sign-in",
+  "/free-tips", "/free-tips-history", "/free-tips-results",
+  "/vip-packages", "/subscribe", "/subscription",
+  "/my-account", "/payment-history", "/checkout",
   "/contact", "/premium-tips", "/vip-tips-history", "/2-plus-odds", "/match-centre", "/admin"
 ]);
 app.get("*", (req, res, next) => {
