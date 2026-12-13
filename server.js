@@ -146,7 +146,7 @@ const tipSchema = new mongoose.Schema({
   time: { type: String, trim: true, maxlength: 20, default: "" },
   tip: { type: String, required: true, trim: true, maxlength: 120 },
   odds: { type: Number, required: true, min: 1, max: 1000 },
-  result: { type: String, enum: ["Pending", "Win", "Lose", "Void"], default: "Pending" },
+  result: { type: String, enum: ["Pending", "Win", "Lose", "Postponed", "Void"], default: "Pending" },
   league: { type: String, trim: true, maxlength: 120, default: "" },
   notes: { type: String, trim: true, maxlength: 500, default: "" },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
@@ -494,7 +494,7 @@ function cleanTipInput(body) {
   const tip = String(body.tip || "").trim().replace(/\s+/g, " ");
   const odds = Number(body.odds);
   const incomingStatus = String(body.status || body.result || "Pending").toLowerCase();
-  const statusToResult = { pending: "Pending", win: "Win", won: "Win", lose: "Lose", lost: "Lose", void: "Void" };
+  const statusToResult = { pending: "Pending", win: "Win", won: "Win", lose: "Lose", lost: "Lose", postponed: "Postponed", void: "Void" };
   const result = statusToResult[incomingStatus];
   if (!["free", "premium", "two_plus"].includes(type)) throw new Error("Type must be free, premium or two_plus.");
   const parsedDate = new Date(`${date}T00:00:00.000Z`);
@@ -669,7 +669,7 @@ async function activatePaidMembership(payment, providerStatus) {
 
 function publicTip(tip) {
   const obj = typeof tip.toObject === "function" ? tip.toObject() : { ...tip };
-  const resultToStatus = { Pending: "Pending", Win: "Won", Lose: "Lost", Void: "Void" };
+  const resultToStatus = { Pending: "Pending", Win: "Won", Lose: "Lost", Postponed: "Postponed", Void: "Void" };
   const { publicationStatus, publishAt, ...tipFields } = obj;
   return {
     ...tipFields,
