@@ -738,11 +738,6 @@ button, input, select, textarea {
  .upgrade-action{width:100%;max-width:none;margin-top:12px}
 }
 
-
-.all-page-links{display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap;padding:8px max(12px,calc((100vw - 1080px)/2));background:var(--surface);border-bottom:1px solid var(--line);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.all-page-links a{display:inline-flex;align-items:center;padding:7px 11px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:.78rem;font-weight:800;flex:0 0 auto}
-.all-page-links a:hover,.all-page-links a[aria-current="page"]{background:var(--soft);color:var(--blue2)}
-@media(max-width:700px){.all-page-links{padding:7px 10px;gap:3px}.all-page-links a{font-size:.73rem;padding:7px 9px}}
 </style>
 
 <style id="membership-approval-redesign">
@@ -2068,11 +2063,11 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 <a class="skip-link" href="#mainContent">Skip to main content</a>
 <header>
  <div class="wrap header-inner">
-  <a class="brand" href="/" id="brandHome" aria-label="Banker Tips home"><span class="brand-mark"><img src="images/bankertipslogo.png" alt="Banker Tips logo"></span><span class="brand-copy"><span class="brand-name">BANKER <span>TIPS</span></span><span class="brand-tagline">FOOTBALL INTELLIGENCE</span></span></a>
+  <a class="brand" href="#" id="brandHome" aria-label="Banker Tips home"><span class="brand-mark"><img src="images/bankertipslogo.png" alt="Banker Tips logo"></span><span class="brand-copy"><span class="brand-name">BANKER <span>TIPS</span></span><span class="brand-tagline">FOOTBALL INTELLIGENCE</span></span></a>
   <div class="head-actions">
    <nav class="top-links" id="topLinks" aria-label="Account navigation">
     <button class="btn secondary" id="registerNavButton"><i class="fa-solid fa-user-plus"></i> Register</button>
-    <button class="btn danger" id="authNavButton" data-action="logout" hidden><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    <button class="btn" id="authNavButton" data-open="loginModal"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
     <button class="btn secondary" id="headerVip"><i class="fa-solid fa-crown"></i> VIP Access</button>
    </nav>
    <button class="icon-btn" id="installAppButton" aria-label="Install Banker Tips" title="Install app" style="display:none"><i class="fa-solid fa-download"></i></button>
@@ -2082,23 +2077,6 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
   </div>
  </div>
 </header>
-<nav class="all-page-links" aria-label="All Banker Tips pages">
- <a href="/" data-route="/">Home</a>
- <a href="/free-tips" data-route="/free-tips">Free Tips</a>
- <a href="/match-centre" data-route="/match-centre">Match Centre</a>
- <a href="/free-tips-results" data-route="/free-tips-results">Free Tips Results</a>
- <a href="/vip-packages" data-route="/vip-packages">VIP Packages</a>
- <a href="/subscribe" data-route="/subscribe">Subscribe</a>
- <a href="/premium-tips" data-route="/premium-tips">VIP Tips</a>
- <a href="/vip-tips-history" data-route="/vip-tips-history">VIP Tips History</a>
- <a href="/2-plus-odds" data-route="/2-plus-odds">2+ Odds</a>
- <a href="/my-account" data-route="/my-account">My Account</a>
- <a href="/subscription" data-route="/subscription">Membership</a>
- <a href="/payment-history" data-route="/payment-history">Payment History</a>
- <a href="/checkout" data-route="/checkout">Checkout</a>
- <a href="/contact" data-route="/contact">Contact</a>
- <a href="/admin" data-route="/admin" id="allPagesAdminLink" class="hidden">Admin</a>
-</nav>
 <div class="route-page-loading" id="routeLoadingBar" hidden aria-hidden="true"></div>
 
 <main class="wrap" id="mainContent">
@@ -2838,9 +2816,8 @@ async function checkSession() {
 }
 function updateAccountUI() {
   const authButton=$('authNavButton');
-  if(authButton){ authButton.innerHTML='<i class="fa-solid fa-right-from-bracket"></i> Logout'; authButton.dataset.action='logout'; authButton.hidden=!currentUser; authButton.classList.toggle('hidden',!currentUser); }
-  const registerButton=$('registerNavButton'); if(registerButton) registerButton.classList.remove('hidden');
-  const adminLink=$('allPagesAdminLink'); if(adminLink) adminLink.classList.toggle('hidden',!(currentUser && String(currentUser.role||'').toLowerCase()==='admin'));
+  if(authButton){ authButton.innerHTML=currentUser?'<i class="fa-solid fa-right-from-bracket"></i> Logout':'<i class="fa-solid fa-right-to-bracket"></i> Login'; authButton.dataset.action=currentUser?'logout':'login'; authButton.removeAttribute('data-open'); if(!currentUser) authButton.dataset.open='loginModal'; }
+  const registerButton=$('registerNavButton'); if(registerButton) registerButton.classList.toggle('hidden',!!currentUser);
   const admin=!!currentUser && String(currentUser.role||'').toLowerCase()==='admin';
   const visitorCounter=$('adminVisitorCounter'); if(visitorCounter) visitorCounter.hidden=!admin;
   $('adminPanel').dataset.allowed=admin?'true':'false';
@@ -3810,7 +3787,7 @@ checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder(
 (function(){
  'use strict';
  const routes={
-  '/':{panel:'freePanel',title:'Banker Tips — Home'},'/home':{redirect:'/'},'/free-tips':{panel:'freePanel',title:'Free Tips — Banker Tips'},'/match-centre':{panel:'matchCentrePanel',title:'Match Centre — Banker Tips'},'/free-tips-history':{panel:'historyPanel',title:'Free Tips History — Banker Tips'},'/free-tips-results':{panel:'historyPanel',title:'Free Tips Results — Banker Tips'},'/vip-packages':{panel:'subscriptionPanel',title:'VIP Packages — Banker Tips'},'/subscribe':{panel:'subscriptionPanel',title:'Subscribe — Banker Tips'},'/subscription':{panel:'paymentPanel',section:'membership',title:'Subscription — Banker Tips'},'/my-account':{panel:'paymentPanel',section:'account',title:'My Account — Banker Tips'},'/payment-history':{panel:'paymentPanel',section:'payments',title:'Payment History — Banker Tips'},'/checkout':{panel:'paymentPanel',section:'checkout',title:'Secure Checkout — Banker Tips'},'/contact':{panel:'contact',title:'Contact — Banker Tips'},'/register':{auth:'registerModal',title:'Register — Banker Tips'},'/sign-up':{auth:'registerModal',title:'Sign Up — Banker Tips'},'/login':{auth:'loginModal',title:'Login — Banker Tips'},'/sign-in':{auth:'loginModal',title:'Sign In — Banker Tips'},'/premium-tips':{panel:'premiumPanel',title:'VIP Tips — Banker Tips'},'/2-plus-odds':{panel:'twoPlusPanel',title:'2+ Odds — Banker Tips'},'/vip-tips-history':{panel:'vipHistoryPanel',title:'VIP Tips History — Banker Tips'},'/admin':{panel:'adminPanel',title:'Admin — Banker Tips'}
+  '/':{panel:'freePanel',title:'Banker Tips — Home'},'/free-tips':{panel:'freePanel',title:'Free Tips — Banker Tips'},'/match-centre':{panel:'matchCentrePanel',title:'Match Centre — Banker Tips'},'/free-tips-history':{panel:'historyPanel',title:'Free Tips History — Banker Tips'},'/vip-packages':{panel:'subscriptionPanel',title:'VIP Packages — Banker Tips'},'/subscription':{panel:'paymentPanel',section:'membership',title:'Subscription — Banker Tips'},'/my-account':{panel:'paymentPanel',section:'account',title:'My Account — Banker Tips'},'/payment-history':{panel:'paymentPanel',section:'payments',title:'Payment History — Banker Tips'},'/checkout':{panel:'paymentPanel',section:'checkout',title:'Secure Checkout — Banker Tips'},'/contact':{panel:'contact',title:'Contact — Banker Tips'},'/register':{auth:'registerModal',title:'Register — Banker Tips'},'/login':{auth:'loginModal',title:'Login — Banker Tips'},'/premium-tips':{panel:'premiumPanel',title:'VIP Tips — Banker Tips'},'/2-plus-odds':{panel:'twoPlusPanel',title:'2+ Odds — Banker Tips'},'/vip-tips-history':{panel:'vipHistoryPanel',title:'VIP Tips History — Banker Tips'},'/admin':{panel:'adminPanel',title:'Admin — Banker Tips'}
  };
  let navigating=false;
  const norm=p=>{p=(p||'/').replace(/\/+$/,'')||'/';return p};
@@ -3818,7 +3795,7 @@ checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder(
  function sectionFilter(section){const panel=document.getElementById('paymentPanel');if(!panel)return;const hero=panel.querySelector('.payment-hero');const steps=panel.querySelector('.payment-steps');const profile=panel.querySelector('.profile-card');const membership=panel.querySelector('.membership-card');const payments=panel.querySelector('.payment-history-card');const method=panel.querySelector('.payment-method-card');const upgrade=panel.querySelector('.upgrade-card');[hero,steps,profile,membership,upgrade,payments,method].forEach(el=>{if(el)el.classList.remove('route-subsection-hidden')});if(section==='membership'){[hero,steps,profile,payments,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='payments'){[hero,steps,profile,membership,upgrade,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='checkout'){[hero,steps,profile,membership,upgrade,payments].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='account'){[steps,payments,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}}
  function ensureContact(){let el=document.getElementById('routeContactPage');if(!el){el=document.createElement('section');el.id='routeContactPage';el.className='panel';el.innerHTML='<div class="card pad" style="max-width:760px;margin:0 auto"><span class="eyebrow">BANKER TIPS SUPPORT</span><h1>Contact us</h1><p>For account, subscription or payment assistance, contact the support channel published by Banker Tips. Never share your M-Pesa PIN or password.</p><p>If you have paid, keep your transaction receipt and account email ready when contacting support.</p><p><a class="btn" href="/my-account" data-route="/my-account">Open My Account</a></p></div>';document.querySelector('main')?.appendChild(el)}return el}
  function trackPageView(path,heartbeat=false){try{fetch('/api/analytics/visit',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,heartbeat})}).catch(()=>{});}catch(_){}}
- function routeTo(path,opts={}){path=norm(path);const url=new URL(path,location.origin);const route=routes[url.pathname];if(route?.redirect){location.replace(route.redirect);return}if(!route){location.assign('/404');return}if(navigating)return;navigating=true;const loading=document.getElementById('routeLoadingBar');if(loading)loading.hidden=false;
+ function routeTo(path,opts={}){path=norm(path);const url=new URL(path,location.origin);const route=routes[url.pathname];if(!route){location.assign('/404');return}if(navigating)return;navigating=true;const loading=document.getElementById('routeLoadingBar');if(loading)loading.hidden=false;
   closeRouteModals();document.querySelectorAll('.panel').forEach(p=>{p.classList.remove('active','route-enter')});const oldContact=document.getElementById('routeContactPage');if(oldContact)oldContact.classList.remove('active');
   if(route.auth){const modal=document.getElementById(route.auth);if(modal){modal.classList.add('route-standalone-auth');modal.classList.add('open');modal.setAttribute('aria-hidden','false');if(route.auth==='registerModal'){const pkg=url.searchParams.get('package')||url.searchParams.get('plan')||'';if(['daily','weekly','monthly'].includes(pkg)){registrationPackage=pkg;const f=document.getElementById('selectedPackage');if(f)f.value=pkg;updateRegistrationFlow()}else if(!['daily','weekly','monthly'].includes(registrationPackage)){registrationPackage='';updateRegistrationFlow()}}}}
   else if(route.panel==='contact'){const c=ensureContact();c.classList.add('active','route-enter')}
@@ -3827,7 +3804,7 @@ checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder(
   if(!opts.noHistory){if(opts.replace)history.replaceState({route:path},'',url.pathname+url.search);else history.pushState({route:path},'',url.pathname+url.search)}trackPageView(url.pathname);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>{if(loading)loading.hidden=true;navigating=false},220);
  }
  window.navigateBankerTips=routeTo;
- document.addEventListener('click',function(e){const link=e.target.closest('a[data-route]');if(link){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();routeTo(link.getAttribute('href'));return}const reg=e.target.closest('#registerNavButton');if(reg){e.preventDefault();e.stopImmediatePropagation();routeTo('/sign-up');return}const auth=e.target.closest('#authNavButton');if(auth){e.preventDefault();e.stopImmediatePropagation();if(currentUser)handleAuthButton();else routeTo('/sign-up');return}const brand=e.target.closest('#brandHome');if(brand){e.preventDefault();e.stopImmediatePropagation();routeTo('/');return}const pkg=e.target.closest('.choose-package');if(pkg){const key=pkg.dataset.package;if(['daily','weekly','monthly'].includes(key)){e.preventDefault();if(currentUser){routeTo('/checkout');return}e.stopImmediatePropagation();routeTo('/sign-up?package='+encodeURIComponent(key));return}}const sw=e.target.closest('[data-switch-auth]');if(sw){e.preventDefault();e.stopImmediatePropagation();routeTo(sw.dataset.switchAuth==='login'?'/login':'/register');return}},true);
+ document.addEventListener('click',function(e){const link=e.target.closest('a[data-route]');if(link){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();routeTo(link.getAttribute('href'));return}const reg=e.target.closest('#registerNavButton');if(reg){e.preventDefault();e.stopImmediatePropagation();routeTo('/register');return}const auth=e.target.closest('#authNavButton');if(auth&&(!auth.dataset.action||auth.dataset.action==='login')){e.preventDefault();e.stopImmediatePropagation();routeTo('/login');return}const brand=e.target.closest('#brandHome');if(brand){e.preventDefault();e.stopImmediatePropagation();routeTo('/');return}const pkg=e.target.closest('.choose-package');if(pkg){const key=pkg.dataset.package;if(['daily','weekly','monthly'].includes(key)){e.preventDefault();if(currentUser){routeTo('/checkout');return}e.stopImmediatePropagation();routeTo('/register?package='+encodeURIComponent(key));return}}const sw=e.target.closest('[data-switch-auth]');if(sw){e.preventDefault();e.stopImmediatePropagation();routeTo(sw.dataset.switchAuth==='login'?'/login':'/register');return}},true);
  window.addEventListener('popstate',()=>routeTo(location.pathname+location.search,{noHistory:true}));
  // Password visibility controls are added without changing submitted values.
  [['regPassword','registerForm'],['loginPassword','loginForm']].forEach(([id,formId])=>{const input=document.getElementById(id);if(!input||input.dataset.visibilityAdded)return;input.dataset.visibilityAdded='1';const btn=document.createElement('button');btn.type='button';btn.className='btn secondary small';btn.textContent='Show password';btn.style.marginTop='8px';btn.setAttribute('aria-controls',id);btn.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'Hide password':'Show password';btn.setAttribute('aria-pressed',String(show))});input.insertAdjacentElement('afterend',btn)});
