@@ -1628,13 +1628,14 @@ app.delete("/api/admin/tips/:id", requireAuth, requireAdmin, csrfCheck, async (r
 });
 
 const FRONTEND_ROUTES = new Set([
-  "/", "/home",
+  "/",
   "/register", "/sign-up", "/login", "/sign-in",
   "/free-tips", "/free-tips-history", "/free-tips-results",
   "/vip-packages", "/subscribe", "/subscription",
   "/my-account", "/payment-history", "/checkout",
   "/contact", "/premium-tips", "/vip-tips-history", "/2-plus-odds", "/match-centre", "/admin"
 ]);
+app.get("/home", (req, res) => res.redirect(301, "/"));
 app.get("*", (req, res, next) => {
   if (req.path.startsWith("/api/") || req.path.includes(".")) return next();
   if (!FRONTEND_ROUTES.has(req.path)) return res.status(404).type("text").send("404 — Page not found");
