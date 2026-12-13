@@ -738,6 +738,50 @@ button, input, select, textarea {
  .upgrade-action{width:100%;max-width:none;margin-top:12px}
 }
 
+
+
+/* Unified result badges: verified-style Won/Lost and clear settlement states. */
+.status {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:0 !important;
+  max-width:100%;
+  padding:6px 9px !important;
+  border:1px solid transparent;
+  border-radius:999px !important;
+  font-size:.76rem !important;
+  font-weight:800 !important;
+  line-height:1.15 !important;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+.status-icon { position:relative; display:inline-grid; place-items:center; flex:0 0 16px; width:16px; height:16px; line-height:1; }
+.status-seal > .fa-certificate { font-size:16px; }
+.status-seal > .status-mark { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:#fff; font-size:8px; font-weight:900; }
+.status-simple-icon { font-size:13px; flex:0 0 auto; }
+.status-won { background:#e3f7f1 !important; color:#168b72 !important; border-color:#c4ecdf !important; }
+.status-won .status-seal > .fa-certificate { color:#20b795; }
+.status-lost { background:#fff0f0 !important; color:#c94343 !important; border-color:#f5d0d0 !important; }
+.status-lost .status-seal > .fa-certificate { color:#df5a5a; }
+.status-postponed { background:#eef3f8 !important; color:#52677e !important; border-color:#d9e2eb !important; }
+.status-void { background:#f0f1f3 !important; color:#626b76 !important; border-color:#dfe2e6 !important; }
+.status-pending { background:#fff6df !important; color:#a66a0a !important; border-color:#f5e5b8 !important; }
+[data-theme="dark"] .status-won { background:#123b32 !important; color:#72d7bd !important; border-color:#205a4b !important; }
+[data-theme="dark"] .status-won .status-seal > .fa-certificate { color:#1aa887; }
+[data-theme="dark"] .status-lost { background:#421f28 !important; color:#ffaaaa !important; border-color:#69313c !important; }
+[data-theme="dark"] .status-lost .status-seal > .fa-certificate { color:#d94e5b; }
+[data-theme="dark"] .status-postponed { background:#263648 !important; color:#c0cfdf !important; border-color:#3b5067 !important; }
+[data-theme="dark"] .status-void { background:#303844 !important; color:#c4cbd4 !important; border-color:#46515e !important; }
+[data-theme="dark"] .status-pending { background:#493719 !important; color:#f5d27a !important; border-color:#705522 !important; }
+@media(max-width:700px) {
+  .tips-table .status { gap:5px; padding:6px 8px !important; font-size:.72rem !important; }
+  .tips-table .status-icon { flex-basis:15px; width:15px; height:15px; }
+  .tips-table .status-seal > .fa-certificate { font-size:15px; }
+  .tips-table .status-seal > .status-mark { font-size:7px; }
+}
+
 </style>
 
 <style id="membership-approval-redesign">
@@ -2308,7 +2352,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
      <div class="field"><label for="tipPick">Tip</label><input id="tipPick" maxlength="60" placeholder="e.g. Over 2.5" required></div>
      <div class="field"><label for="tipOdds">Odds</label><input id="tipOdds" type="number" min="1" max="1000" step=".01" required></div>
      <div class="field"><label for="tipType">Category</label><select id="tipType"><option value="free">Free</option><option value="premium">VIP Premium</option><option value="two_plus">2+ Odds Accumulator</option></select><small class="subtext">For 2+ Odds, add at least two different matches on the same date. Add each match as its own 2+ Odds entry using the same date. Save one match, then enter the next match for that date. Individual odds must be above 1.00; all different matches are multiplied and the combined total must be 2.00–2.99.</small></div>
-     <div class="field"><label for="tipStatus">Result</label><select id="tipStatus"><option value="Pending">Pending</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Void">Void</option></select></div>
+     <div class="field"><label for="tipStatus">Result</label><select id="tipStatus"><option value="Pending">Pending</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Postponed">Postponed</option><option value="Void">Void</option></select></div>
     </div>
     <div class="form-actions"><button class="btn" type="submit" id="saveTipButton"><i class="fa-solid fa-calendar-check"></i> Save / schedule tip</button><button class="btn ghost" type="button" id="clearTip">Clear form</button></div><div class="msg" id="adminMessage" role="status"></div>
    </form></div>
@@ -2439,10 +2483,16 @@ const prettyDate = (value) => {
 };
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeStatus = (status) => {
-  const s = String(status || 'Pending').toLowerCase();
-  const cls = s === 'won' ? 'won' : s === 'lost' ? 'lost' : s === 'void' ? 'void' : 'pending';
-  const label = ['won','lost','void','pending'].includes(s) ? s[0].toUpperCase()+s.slice(1) : 'Pending';
-  return `<span class="status ${cls}">${label}</span>`;
+  const s = String(status || 'Pending').trim().toLowerCase();
+  const definitions = {
+    won: { cls: 'won status-won', label: 'Won', icon: '<span class="status-icon status-seal" aria-hidden="true"><i class="fa-solid fa-certificate"></i><i class="fa-solid fa-check status-mark"></i></span>' },
+    lost: { cls: 'lost status-lost', label: 'Lost', icon: '<span class="status-icon status-seal" aria-hidden="true"><i class="fa-solid fa-certificate"></i><i class="fa-solid fa-xmark status-mark"></i></span>' },
+    postponed: { cls: 'postponed status-postponed', label: 'Postponed', icon: '<i class="fa-solid fa-arrows-rotate status-simple-icon" aria-hidden="true"></i>' },
+    void: { cls: 'void status-void', label: 'Void', icon: '<i class="fa-solid fa-circle-minus status-simple-icon" aria-hidden="true"></i>' },
+    pending: { cls: 'pending status-pending', label: 'Pending', icon: '<i class="fa-regular fa-clock status-simple-icon" aria-hidden="true"></i>' }
+  };
+  const item = definitions[s] || definitions.pending;
+  return `<span class="status ${item.cls}">${item.icon}<span>${item.label}</span></span>`;
 };
 let currentUser = null;
 let lastTips = [];
