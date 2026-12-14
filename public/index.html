@@ -5971,5 +5971,120 @@ header,.site-header,.topbar,.main-header{
   border-color:var(--line) !important;
   color:var(--ink);
 }
+
+
+/* Free Tips accumulator: full-width horizontal summary on desktop and mobile.
+   Keep the five-column match table and all tip rendering/calculation unchanged. */
+#freePanel .free-home-day-card table.tips-table tbody tr.total-odds-row {
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+  background:transparent !important;
+  border:0 !important;
+}
+#freePanel .free-home-day-card table.tips-table tbody tr.total-odds-row > td {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:16px !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  margin:10px 0 !important;
+  padding:14px 20px !important;
+  box-sizing:border-box !important;
+  border:1px solid var(--table-blue-border,#a8d7f0) !important;
+  border-radius:12px !important;
+  background:var(--table-blue-cell,#d8efff) !important;
+  color:var(--table-blue-text,#315d7c) !important;
+  text-align:left !important;
+  white-space:normal !important;
+  line-height:1.35 !important;
+}
+#freePanel .free-home-day-card table.tips-table .total-odds-label {
+  display:block !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  margin:0 !important;
+  color:var(--table-blue-text,#315d7c) !important;
+  font-size:.82rem !important;
+  font-weight:850 !important;
+  letter-spacing:.045em !important;
+  line-height:1.35 !important;
+  overflow-wrap:anywhere !important;
+  word-break:normal !important;
+}
+#freePanel .free-home-day-card table.tips-table .total-odds-value {
+  display:inline-flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:82px !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:8px 16px !important;
+  border:1px solid #b9dff3 !important;
+  border-radius:10px !important;
+  background:#fff !important;
+  color:#075985 !important;
+  font-size:1rem !important;
+  font-weight:900 !important;
+  font-variant-numeric:tabular-nums !important;
+  white-space:nowrap !important;
+  box-sizing:border-box !important;
+}
+@media(max-width:700px) {
+  #freePanel .free-home-day-card table.tips-table tbody tr.total-odds-row > td {
+    width:calc(100% - 16px) !important;
+    max-width:calc(100% - 16px) !important;
+    margin:9px 8px 10px !important;
+    padding:12px 14px !important;
+    gap:10px !important;
+    border-radius:11px !important;
+  }
+  #freePanel .free-home-day-card table.tips-table .total-odds-label {
+    font-size:.74rem !important;
+    letter-spacing:.04em !important;
+  }
+  #freePanel .free-home-day-card table.tips-table .total-odds-value {
+    min-width:70px !important;
+    padding:7px 11px !important;
+    font-size:.94rem !important;
+  }
+}
+@media(max-width:380px) {
+  #freePanel .free-home-day-card table.tips-table tbody tr.total-odds-row > td {
+    width:calc(100% - 12px) !important;
+    max-width:calc(100% - 12px) !important;
+    margin:8px 6px 9px !important;
+    padding:10px 10px !important;
+    gap:8px !important;
+  }
+  #freePanel .free-home-day-card table.tips-table .total-odds-label {
+    font-size:.68rem !important;
+  }
+  #freePanel .free-home-day-card table.tips-table .total-odds-value {
+    min-width:62px !important;
+    padding:6px 8px !important;
+  }
+}
+[data-theme="dark"] #freePanel .free-home-day-card table.tips-table tbody tr.total-odds-row > td {
+  background:var(--soft) !important;
+  border-color:var(--line) !important;
+  color:var(--ink) !important;
+}
+[data-theme="dark"] #freePanel .free-home-day-card table.tips-table .total-odds-label {
+  color:var(--ink) !important;
+}
+[data-theme="dark"] #freePanel .free-home-day-card table.tips-table .total-odds-value {
+  background:#102b3d !important;
+  border-color:#315b76 !important;
+  color:#bceaff !important;
+}
 </style>
 
