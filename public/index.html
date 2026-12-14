@@ -31,8 +31,6 @@
 
 <meta name="description" content="Explore daily football predictions, match results, tips history and premium membership with Banker Tips.">
 <title>Banker Tips — Football Intelligence & Match Insights</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{color-scheme:light;--bg:#f3f7fb;--surface:#fff;--ink:#102033;--muted:#617286;--line:#dce6ef;--blue:#0284c7;--blue2:#075985;--soft:#eaf6fd;--green:#15803d;--greenbg:#dcfce7;--red:#b91c1c;--redbg:#fee2e2;--amber:#a16207;--amberbg:#fef3c7;--radius:16px;--shadow:0 12px 35px rgba(15,53,82,.08)}
@@ -2107,7 +2105,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
 <a class="skip-link" href="#mainContent">Skip to main content</a>
 <header>
  <div class="wrap header-inner">
-  <a class="brand" href="#" id="brandHome" aria-label="Banker Tips home"><span class="brand-mark"><img src="images/bankertipslogo.png" alt="Banker Tips logo"></span><span class="brand-copy"><span class="brand-name">BANKER <span>TIPS</span></span><span class="brand-tagline">FOOTBALL INTELLIGENCE</span></span></a>
+  <a class="brand" href="#" id="brandHome" aria-label="Banker Tips home"><span class="brand-mark"><img src="images/bankertipslogo.png" alt="Banker Tips logo" loading="eager" fetchpriority="high" decoding="async"></span><span class="brand-copy"><span class="brand-name">BANKER <span>TIPS</span></span><span class="brand-tagline">FOOTBALL INTELLIGENCE</span></span></a>
   <div class="head-actions">
    <nav class="top-links" id="topLinks" aria-label="Account navigation">
     <button class="btn secondary" id="registerNavButton"><i class="fa-solid fa-user-plus"></i> Register</button>
@@ -3322,6 +3320,59 @@ function downloadMembershipPdf() {
 }
 [data-theme="dark"] #vipHistoryPanel .history-day-card{border-color:var(--line);}
 </style>
+
+<style id="bankertips-professional-responsive-performance">
+:root{--bt-focus:#38bdf8;--bt-ease:cubic-bezier(.2,.7,.2,1)}
+html{scroll-padding-top:88px; text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{min-width:320px;overflow-x:hidden}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,.btn,.icon-btn,.menu-btn{touch-action:manipulation}
+.btn,.icon-btn,.menu-btn,.card,.info-card,.summary-tile,.pay-pill,.field input,.field select,.field textarea{transition:background-color .18s var(--bt-ease),border-color .18s var(--bt-ease),box-shadow .18s var(--bt-ease),transform .18s var(--bt-ease)}
+.btn{min-height:43px;letter-spacing:-.01em}
+.btn:focus-visible,.icon-btn:focus-visible,.menu-btn:focus-visible,.bottom-nav a:focus-visible,.bottom-nav button:focus-visible{outline:3px solid var(--bt-focus);outline-offset:3px}
+.card,.info-card,.summary-tile{box-shadow:0 5px 22px rgba(20,55,88,.055)}
+.card:hover{border-color:color-mix(in srgb,var(--blue) 22%,var(--line))}
+.field input,.field select,.field textarea{min-height:46px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 13%,transparent)}
+.table-scroll{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+img{height:auto}
+#mainContent{min-height:55vh}
+.bottom-nav{padding-top:9px;backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px)}
+.bottom-nav button,.bottom-nav>a{min-height:48px}
+.modal{padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.modal-box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Keep the mobile layout calm and prevent long labels from pushing controls off-screen. */
+@media(max-width:700px){
+  .wrap{width:calc(100% - 24px)}
+  .header-inner{gap:8px}
+  .head-actions{gap:6px}
+  .icon-btn,.menu-btn{width:39px;height:39px;flex:0 0 39px}
+  .hero{gap:12px;padding:23px 19px}
+  .hero h1{letter-spacing:-.04em}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:9px}
+  .hero-actions .btn,.hero-secondary{min-height:43px}
+  .section-head{gap:9px}
+  .grid-3{grid-template-columns:minmax(0,1fr)}
+  .form-grid{gap:11px}
+  .form-actions>*{flex:1 1 140px}
+  .bottom-nav{justify-content:space-around}
+  .bottom-nav button,.bottom-nav>a{min-width:0;max-width:none}
+  .notice{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  .brand-name{font-size:1rem}
+  .brand-tagline{font-size:.48rem}
+  .hero h1{font-size:1.65rem}
+  .bottom-nav button,.bottom-nav>a{font-size:.61rem}
+  .bottom-nav button i,.bottom-nav>a i{font-size:1rem}
+}
+@media(hover:hover) and (pointer:fine){.btn:hover,.icon-btn:hover,.menu-btn:hover{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </head><body>
 <a class="skip-link" href="#mainContent">Skip to main content</a><div class="brand">BANKER TIPS</div><h1>Membership Approval Register</h1><div class="meta">Generated ${esc(new Date().toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}))} EAT · Subscribers listed newest first</div><table><thead><tr><th>#</th><th>Email</th><th>Phone</th><th>Package</th><th>Payment date &amp; time</th><th>Status</th><th>Membership expiry</th></tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')}</tbody></table><div class="foot">Payment times are shown only where a payment timestamp is available in the membership data. All displayed times use East Africa Time (EAT).</div><script>window.onload=()=>{window.print();};<\/script>
 
@@ -5094,6 +5145,38 @@ header,.site-header,.topbar,.main-header{
 [data-theme="dark"] #premiumPanel .tips-table tbody tr.total-odds-row{background:var(--table-blue-cell)!important}
 [data-theme="dark"] #premiumPanel .tips-table .total-odds-value{background:#102b3d!important;color:#bceaff!important;border-color:#8bbbd5!important}
 </style>
+
+<script id="bankertips-media-performance">
+(function(){
+  'use strict';
+  function optimizeMedia(root){
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll('img').forEach(function(img){
+      if(!img.hasAttribute('loading') && !img.closest('.brand-mark')) img.loading='lazy';
+      if(!img.hasAttribute('decoding')) img.decoding='async';
+    });
+    root.querySelectorAll('iframe').forEach(function(frame){
+      if(!frame.hasAttribute('loading')) frame.loading='lazy';
+    });
+  }
+  optimizeMedia(document);
+  if('MutationObserver' in window){
+    var observer=new MutationObserver(function(records){
+      records.forEach(function(record){record.addedNodes.forEach(function(node){
+        if(node.nodeType!==1)return;
+        if(node.matches&&node.matches('img,iframe')){
+          if(node.tagName==='IMG'&&!node.closest('.brand-mark')&&!node.hasAttribute('loading'))node.loading='lazy';
+          if(!node.hasAttribute('decoding')&&node.tagName==='IMG')node.decoding='async';
+          if(node.tagName==='IFRAME'&&!node.hasAttribute('loading'))node.loading='lazy';
+        }
+        optimizeMedia(node);
+      });});
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+})();
+</script>
+
 </body>
 </html>
 
