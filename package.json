@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check api/index.js && node --check lib/accumulator.js && node tests/accumulator.test.js"
+    "check": "node --check server.js && node --check lib/accumulator.js && node tests/accumulator.test.js"
   },
   "engines": {
     "node": ">=20.0.0"

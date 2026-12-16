@@ -73,38 +73,15 @@ app.use(helmet({
 
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "")
   .split(",").map(v => v.trim()).filter(Boolean);
-
-// Banker Tips is deployed as one same-origin Vercel app. Same-origin browser
-// requests must work even when FRONTEND_ORIGIN is not configured. Explicitly
-// configured external origins remain supported for a separately hosted UI.
-function requestOrigin(req) {
-  try {
-    const proto = String(req.get("x-forwarded-proto") || req.protocol || "https").split(",")[0].trim();
-    const host = String(req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim();
-    return host ? new URL(`${proto}://${host}`).origin : "";
-  } catch (_) {
-    return "";
-  }
-}
-function isAllowedRequestOrigin(req, origin) {
-  return Boolean(origin) && (origin === requestOrigin(req) || allowedOrigins.includes(origin));
-}
-app.use((req, res, next) => {
-  const origin = req.get("origin");
-  // CORS is not needed for same-origin requests, but explicitly allow them.
-  // Keep credentials support for any separately hosted origin in the allowlist.
-  if (!origin) return next();
-  if (!isAllowedRequestOrigin(req, origin)) {
-    return res.status(403).json({ success: false, message: "Request origin not allowed." });
-  }
-  res.setHeader("Access-Control-Allow-Origin", origin);
-  res.setHeader("Access-Control-Allow-Credentials", "true");
-  res.setHeader("Vary", "Origin");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-  if (req.method === "OPTIONS") return res.sendStatus(204);
-  next();
-});
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Origin not allowed by CORS"));
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 app.use(cookieParser());
@@ -390,9 +367,12 @@ function validEmail(email) {
 function csrfCheck(req, res, next) {
   const origin = req.get("origin");
   const referer = req.get("referer");
-  const candidate = origin || (() => { try { return referer ? new URL(referer).origin : ""; } catch { return ""; } })();
-  if (candidate && !isAllowedRequestOrigin(req, candidate)) {
-    return res.status(403).json({ success: false, message: "Request origin rejected." });
+  const expected = (process.env.FRONTEND_ORIGIN || "").split(",").map(v => v.trim()).filter(Boolean);
+  if (expected.length && (origin || referer)) {
+    const candidate = origin || (() => { try { return new URL(referer).origin; } catch { return ""; } })();
+    if (candidate && !expected.includes(candidate)) {
+      return res.status(403).json({ success: false, message: "Request origin rejected." });
+    }
   }
   next();
 }
@@ -761,7 +741,6 @@ async function initializeDatabase() {
   console.log("Banker Tips database initialized for this function instance.");
 }
 app.use("/api", async (req, res, next) => {
-  if (req.path === "/health") return next();
   try {
     if (!databaseInitialization) {
       databaseInitialization = initializeDatabase().catch(err => {
@@ -874,41 +853,8 @@ app.delete("/api/admin/matches/:id", requireAuth, requireAdmin, csrfCheck, async
 });
 
 
-app.get("/api/health", async (req, res) => {
-  try {
-    if (!databaseInitialization) {
-      databaseInitialization = initializeDatabase().catch(err => {
-        databaseInitialization = null;
-        throw err;
-      });
-    }
-    await databaseInitialization;
-    return res.json({
-      success: true,
-      status: "ok",
-      database: "connected",
-      checks: {
-        mongodbUriConfigured: Boolean(process.env.MONGODB_URI),
-        jwtSecretConfigured: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32),
-        adminBootstrapConfigured: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
-      }
-    });
-  } catch (err) {
-    console.error("Health check failed:", err.message);
-    return res.status(503).json({
-      success: false,
-      status: "degraded",
-      database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-      checks: {
-        mongodbUriConfigured: Boolean(process.env.MONGODB_URI),
-        jwtSecretConfigured: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32),
-        adminBootstrapConfigured: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
-      },
-      message: !process.env.MONGODB_URI ? "MONGODB_URI is missing in Vercel Environment Variables."
-        : (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) ? "JWT_SECRET is missing or shorter than 32 characters."
-        : "Database connection or initialization failed. Check the Vercel Function logs and MongoDB Atlas Network Access."
-    });
-  }
+app.get("/api/health", (req, res) => {
+  res.json({ success: true, status: "ok", database: mongoose.connection.readyState === 1 ? "connected" : "connecting" });
 });
 
 // Public prices are read-only; only authenticated administrators can change them.
