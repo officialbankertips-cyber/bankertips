@@ -2250,7 +2250,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
    <div class="payment-options-heading"><div><span class="payment-kicker"><i class="fa-solid fa-shield-halved"></i> SECURE CHECKOUT</span><h3>Payment methods</h3><p>Select an available payment option below to view step-by-step checkout instructions.</p></div><span class="payment-lock"><i class="fa-solid fa-lock"></i> Protected</span></div>
    <div class="payment-methods payment-method-grid" role="group" aria-label="Choose a payment method">
     <button class="pay-method selected" type="button" data-payment-method="mpesa" aria-pressed="true"><span class="method-icon mpesa-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="method-copy"><strong>M-Pesa</strong><small>Mobile money</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
-     <button class="pay-method" type="button" data-payment-method="tz_sendmoney" aria-pressed="false" hidden><span class="method-icon eversend-icon"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="method-copy"><strong>Send Money</strong><small>Tanzania · Mobile number</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
+     <button class="pay-method" type="button" data-payment-method="tz_sendmoney" aria-pressed="false" style="display:none"><span class="method-icon eversend-icon"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="method-copy"><strong>Send Money</strong><small>Tanzania · Mobile number</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="skrill" aria-pressed="false"><span class="method-icon skrill-icon"><i class="fa-solid fa-wallet"></i></span><span class="method-copy"><strong>Skrill</strong><small>Digital wallet</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="eversend" aria-pressed="false"><span class="method-icon eversend-icon"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="method-copy"><strong>Eversend</strong><small>Digital payments</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="binance" aria-pressed="false"><span class="method-icon binance-icon"><i class="fa-brands fa-bitcoin"></i></span><span class="method-copy"><strong>Binance Pay</strong><small>Crypto payments</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
@@ -3008,7 +3008,7 @@ function formatCountryAmount(country,amount){const cfg=countryPackagePrices[coun
 function updatePaymentUI(){
   const country=activeCountry(),cfg=countryPackagePrices[country],input=$('mpesaPhone'),notice=$('mpesaPaymentNotice');
   const tzManualButton=document.querySelector('.pay-method[data-payment-method="tz_sendmoney"]');
-  if(tzManualButton){tzManualButton.hidden=country!=='TZ';tzManualButton.disabled=country!=='TZ';}
+  if(tzManualButton){const showTanzaniaSendMoney=country==='TZ';tzManualButton.hidden=!showTanzaniaSendMoney;tzManualButton.disabled=!showTanzaniaSendMoney;tzManualButton.style.setProperty('display',showTanzaniaSendMoney?'flex':'none','important');}
   if(country!=='TZ' && window.getBankerPaymentMethod?.()==='tz_sendmoney') window.selectBankerPaymentMethod?.('mpesa');
   if(internationalPricingCountries.includes(country)){
     const mpesaView=$('mpesaCheckoutView');if(mpesaView)mpesaView.hidden=true;
@@ -5228,6 +5228,7 @@ header,.site-header,.topbar,.main-header{
 .country-overview-card.country-other{border-color:#b8d9ed;background:linear-gradient(145deg,#f5fbff,#e8f4fc)}
 .vip-price-country-grid{grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
 .pay-method[hidden]{display:none!important}
+.pay-method[data-payment-method="tz_sendmoney"]{align-items:center}
 #regPhone:disabled{display:none}
 @media(max-width:700px){.country-overview-grid,.vip-price-country-grid{grid-template-columns:1fr}}
 </style>
