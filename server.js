@@ -1098,6 +1098,36 @@ app.post("/api/payments/optimapay/global", requireAuth, csrfCheck, async (req, r
   }
 });
 
+app.post("/api/payments/tanzania/manual", requireAuth, csrfCheck, async (req, res) => {
+  try {
+    if (req.user.role === "admin") return res.status(400).json({ success: false, message: "Admin accounts do not need VIP payments." });
+    if (String(req.user.country || "").toUpperCase() !== "TZ") return res.status(403).json({ success: false, message: "This payment method is available to Tanzania accounts only." });
+    const packageKey = String(req.user.selectedPackage || "").toLowerCase();
+    const prices = await getVipPrices();
+    const amount = Number(prices.TZ?.[packageKey]);
+    if (!["daily", "weekly", "monthly"].includes(packageKey) || !Number.isSafeInteger(amount) || amount < 1) {
+      return res.status(400).json({ success: false, message: "Choose a valid Tanzania VIP package before checkout." });
+    }
+    const reference = `BTTZ${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(4).toString("hex").toUpperCase()}`.slice(0, 50);
+    const payment = await Payment.create({
+      user: req.user._id, package: packageKey, amount, phone: "+255799186071",
+      country: "TZ", currency: "TZS", provider: "manual_tz_sendmoney",
+      reference, status: "pending",
+      providerMessage: "Awaiting Tanzania Send Money receipt and administrator verification."
+    });
+    await recordAudit(req, "tanzania-payment.initiated", "payment", payment._id, `TZS ${amount} ${packageKey} payment initiated via Tanzania Send Money. Reference ${reference}.`);
+    return res.status(201).json({
+      success: true, paymentId: String(payment._id), reference, amount,
+      currency: "TZS", package: packageKey, method: "tanzania_send_money",
+      status: "pending", recipient: "+255799186071",
+      message: "Payment reference created. Send the exact amount to +255 799 186 071 and submit your receipt for manual verification."
+    });
+  } catch (err) {
+    console.error("Tanzania manual payment creation failed:", err.message);
+    return res.status(500).json({ success: false, message: "Could not create the Tanzania payment record." });
+  }
+});
+
 app.post("/api/payments/international/manual", requireAuth, csrfCheck, async (req, res) => {
   try {
     if (req.user.role === "admin") return res.status(400).json({ success: false, message: "Admin accounts do not need VIP payments." });
@@ -1278,18 +1308,27 @@ app.patch("/api/admin/users/:id/vip", requireAuth, requireAdmin, csrfCheck, asyn
     let internationalPaymentToVerify = null;
     if (action === "approve") {
       if (!PACKAGE_DAYS[user.selectedPackage]) return res.status(400).json({ success: false, message: "This user has no valid selected package." });
-      // International accounts must have a matching pending manual-payment record.
-      // This prevents accidental activation from the membership screen without a checkout reference.
-      if (INTERNATIONAL_COUNTRIES.includes(String(user.country || "").toUpperCase())) {
+      // Manual-payment countries require a matching pending checkout record before VIP activation.
+      const memberCountry = String(user.country || "").toUpperCase();
+      const hasTanzaniaManualPayment = memberCountry === "TZ"
+        ? Boolean(await Payment.exists({ user: user._id, country: "TZ", status: "pending", provider: "manual_tz_sendmoney" }))
+        : false;
+      const isManualPaymentMember = INTERNATIONAL_COUNTRIES.includes(memberCountry) || hasTanzaniaManualPayment;
+      if (isManualPaymentMember) {
+        const allowedManualProviders = memberCountry === "TZ"
+          ? ["manual_tz_sendmoney"]
+          : ["manual_skrill", "manual_eversend", "manual_binance"];
         internationalPaymentToVerify = await Payment.findOne({
           user: user._id,
-          country: user.country,
+          country: memberCountry,
           package: user.selectedPackage,
           status: "pending",
-          provider: { $in: ["manual_skrill", "manual_eversend", "manual_binance"] }
+          provider: { $in: allowedManualProviders }
         }).sort({ createdAt: -1 });
         if (!internationalPaymentToVerify) {
-          return res.status(400).json({ success: false, message: "No pending international payment matches this member and package. Ask the customer to complete checkout and submit a payment reference and receipt before approving." });
+          return res.status(400).json({ success: false, message: memberCountry === "TZ"
+            ? "No pending Tanzania Send Money payment matches this member and package. Ask the customer to complete checkout and submit the receipt before approving."
+            : "No pending international payment matches this member and package. Ask the customer to complete checkout and submit a payment reference and receipt before approving." });
         }
       }
       const wasActive = user.isActivated && user.membershipStatus === "active";
@@ -1308,15 +1347,18 @@ app.patch("/api/admin/users/:id/vip", requireAuth, requireAdmin, csrfCheck, asyn
       return res.status(400).json({ success: false, message: "Choose approve, reject, or revoke." });
     }
     await user.save();
-    if (INTERNATIONAL_COUNTRIES.includes(user.country) && action === "approve" && internationalPaymentToVerify) {
+    if ((INTERNATIONAL_COUNTRIES.includes(user.country) || user.country === "TZ") && action === "approve" && internationalPaymentToVerify) {
       internationalPaymentToVerify.status = "completed";
       internationalPaymentToVerify.completedAt = new Date();
       internationalPaymentToVerify.updatedAt = new Date();
       internationalPaymentToVerify.transactionCode = internationalPaymentToVerify.reference;
       internationalPaymentToVerify.providerMessage = "International payment proof manually verified by administrator.";
       await internationalPaymentToVerify.save();
-    } else if (INTERNATIONAL_COUNTRIES.includes(user.country) && action === "reject") {
-      await Payment.updateMany({ user: user._id, country: user.country, status: "pending", provider: { $in: ["manual_skrill", "manual_eversend", "manual_binance"] } }, { $set: { status: "failed", updatedAt: new Date(), providerMessage: "Membership request rejected by administrator." } });
+    } else if ((INTERNATIONAL_COUNTRIES.includes(user.country) || user.country === "TZ") && action === "reject") {
+      const rejectedProviders = user.country === "TZ"
+        ? ["manual_tz_sendmoney"]
+        : ["manual_skrill", "manual_eversend", "manual_binance"];
+      await Payment.updateMany({ user: user._id, country: user.country, status: "pending", provider: { $in: rejectedProviders } }, { $set: { status: "failed", updatedAt: new Date(), providerMessage: "Membership request rejected by administrator." } });
     }
     await recordAudit(req, `membership.${action}`, "user", user._id, `${action} membership for ${user.email}`);
     res.json({ success: true, message: action === "approve" ? "Membership approved and activated." : action === "reject" ? "Membership request rejected." : "VIP access revoked.", user: safeUser(user) });
