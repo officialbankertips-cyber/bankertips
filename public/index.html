@@ -2250,7 +2250,6 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
    <div class="payment-options-heading"><div><span class="payment-kicker"><i class="fa-solid fa-shield-halved"></i> SECURE CHECKOUT</span><h3>Payment methods</h3><p>Select an available payment option below to view step-by-step checkout instructions.</p></div><span class="payment-lock"><i class="fa-solid fa-lock"></i> Protected</span></div>
    <div class="payment-methods payment-method-grid" role="group" aria-label="Choose a payment method">
     <button class="pay-method selected" type="button" data-payment-method="mpesa" aria-pressed="true"><span class="method-icon mpesa-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="method-copy"><strong>M-Pesa</strong><small>Mobile money</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
-     <button class="pay-method" type="button" data-payment-method="tz_sendmoney" aria-pressed="false" style="display:none"><span class="method-icon eversend-icon"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="method-copy"><strong>Send Money</strong><small>Tanzania · Mobile number</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="skrill" aria-pressed="false"><span class="method-icon skrill-icon"><i class="fa-solid fa-wallet"></i></span><span class="method-copy"><strong>Skrill</strong><small>Digital wallet</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="eversend" aria-pressed="false"><span class="method-icon eversend-icon"><i class="fa-solid fa-money-bill-transfer"></i></span><span class="method-copy"><strong>Eversend</strong><small>Digital payments</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
     <button class="pay-method" type="button" data-payment-method="binance" aria-pressed="false"><span class="method-icon binance-icon"><i class="fa-brands fa-bitcoin"></i></span><span class="method-copy"><strong>Binance Pay</strong><small>Crypto payments</small></span><span class="method-status available">Available</span><i class="fa-solid fa-circle-check method-check" aria-hidden="true"></i></button>
@@ -3007,9 +3006,6 @@ function activeCountry(){return supportedPricingCountries.includes(String(curren
 function formatCountryAmount(country,amount){const cfg=countryPackagePrices[country]||countryPackagePrices.KE;const digits=['GHS','ZAR','GBP','USD','ZMW','SLE'].includes(cfg.currency)?2:0;return new Intl.NumberFormat(cfg.locale,{style:'currency',currency:cfg.currency,minimumFractionDigits:digits,maximumFractionDigits:digits}).format(Number(amount)||0);}
 function updatePaymentUI(){
   const country=activeCountry(),cfg=countryPackagePrices[country],input=$('mpesaPhone'),notice=$('mpesaPaymentNotice');
-  const tzManualButton=document.querySelector('.pay-method[data-payment-method="tz_sendmoney"]');
-  if(tzManualButton){const showTanzaniaSendMoney=country==='TZ';tzManualButton.hidden=!showTanzaniaSendMoney;tzManualButton.disabled=!showTanzaniaSendMoney;tzManualButton.style.setProperty('display',showTanzaniaSendMoney?'flex':'none','important');}
-  if(country!=='TZ' && window.getBankerPaymentMethod?.()==='tz_sendmoney') window.selectBankerPaymentMethod?.('mpesa');
   if(internationalPricingCountries.includes(country)){
     const mpesaView=$('mpesaCheckoutView');if(mpesaView)mpesaView.hidden=true;
     const altView=$('altCheckoutView');if(altView)altView.hidden=false;
@@ -3018,11 +3014,6 @@ function updatePaymentUI(){
     const amount=cfg.prices[currentUser?.selectedPackage];if(notice)notice.textContent=amount?`International subscription: ${packageLabel(currentUser.selectedPackage)} — ${formatCountryAmount(country,amount)}. Pay using Skrill, Eversend or Binance Pay.`:'Select a VIP package before paying.';
     if(typeof window.selectBankerPaymentMethod==='function'&&!['skrill','eversend','binance'].includes(window.getBankerPaymentMethod?.()))window.selectBankerPaymentMethod('skrill');
     return;
-  }
-  if(country==='TZ'){
-    document.querySelectorAll('.pay-method[data-payment-method="skrill"],.pay-method[data-payment-method="eversend"],.pay-method[data-payment-method="binance"]').forEach(b=>{b.hidden=true;b.disabled=true;});
-  }else{
-    document.querySelectorAll('.pay-method[data-payment-method="skrill"],.pay-method[data-payment-method="eversend"],.pay-method[data-payment-method="binance"]').forEach(b=>{b.hidden=true;b.disabled=true;});
   }
   document.querySelectorAll('.pay-method[data-payment-method="mpesa"]').forEach(b=>{b.hidden=false;b.disabled=false;});
   document.querySelectorAll('.pay-method[data-payment-method="skrill"],.pay-method[data-payment-method="eversend"],.pay-method[data-payment-method="binance"]').forEach(b=>{b.hidden=true;b.disabled=true;});
@@ -3041,7 +3032,7 @@ function updatePaymentUI(){
   if(!notice)return;
   if(!currentUser){notice.textContent='Sign in or register with a selected package before starting payment.';return;}
   const amount=cfg.prices[currentUser.selectedPackage];
-  notice.textContent=amount?`Selected package: ${packageLabel(currentUser.selectedPackage)} — ${formatCountryAmount(country,amount)}. ${country==='TZ'?'Choose Send Money to transfer directly to our official Tanzania number, or use the mobile-money prompt.':'Complete the payment prompt on your phone.'}`:'You have not selected a VIP package.';
+  notice.textContent=amount?`Selected package: ${packageLabel(currentUser.selectedPackage)} — ${formatCountryAmount(country,amount)}. Complete the payment prompt on your phone.`:'You have not selected a VIP package.';
 }
 async function handleMpesaPayment(event){
   event.preventDefault();
@@ -3058,30 +3049,15 @@ async function handleMpesaPayment(event){
     const started=await api(endpoint,{method:'POST',body:JSON.stringify({phone,provider})});
     if(!started.paymentId)throw new Error(started.message||'The payment service did not return a reference. Please try again.');
     notice.textContent=`${started.message||'Payment prompt sent.'} Amount: ${formatCountryAmount(country,Number(started.amount))}.`;
-    let lastPaymentStatus='pending',lastPaymentMessage='';
-    for(let attempt=0;attempt<5;attempt++){
+    for(let attempt=0;attempt<24;attempt++){
       await new Promise(resolve=>setTimeout(resolve,5000));let result;
-      try{result=await api(`/api/payments/${encodeURIComponent(started.paymentId)}/status`);}catch(err){notice.textContent=`Waiting for payment confirmation. ${err.message} (${attempt+1}/5).`;continue;}
+      try{result=await api(`/api/payments/${encodeURIComponent(started.paymentId)}/status`);}catch(err){notice.textContent=`Waiting for payment confirmation. ${err.message}`;continue;}
       const payment=result.payment||{};
-      lastPaymentStatus=String(payment.status||'pending').toLowerCase();
-      lastPaymentMessage=payment.message||'';
-      if(lastPaymentStatus==='completed'){currentUser=result.user||currentUser;updateAccountUI();updatePaymentUI();notice.textContent=`Payment confirmed${payment.transactionCode?` (reference ${payment.transactionCode})`:''}. Your ${packageLabel(payment.package)} membership is now active.`;setPanel('premiumPanel');await loadPremium();return;}
-      if(lastPaymentStatus==='failed'||lastPaymentStatus==='verification_error'){
-        notice.textContent=`Payment status: Failed (${attempt+1}/5). Checking the final payment result…`;
-      }else{
-        notice.textContent=`Payment status: ${lastPaymentStatus==='verifying'?'checking with OptimaPay':'waiting for your mobile-money PIN / confirmation'} (${attempt+1}/5).`;
-      }
+      if(payment.status==='completed'){currentUser=result.user||currentUser;updateAccountUI();updatePaymentUI();notice.textContent=`Payment confirmed${payment.transactionCode?` (reference ${payment.transactionCode})`:''}. Your ${packageLabel(payment.package)} membership is now active.`;setPanel('premiumPanel');await loadPremium();return;}
+      if(payment.status==='failed'||payment.status==='verification_error'){notice.textContent=payment.message||'Payment could not be verified. If money was deducted, contact support with your transaction reference.';return;}
+      notice.textContent=`Payment status: ${payment.status==='verifying'?'checking with OptimaPay':'waiting for your mobile-money PIN / confirmation'} (${attempt+1}/24).`;
     }
-    if(country==='TZ' && (lastPaymentStatus==='failed'||lastPaymentStatus==='verification_error')){
-      notice.textContent='Payment status: Failed (5/5). You can now use the Send Money option below.';
-      if(typeof window.selectBankerPaymentMethod==='function'){
-        window.selectBankerPaymentMethod('tz_sendmoney');
-        const fallbackIntro=$('altPayIntro');
-        if(fallbackIntro)fallbackIntro.textContent='Your automatic mobile-money payment failed after 5/5 checks. You can now send the exact TZS package amount to +255 799 186 071. Submit your payment receipt for manual verification. Do not pay again if your wallet was already debited.';
-      }
-      return;
-    }
-    notice.textContent='Final confirmation has not arrived after 5/5 checks. Do not initiate another payment if you already approved the prompt or were charged. Contact support with your payment reference.';
+    notice.textContent='Final confirmation has not arrived yet. Do not initiate another payment if you already approved the prompt; check again shortly.';
   }catch(err){notice.textContent=err.message||'Could not start the mobile-money payment.';}
   finally{button.disabled=false;}
 }
@@ -3535,23 +3511,6 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
 (function(){
   const WHATSAPP_NUMBER = '254101047400';
   const altMethods = {
-    tz_sendmoney: {
-      name: 'Tanzania Send Money',
-      tagline: 'Direct mobile-number transfer',
-      theme: 'theme-eversend',
-      icon: '<i class="fa-solid fa-mobile-screen-button"></i>',
-      heading: 'Send Money to Banker Tips',
-      intro: 'If your automatic mobile-money prompt fails, send the exact TZS amount for your selected VIP package to our official Tanzania mobile number below. Your membership will be activated after our team verifies the transfer.',
-      detailLabel: 'OFFICIAL TANZANIA MOBILE NUMBER',
-      detailValue: '+255799186071',
-      steps: [
-        'Open your mobile-money service and choose <strong>Send Money</strong>.',
-        'Enter our official recipient number: <strong>+255 799 186 071</strong>. Confirm the recipient details shown by your network before sending.',
-        'Send the exact amount displayed for your selected VIP package in <strong>Tanzanian Shillings (TZS)</strong>.',
-        'Keep the successful transaction SMS or receipt. Do not share your mobile-money PIN or one-time password.',
-        'Enter your registered Banker Tips email below and submit the payment reference and receipt on WhatsApp for verification.'
-      ]
-    },
     skrill: {
       name: 'Skrill',
       tagline: 'Instant Skrill wallet transfer',
@@ -3673,7 +3632,6 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
 
     const cfg = altMethods[methodKey];
     if (!cfg) return;
-    if(methodKey==='tz_sendmoney' && activeCountry()!=='TZ') return;
     if (mpesaView) mpesaView.hidden = true;
     if (altView) altView.hidden = false;
     if (currentLabel) currentLabel.textContent = cfg.name;
@@ -3723,23 +3681,6 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
 
   $('altVerifyEmail')?.addEventListener('input', updateWhatsappLink);
   $('altWhatsappBtn')?.addEventListener('click', async function(event){
-    if(activeCountry()==='TZ' && selectedMethod==='tz_sendmoney'){
-      event.preventDefault();
-      const button=this, original=button.innerHTML;
-      if(!currentUser){openModal('loginModal');return;}
-      const email=String($('altVerifyEmail')?.value||currentUser.email||'').trim();
-      if(email.toLowerCase()!==String(currentUser.email||'').toLowerCase()){alert('Use the same email address registered to your Banker Tips account.');return;}
-      if(!currentUser.selectedPackage){alert('Select a VIP package before creating a payment reference.');return;}
-      button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Creating payment reference…';
-      try{
-        const created=await api('/api/payments/tanzania/manual',{method:'POST',body:JSON.stringify({})});
-        const amount=formatCountryAmount('TZ',created.amount);
-        const message=['Hello Banker Tips Support,','', 'I have sent my Tanzania VIP subscription payment and request verification.','Payment method: Send Money','Recipient number: +255 799 186 071',`VIP package: ${packageLabel(created.package)}`,`Amount: ${amount}`,`Payment reference: ${created.reference}`,`Registered email: ${currentUser.email}`,'','I am attaching my successful transaction SMS / receipt screenshot.'];
-        window.location.href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message.join('\\n'));
-      }catch(err){alert(err.message||'Could not create payment reference. Please try again.');}
-      finally{button.disabled=false;button.innerHTML=original;}
-      return;
-    }
     if(activeCountry()!=='OTHER')return;
     event.preventDefault();
     const button=this, original=button.innerHTML;
@@ -5243,7 +5184,6 @@ header,.site-header,.topbar,.main-header{
 .country-overview-card.country-other{border-color:#b8d9ed;background:linear-gradient(145deg,#f5fbff,#e8f4fc)}
 .vip-price-country-grid{grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
 .pay-method[hidden]{display:none!important}
-.pay-method[data-payment-method="tz_sendmoney"]{align-items:center}
 #regPhone:disabled{display:none}
 @media(max-width:700px){.country-overview-grid,.vip-price-country-grid{grid-template-columns:1fr}}
 </style>
