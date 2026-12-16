@@ -3058,15 +3058,30 @@ async function handleMpesaPayment(event){
     const started=await api(endpoint,{method:'POST',body:JSON.stringify({phone,provider})});
     if(!started.paymentId)throw new Error(started.message||'The payment service did not return a reference. Please try again.');
     notice.textContent=`${started.message||'Payment prompt sent.'} Amount: ${formatCountryAmount(country,Number(started.amount))}.`;
-    for(let attempt=0;attempt<24;attempt++){
+    let lastPaymentStatus='pending',lastPaymentMessage='';
+    for(let attempt=0;attempt<5;attempt++){
       await new Promise(resolve=>setTimeout(resolve,5000));let result;
-      try{result=await api(`/api/payments/${encodeURIComponent(started.paymentId)}/status`);}catch(err){notice.textContent=`Waiting for payment confirmation. ${err.message}`;continue;}
+      try{result=await api(`/api/payments/${encodeURIComponent(started.paymentId)}/status`);}catch(err){notice.textContent=`Waiting for payment confirmation. ${err.message} (${attempt+1}/5).`;continue;}
       const payment=result.payment||{};
-      if(payment.status==='completed'){currentUser=result.user||currentUser;updateAccountUI();updatePaymentUI();notice.textContent=`Payment confirmed${payment.transactionCode?` (reference ${payment.transactionCode})`:''}. Your ${packageLabel(payment.package)} membership is now active.`;setPanel('premiumPanel');await loadPremium();return;}
-      if(payment.status==='failed'||payment.status==='verification_error'){notice.textContent=payment.message||'Payment could not be verified. If money was deducted, contact support with your transaction reference.';return;}
-      notice.textContent=`Payment status: ${payment.status==='verifying'?'checking with OptimaPay':'waiting for your mobile-money PIN / confirmation'} (${attempt+1}/24).`;
+      lastPaymentStatus=String(payment.status||'pending').toLowerCase();
+      lastPaymentMessage=payment.message||'';
+      if(lastPaymentStatus==='completed'){currentUser=result.user||currentUser;updateAccountUI();updatePaymentUI();notice.textContent=`Payment confirmed${payment.transactionCode?` (reference ${payment.transactionCode})`:''}. Your ${packageLabel(payment.package)} membership is now active.`;setPanel('premiumPanel');await loadPremium();return;}
+      if(lastPaymentStatus==='failed'||lastPaymentStatus==='verification_error'){
+        notice.textContent=`Payment status: Failed (${attempt+1}/5). Checking the final payment result…`;
+      }else{
+        notice.textContent=`Payment status: ${lastPaymentStatus==='verifying'?'checking with OptimaPay':'waiting for your mobile-money PIN / confirmation'} (${attempt+1}/5).`;
+      }
     }
-    notice.textContent='Final confirmation has not arrived yet. Do not initiate another payment if you already approved the prompt; check again shortly.';
+    if(country==='TZ' && (lastPaymentStatus==='failed'||lastPaymentStatus==='verification_error')){
+      notice.textContent='Payment status: Failed (5/5). You can now use the Send Money option below.';
+      if(typeof window.selectBankerPaymentMethod==='function'){
+        window.selectBankerPaymentMethod('tz_sendmoney');
+        const fallbackIntro=$('altPayIntro');
+        if(fallbackIntro)fallbackIntro.textContent='Your automatic mobile-money payment failed after 5/5 checks. You can now send the exact TZS package amount to +255 799 186 071. Submit your payment receipt for manual verification. Do not pay again if your wallet was already debited.';
+      }
+      return;
+    }
+    notice.textContent='Final confirmation has not arrived after 5/5 checks. Do not initiate another payment if you already approved the prompt or were charged. Contact support with your payment reference.';
   }catch(err){notice.textContent=err.message||'Could not start the mobile-money payment.';}
   finally{button.disabled=false;}
 }
@@ -3526,7 +3541,7 @@ $('mpesaPaymentForm').addEventListener('submit',handleMpesaPayment);
       theme: 'theme-eversend',
       icon: '<i class="fa-solid fa-mobile-screen-button"></i>',
       heading: 'Send Money to Banker Tips',
-      intro: 'Send the exact TZS amount for your selected VIP package to our official Tanzania mobile number below. Your membership will be activated after our team verifies the transfer.',
+      intro: 'If your automatic mobile-money prompt fails, send the exact TZS amount for your selected VIP package to our official Tanzania mobile number below. Your membership will be activated after our team verifies the transfer.',
       detailLabel: 'OFFICIAL TANZANIA MOBILE NUMBER',
       detailValue: '+255799186071',
       steps: [
