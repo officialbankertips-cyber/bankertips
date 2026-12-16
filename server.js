@@ -53,14 +53,6 @@ const PACKAGE_DAYS = Object.freeze({ daily: 1, weekly: 7, monthly: 30 });
 const MEMBERSHIP_TIME_ZONE = "Africa/Nairobi";
 const MEMBERSHIP_SWEEP_INTERVAL_MS = 60 * 1000;
 
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  console.error("FATAL: Set JWT_SECRET to a random secret of at least 32 characters.");
-  process.exit(1);
-}
-if (!process.env.MONGODB_URI) {
-  console.error("FATAL: Set MONGODB_URI in your environment.");
-  process.exit(1);
-}
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -709,6 +701,63 @@ function zonedDateTimeToEpoch(date, time, timeZone) {
   return guess;
 }
 
+
+// Vercel serverless database bootstrap. A single cached promise prevents
+// concurrent requests in a warm instance from racing through index creation.
+let databaseInitialization = null;
+async function initializeDatabase() {
+  if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is not configured.");
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error("JWT_SECRET must contain at least 32 characters.");
+  }
+  if (mongoose.connection.readyState !== 1) {
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 10000,
+      maxPoolSize: 10,
+      minPoolSize: 0
+    });
+  }
+  const existingUserIndexes = await User.collection.indexes();
+  if (existingUserIndexes.some(index => index.name === "email_1")) {
+    await User.collection.dropIndex("email_1");
+  }
+  await User.createIndexes();
+  try {
+    await Tip.collection.createIndex(
+      { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
+      { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
+    );
+  } catch (indexError) {
+    console.error("Tip duplicate-protection index could not be created:", indexError.message);
+  }
+  await bootstrapAdmin();
+  await User.updateMany(
+    { role: "admin" },
+    { $set: { isActivated: true, membershipStatus: "active", vipExpiresAt: null, selectedPackage: null } }
+  );
+  await expireMemberships().catch(err => console.error("Membership expiry check failed:", err.message));
+  await publishScheduledTips().catch(err => console.error("Scheduled-tip publication check failed:", err.message));
+  await sweepGlobalPayments().catch(err => console.error("Global payment verification check failed:", err.message));
+  console.log("Banker Tips database initialized for this function instance.");
+}
+app.use("/api", async (req, res, next) => {
+  try {
+    if (!databaseInitialization) {
+      databaseInitialization = initializeDatabase().catch(err => {
+        databaseInitialization = null;
+        throw err;
+      });
+    }
+    await databaseInitialization;
+    next();
+  } catch (err) {
+    console.error("API database initialization failed:", err.message);
+    res.status(503).json({
+      success: false,
+      message: "The service is temporarily unavailable. Check the database and server environment configuration."
+    });
+  }
+});
 
 app.use("/api", apiLimiter);
 
@@ -1746,57 +1795,6 @@ async function bootstrapAdmin() {
   }
 }
 
-mongoose.connect(process.env.MONGODB_URI)
-  .then(async () => {
-    console.log("MongoDB connected.");
-    // Replace the old case-sensitive email index with case-insensitive email
-    // uniqueness, and require a unique index for every non-empty mobile number.
-    // Fail startup rather than silently accepting duplicates if legacy data
-    // prevents these database constraints from being installed.
-    const existingUserIndexes = await User.collection.indexes();
-    if (existingUserIndexes.some(index => index.name === "email_1")) {
-      await User.collection.dropIndex("email_1");
-    }
-    await User.createIndexes();
-    console.log("User email and mobile-number unique indexes are active.");
-    // Existing duplicate tip rows can prevent MongoDB from building this index;
-    // the API also performs a duplicate check and reports a clear 409 response.
-    try {
-      await Tip.collection.createIndex(
-        { date: 1, type: 1, homeTeam: 1, awayTeam: 1, tip: 1 },
-        { unique: true, collation: { locale: "en", strength: 2 }, name: "unique_tip_selection_per_day" }
-      );
-    } catch (indexError) {
-      console.error("Tip duplicate-protection index could not be created. Check for existing duplicate tips:", indexError.message);
-    }
-    await bootstrapAdmin();
-    const repairedAdmins = await User.updateMany(
-      { role: "admin" },
-      { $set: { isActivated: true, membershipStatus: "active", vipExpiresAt: null, selectedPackage: null } }
-    );
-    if (repairedAdmins.modifiedCount) {
-      console.log(`Restored permanent active status for ${repairedAdmins.modifiedCount} admin account(s).`);
-    }
-    await expireMemberships().catch(err => console.error("Initial membership expiry sweep failed:", err.message));
-    await publishScheduledTips().catch(err => console.error("Initial scheduled-tip publication sweep failed:", err.message));
-    const expirySweep = setInterval(() => {
-      expireMemberships().catch(err => console.error("Membership expiry sweep failed:", err.message));
-    }, MEMBERSHIP_SWEEP_INTERVAL_MS);
-    if (typeof expirySweep.unref === "function") expirySweep.unref();
-    const scheduledTipSweep = setInterval(() => {
-      publishScheduledTips().catch(err => console.error("Scheduled-tip publication sweep failed:", err.message));
-    }, 30 * 1000);
-    if (typeof scheduledTipSweep.unref === "function") scheduledTipSweep.unref();
-    await sweepGlobalPayments().catch(err => console.error("Initial Global API payment sweep failed:", err.message));
-    const globalPaymentSweep = setInterval(() => {
-      sweepGlobalPayments().catch(err => console.error("Global API payment sweep failed:", err.message));
-    }, 20 * 1000);
-    if (typeof globalPaymentSweep.unref === "function") globalPaymentSweep.unref();
-    app.listen(PORT, () => console.log(`Banker Tips server listening on port ${PORT}`));
-  })
-  .catch(err => {
-    console.error("MongoDB connection failed:", err.message);
-    process.exit(1);
-  });
-
-process.on("unhandledRejection", err => console.error("Unhandled rejection:", err));
+// Vercel invokes the exported Express application as a serverless function.
+// Do not call app.listen(), process.exit(), or create persistent interval jobs here.
+module.exports = app;
