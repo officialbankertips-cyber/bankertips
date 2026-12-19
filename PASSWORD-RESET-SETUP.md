@@ -39,3 +39,11 @@ IMPORTANT
 The application code and automated syntax/logic checks are prepared, but live email delivery
 cannot be verified until the Gmail App Password and production APP_BASE_URL are configured
 in Vercel. Never share the App Password in chat or place it in source control.
+
+
+## Frontend visibility note
+The login modal includes a clearly styled, always-visible **Forgot password?** link directly below the password field. The link opens the registered-email recovery form. Deploy the complete updated project (including `public/index.html` and `server.js`) rather than updating only the backend.
+
+
+## Dedicated password recovery screen
+The Forgot password link now opens a separate full-screen account-recovery view with its own visual layout, rather than expanding the sign-in/register card. Back to sign in, close, backdrop click, and Escape return to the sign-in screen. The existing forgot-password API request is retained.
