@@ -3,7 +3,6 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
-const nodemailer = require("nodemailer");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
@@ -194,17 +193,36 @@ const passwordResetSchema = new mongoose.Schema({
 }, { versionKey: false });
 const PasswordReset = mongoose.model("PasswordReset", passwordResetSchema);
 
-let resetMailer;
-function getResetMailer() {
-  if (resetMailer) return resetMailer;
-  const user = process.env.GMAIL_SMTP_USER;
-  const pass = process.env.GMAIL_SMTP_APP_PASSWORD;
-  if (!user || !pass) throw new Error("Gmail SMTP is not configured.");
-  resetMailer = nodemailer.createTransport({
-    service: "gmail",
-    auth: { user, pass }
+// Password-reset email delivery through Resend's HTTPS API.
+async function sendPasswordResetEmail({ to, resetUrl }) {
+  const apiKey = String(process.env.RESEND_API_KEY || "").trim();
+  const from = String(process.env.RESEND_FROM_EMAIL || "").trim();
+  if (!apiKey) throw new Error("RESEND_API_KEY is not configured.");
+  if (!from || !/^[^<>\s]+@[^<>\s]+$/.test(from)) {
+    throw new Error("RESEND_FROM_EMAIL must be a valid sender on a verified Resend domain.");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: `Banker Tips <${from}>`,
+      to: [to],
+      subject: "Reset your Banker Tips password",
+      text: `We received a request to reset your Banker Tips password. Open this link within 15 minutes: ${resetUrl}\n\nIf you did not request this, ignore this email.`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:24px auto;padding:28px;border:1px solid #e8e8e8;border-radius:14px;color:#18202b"><h2 style="margin:0 0 8px;color:#b88719">BANKER TIPS</h2><p style="color:#667085">ACCOUNT SECURITY</p><h1 style="font-size:23px">Reset your password</h1><p>We received a request to reset your Banker Tips account password. Use the button below to choose a new password.</p><p style="margin:26px 0"><a href="${resetUrl}" style="background:#c99b2e;color:#111;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:bold;display:inline-block">RESET PASSWORD</a></p><p>This link expires in 15 minutes and can only be used once.</p><p style="font-size:12px;color:#667085">If you did not request a password reset, you can safely ignore this email.</p></div>`
+    })
   });
-  return resetMailer;
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = result.message || result.error || `Resend returned HTTP ${response.status}`;
+    throw new Error(`Resend email delivery failed: ${detail}`);
+  }
+  return result;
 }
 const Tip = mongoose.model("Tip", tipSchema);
 const Payment = mongoose.model("Payment", paymentSchema);
@@ -987,15 +1005,8 @@ app.post("/api/auth/forgot-password", authLimiter, csrfCheck, async (req, res) =
       const baseUrl = String(process.env.APP_BASE_URL || "").trim().replace(/\/$/, "");
       if (!baseUrl || !/^https:\/\//i.test(baseUrl)) throw new Error("APP_BASE_URL must be a valid HTTPS URL.");
       const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
-      const from = process.env.GMAIL_SMTP_USER;
-      const mailResult = await getResetMailer().sendMail({
-        from: { name: "Banker Tips", address: from },
-        to: user.email,
-        subject: "Reset your Banker Tips password",
-        text: `We received a request to reset your Banker Tips password. Open this link within 15 minutes: ${resetUrl}\n\nIf you did not request this, ignore this email.`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:24px auto;padding:28px;border:1px solid #e8e8e8;border-radius:14px;color:#18202b"><h2 style="margin:0 0 8px;color:#b88719">BANKER TIPS</h2><p style="color:#667085">ACCOUNT SECURITY</p><h1 style="font-size:23px">Reset your password</h1><p>We received a request to reset your Banker Tips account password. Use the button below to choose a new password.</p><p style="margin:26px 0"><a href="${resetUrl}" style="background:#c99b2e;color:#111;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:bold;display:inline-block">RESET PASSWORD</a></p><p>This link expires in 15 minutes and can only be used once.</p><p style="font-size:12px;color:#667085">If you did not request a password reset, you can safely ignore this email.</p></div>`
-      });
-      console.info("[password-reset] email accepted by SMTP", { messageId: mailResult.messageId || null });
+      const mailResult = await sendPasswordResetEmail({ to: user.email, resetUrl });
+      console.info("[password-reset] email accepted by Resend", { id: mailResult.id || null });
     } else {
       console.info("[password-reset] no matching account; generic response returned");
     }
