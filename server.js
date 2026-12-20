@@ -3,7 +3,6 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
-const nodemailer = require("nodemailer");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
@@ -72,17 +71,21 @@ app.use(helmet({
   }
 }));
 
-const allowedOrigins = (process.env.FRONTEND_ORIGIN || "")
+const configuredFrontendOrigins = (process.env.FRONTEND_ORIGIN || "")
   .split(",").map(v => v.trim()).filter(Boolean);
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    return callback(new Error("Origin not allowed by CORS"));
-  },
-  credentials: true
-}));
+let appBaseOrigin = "";
+try { appBaseOrigin = process.env.APP_BASE_URL ? new URL(process.env.APP_BASE_URL).origin : ""; } catch (_) {}
+const allowedOrigins = [...new Set([...configuredFrontendOrigins, ...(appBaseOrigin ? [appBaseOrigin] : [])])];
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (!origin) return next();
+  const requestOrigin = `${req.protocol}://${req.get("host")}`;
+  if (origin === requestOrigin || allowedOrigins.includes(origin)) {
+    return next();
+  }
+  return res.status(403).json({ success: false, message: "Request origin is not allowed. Check FRONTEND_ORIGIN." });
+});
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 app.use(cookieParser());
@@ -186,26 +189,7 @@ const paymentSchema = new mongoose.Schema({
 
 const User = mongoose.model("User", userSchema);
 
-const passwordResetSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
-  tokenHash: { type: String, required: true, unique: true },
-  expiresAt: { type: Date, required: true, index: { expires: 0 } },
-  createdAt: { type: Date, default: Date.now }
-}, { versionKey: false });
-const PasswordReset = mongoose.model("PasswordReset", passwordResetSchema);
 
-let resetMailer;
-function getResetMailer() {
-  if (resetMailer) return resetMailer;
-  const user = process.env.GMAIL_SMTP_USER;
-  const pass = process.env.GMAIL_SMTP_APP_PASSWORD;
-  if (!user || !pass) throw new Error("Gmail SMTP is not configured.");
-  resetMailer = nodemailer.createTransport({
-    service: "gmail",
-    auth: { user, pass }
-  });
-  return resetMailer;
-}
 const Tip = mongoose.model("Tip", tipSchema);
 const Payment = mongoose.model("Payment", paymentSchema);
 const pushSubscriptionSchema = new mongoose.Schema({
@@ -965,66 +949,6 @@ app.post("/api/auth/register", authLimiter, csrfCheck, async (req, res) => {
     }
     console.error("Registration error:", err.message);
     res.status(500).json({ success: false, message: "Could not create account." });
-  }
-});
-
-// Password recovery: raw tokens are emailed once; only SHA-256 hashes are stored.
-app.post("/api/auth/forgot-password", authLimiter, csrfCheck, async (req, res) => {
-  const genericMessage = "If an account exists for that email address, a password-reset link will be sent shortly.";
-  console.info("[password-reset] request received");
-  try {
-    const email = String(req.body?.email || "").trim().toLowerCase();
-    if (!validEmail(email)) {
-      console.info("[password-reset] request completed with generic response (invalid email format)");
-      return res.status(200).json({ success: true, message: genericMessage });
-    }
-    const user = await User.findOne({ email }).collation({ locale: "en", strength: 2 });
-    if (user) {
-      const rawToken = crypto.randomBytes(32).toString("hex");
-      const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-      await PasswordReset.deleteMany({ user: user._id });
-      await PasswordReset.create({ user: user._id, tokenHash, expiresAt: new Date(Date.now() + 15 * 60 * 1000) });
-      const baseUrl = String(process.env.APP_BASE_URL || "").trim().replace(/\/$/, "");
-      if (!baseUrl || !/^https:\/\//i.test(baseUrl)) throw new Error("APP_BASE_URL must be a valid HTTPS URL.");
-      const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
-      const from = process.env.GMAIL_SMTP_USER;
-      const mailResult = await getResetMailer().sendMail({
-        from: { name: "Banker Tips", address: from },
-        to: user.email,
-        subject: "Reset your Banker Tips password",
-        text: `We received a request to reset your Banker Tips password. Open this link within 15 minutes: ${resetUrl}\n\nIf you did not request this, ignore this email.`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:24px auto;padding:28px;border:1px solid #e8e8e8;border-radius:14px;color:#18202b"><h2 style="margin:0 0 8px;color:#b88719">BANKER TIPS</h2><p style="color:#667085">ACCOUNT SECURITY</p><h1 style="font-size:23px">Reset your password</h1><p>We received a request to reset your Banker Tips account password. Use the button below to choose a new password.</p><p style="margin:26px 0"><a href="${resetUrl}" style="background:#c99b2e;color:#111;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:bold;display:inline-block">RESET PASSWORD</a></p><p>This link expires in 15 minutes and can only be used once.</p><p style="font-size:12px;color:#667085">If you did not request a password reset, you can safely ignore this email.</p></div>`
-      });
-      console.info("[password-reset] email accepted by SMTP", { messageId: mailResult.messageId || null });
-    } else {
-      console.info("[password-reset] no matching account; generic response returned");
-    }
-    res.set("Cache-Control", "no-store");
-    return res.json({ success: true, message: genericMessage });
-  } catch (err) {
-    console.error("[password-reset] email delivery failed:", err.message);
-    return res.status(503).json({ success: false, message: "We could not send the reset email right now. Please try again later." });
-  }
-});
-
-app.post("/api/auth/reset-password", authLimiter, csrfCheck, async (req, res) => {
-  try {
-    const token = String(req.body?.token || "");
-    const password = req.body?.password;
-    if (!/^[a-f0-9]{64}$/i.test(token)) return res.status(400).json({ success: false, message: "This reset link is invalid or has expired. Request a new one." });
-    if (typeof password !== "string" || password.length < 10 || password.length > 128) return res.status(400).json({ success: false, message: "Your new password must be 10–128 characters." });
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-    const reset = await PasswordReset.findOne({ tokenHash, expiresAt: { $gt: new Date() } });
-    if (!reset) return res.status(400).json({ success: false, message: "This reset link is invalid or has expired. Request a new one." });
-    const passwordHash = await bcrypt.hash(password, 12);
-    const updated = await User.updateOne({ _id: reset.user }, { $set: { passwordHash } });
-    await PasswordReset.deleteMany({ user: reset.user });
-    if (!updated.matchedCount) return res.status(400).json({ success: false, message: "This account could not be found. Please contact support." });
-    res.set("Cache-Control", "no-store");
-    return res.json({ success: true, message: "Your password has been reset. You can now sign in with your new password." });
-  } catch (err) {
-    console.error("Password reset error:", err.message);
-    return res.status(500).json({ success: false, message: "Could not reset your password. Please try again." });
   }
 });
 
