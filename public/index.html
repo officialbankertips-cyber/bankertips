@@ -3027,9 +3027,7 @@ function updatePaymentUI(){
   if(providerWrap)providerWrap.style.display=country==='TZ'?'':'none';
   if(provider && currentUser?.mobileMoneyProvider)provider.value=currentUser.mobileMoneyProvider;
   if(title)title.textContent=countryMeta.method;if(subtitle)subtitle.textContent='Secure phone payment prompt';if(heading)heading.textContent='Pay securely with '+countryMeta.method;if(current)current.textContent=countryMeta.method;
-  if(description)description.textContent=country==='TZ'?'Enter your Tanzania number and select Vodacom, YAS, Airtel or Halotel. A payment prompt will be sent to your phone.
-
-Alternatively, pay directly via Vodacom: +255799186071':country==='UG'?'Enter your Uganda MTN or Airtel Money number. A payment prompt will be sent to your phone.':'Enter your Safaricom number below. A payment prompt will be sent to your phone.';
+  if(description)description.innerHTML=country==='TZ'?'Enter your Tanzania number and select Vodacom, YAS, Airtel or Halotel. A payment prompt will be sent to your phone. Alternatively, send the exact amount for your selected VIP package to our Vodacom number <strong>+255799186071</strong>. After payment, send your <strong>registered email address</strong> and <strong>payment screenshot</strong> to our <a href="https://wa.me/254101047400" target="_blank" rel="noopener noreferrer">WhatsApp support desk</a> for verification and VIP access activation.':country==='UG'?'Enter your Uganda MTN or Airtel Money number. A payment prompt will be sent to your phone.':'Enter your Safaricom number below. A payment prompt will be sent to your phone.';
   if(payButton)payButton.innerHTML='<i class="fa-solid fa-lock"></i> Continue with '+countryMeta.method+' <i class="fa-solid fa-arrow-right"></i>';
   if(!notice)return;
   if(!currentUser){notice.textContent='Sign in or register with a selected package before starting payment.';return;}
