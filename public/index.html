@@ -2155,92 +2155,50 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#1594d0!import
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 </style>
-<style id="bankertips-dark-3d-refinement">
+<style id="bankertips-unified-nav-highlight">
 
-/* Refined dark-mode 3D controls: deep surfaces, restrained blue highlights */
-[data-theme=dark] .btn{
- color:#f4f9ff;
- background:linear-gradient(180deg,#176b9b 0%,#10577f 52%,#0b4569 100%);
- border:1px solid rgba(132,205,245,.22);
- box-shadow:0 5px 0 #062d47,0 9px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.17);
- text-shadow:0 1px 1px rgba(0,0,0,.18)
+/* Unified selected-state highlight for every bottom navigation item (including 2+ Odds). */
+.bottom-nav button,
+.bottom-nav > a{
+  position:relative;
+  border-radius:13px!important;
+  text-decoration:none;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
 }
-[data-theme=dark] .btn:hover{
- filter:brightness(1.10);
- box-shadow:0 7px 0 #062d47,0 13px 22px rgba(0,0,0,.4),0 0 0 1px rgba(56,189,248,.12),inset 0 1px 0 rgba(255,255,255,.2)
+.bottom-nav button.active,
+.bottom-nav > a.active,
+.bottom-nav button[aria-current="page"],
+.bottom-nav > a[aria-current="page"]{
+  color:#087fbd!important;
+  background:linear-gradient(180deg,#f4fbff 0%,#e1f3fc 100%)!important;
+  border:1px solid #c8e6f6!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 0 #bddded,0 7px 14px rgba(8,91,139,.10)!important;
+  transform:translateY(-1px);
 }
-[data-theme=dark] .btn:active{
- transform:translateY(3px);
- box-shadow:0 2px 0 #062d47,0 4px 9px rgba(0,0,0,.28),inset 0 1px 2px rgba(0,0,0,.2)
+.bottom-nav button.active i,
+.bottom-nav > a.active i,
+.bottom-nav button[aria-current="page"] i,
+.bottom-nav > a[aria-current="page"] i{color:inherit!important}
+.bottom-nav button.active span,
+.bottom-nav > a.active span,
+.bottom-nav button[aria-current="page"] span,
+.bottom-nav > a[aria-current="page"] span{font-weight:900}
+.bottom-nav button:active,
+.bottom-nav > a:active{transform:translateY(2px)}
+[data-theme="dark"] .bottom-nav button.active,
+[data-theme="dark"] .bottom-nav > a.active,
+[data-theme="dark"] .bottom-nav button[aria-current="page"],
+[data-theme="dark"] .bottom-nav > a[aria-current="page"]{
+  color:#9be0ff!important;
+  background:linear-gradient(180deg,#214963 0%,#17364d 100%)!important;
+  border:1px solid #38617b!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #091b2a,0 7px 15px rgba(0,0,0,.30)!important;
+  text-shadow:0 0 12px rgba(56,189,248,.18);
 }
-[data-theme=dark] .btn.secondary{
- color:#d9f1ff;
- background:linear-gradient(180deg,#203b53 0%,#192f44 55%,#142638 100%);
- border:1px solid #35536d;
- box-shadow:0 4px 0 #0a1826,0 8px 15px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.09)
-}
-[data-theme=dark] .btn.secondary:hover{
- color:#fff;filter:brightness(1.1);
- box-shadow:0 6px 0 #0a1826,0 11px 19px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12)
-}
-[data-theme=dark] .btn.secondary:active{
- transform:translateY(3px);
- box-shadow:0 1px 0 #0a1826,0 3px 7px rgba(0,0,0,.25)
-}
-[data-theme=dark] .btn.ghost{
- color:#dce8f3;
- background:linear-gradient(180deg,#1b2b3d 0%,#142234 100%);
- border:1px solid #34485e;
- box-shadow:0 4px 0 #080f19,0 7px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07)
-}
-[data-theme=dark] .btn.ghost:hover{
- color:#fff;border-color:#426783;
- box-shadow:0 6px 0 #080f19,0 10px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.1)
-}
-[data-theme=dark] .btn.danger{
- background:linear-gradient(180deg,#dc5656 0%,#b83232 55%,#922525 100%);
- border-color:rgba(255,190,190,.2);
- box-shadow:0 5px 0 #641919,0 9px 17px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.16)
-}
-[data-theme=dark] .icon-btn,
-[data-theme=dark] .menu-btn{
- color:#dceaf6;
- background:linear-gradient(180deg,#203449 0%,#17293b 100%);
- border:1px solid #38536a;
- box-shadow:0 4px 0 #091522,0 7px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)
-}
-[data-theme=dark] .icon-btn:hover,
-[data-theme=dark] .menu-btn:hover{
- color:#fff;border-color:#4d7898;
- box-shadow:0 5px 0 #091522,0 10px 17px rgba(0,0,0,.36),0 0 0 1px rgba(56,189,248,.1)
-}
-[data-theme=dark] .icon-btn:active,
-[data-theme=dark] .menu-btn:active{
- transform:translateY(3px);box-shadow:0 1px 0 #091522,0 3px 7px rgba(0,0,0,.25)
-}
-[data-theme=dark] .bottom-nav{
- background:rgba(13,25,39,.97);border-color:#2b4055;
- box-shadow:0 -8px 28px rgba(0,0,0,.34)
-}
-[data-theme=dark] .bottom-nav button,
-[data-theme=dark] .bottom-nav>a{color:#9db0c3}
-[data-theme=dark] .bottom-nav button.active,
-[data-theme=dark] .bottom-nav>a.active{
- color:#8bd7ff;
- background:linear-gradient(180deg,#1c3d55 0%,#142f45 100%);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 0 #081725,0 6px 12px rgba(0,0,0,.22)
-}
-[data-theme=dark] .bottom-nav button:active,
-[data-theme=dark] .bottom-nav>a:active{transform:translateY(2px)}
-[data-theme=dark] .hero .btn{
- color:#eaf7ff;
- background:linear-gradient(180deg,#23465f 0%,#19384f 100%);
- border:1px solid rgba(177,224,250,.18);
- box-shadow:0 4px 0 #0b2437,0 8px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1)
-}
-[data-theme=dark] .hero .btn:active{
- transform:translateY(3px);box-shadow:0 1px 0 #0b2437,0 3px 7px rgba(0,0,0,.25)
-}
+[data-theme="dark"] .bottom-nav button.active i,
+[data-theme="dark"] .bottom-nav > a.active i,
+[data-theme="dark"] .bottom-nav button[aria-current="page"] i,
+[data-theme="dark"] .bottom-nav > a[aria-current="page"] i{color:#9be0ff!important}
 
 </style>
 </head>
@@ -3587,6 +3545,45 @@ body{letter-spacing:normal;text-rendering:auto;-webkit-font-smoothing:auto}
 </style>
 
 
+<script id="bankertips-nav-highlight-sync">
+
+/* Keep the navigation selection in sync for panel buttons and route-based links. */
+(function(){
+  function syncBankerBottomNav(){
+    const path=(location.pathname.replace(/\/+$/,'')||'/').toLowerCase();
+    const routeTwoPlus=path==='/2-plus-odds';
+    const activePanel=document.querySelector('.panel.active');
+    const panelId=activePanel?.id||'';
+    const items=document.querySelectorAll('.bottom-nav button[data-panel],.bottom-nav > a[data-route]');
+    items.forEach(item=>{
+      let selected=false;
+      if(item.matches('a[data-route]')){
+        const target=(item.getAttribute('data-route')||'').replace(/\/+$/,'').toLowerCase();
+        selected=(routeTwoPlus && target==='/2-plus-odds') ||
+          (!routeTwoPlus && target===path);
+      }else{
+        selected=item.dataset.panel===panelId;
+      }
+      item.classList.toggle('active',selected);
+      if(selected)item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('popstate',()=>setTimeout(syncBankerBottomNav,0));
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.bottom-nav'))setTimeout(syncBankerBottomNav,0);
+  });
+  const observer=new MutationObserver(syncBankerBottomNav);
+  document.addEventListener('DOMContentLoaded',()=>{
+    const main=document.querySelector('main');
+    if(main)observer.observe(main,{subtree:true,attributes:true,attributeFilter:['class']});
+    syncBankerBottomNav();
+  });
+  window.addEventListener('load',syncBankerBottomNav);
+  window.syncBankerBottomNav=syncBankerBottomNav;
+})();
+
+</script>
 </body></html>`);
   w.document.close();
 }
