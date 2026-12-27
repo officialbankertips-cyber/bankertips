@@ -686,6 +686,25 @@ async function initializeDatabase() {
       minPoolSize: 0
     });
   }
+  // A brand-new Atlas database has no `users` collection yet. The
+  // indexes() command fails with NamespaceNotFound until the collection
+  // exists, so create it safely before inspecting or migrating indexes.
+  const usersCollectionName = User.collection.collectionName;
+  const usersCollectionExists = await mongoose.connection.db
+    .listCollections({ name: usersCollectionName }, { nameOnly: true })
+    .hasNext();
+  if (!usersCollectionExists) {
+    try {
+      await User.createCollection();
+    } catch (createCollectionError) {
+      // Another serverless instance may create it at the same time.
+      if (createCollectionError.code !== 48 &&
+          createCollectionError.codeName !== "NamespaceExists") {
+        throw createCollectionError;
+      }
+    }
+  }
+
   const existingUserIndexes = await User.collection.indexes();
   if (existingUserIndexes.some(index => index.name === "email_1")) {
     await User.collection.dropIndex("email_1");
