@@ -2155,6 +2155,52 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#1594d0!import
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 </style>
+<style id="bankertips-unified-nav-highlight">
+
+/* Unified selected-state highlight for every bottom navigation item (including 2+ Odds). */
+.bottom-nav button,
+.bottom-nav > a{
+  position:relative;
+  border-radius:13px!important;
+  text-decoration:none;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.bottom-nav button.active,
+.bottom-nav > a.active,
+.bottom-nav button[aria-current="page"],
+.bottom-nav > a[aria-current="page"]{
+  color:#087fbd!important;
+  background:linear-gradient(180deg,#f4fbff 0%,#e1f3fc 100%)!important;
+  border:1px solid #c8e6f6!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 0 #bddded,0 7px 14px rgba(8,91,139,.10)!important;
+  transform:translateY(-1px);
+}
+.bottom-nav button.active i,
+.bottom-nav > a.active i,
+.bottom-nav button[aria-current="page"] i,
+.bottom-nav > a[aria-current="page"] i{color:inherit!important}
+.bottom-nav button.active span,
+.bottom-nav > a.active span,
+.bottom-nav button[aria-current="page"] span,
+.bottom-nav > a[aria-current="page"] span{font-weight:900}
+.bottom-nav button:active,
+.bottom-nav > a:active{transform:translateY(2px)}
+[data-theme="dark"] .bottom-nav button.active,
+[data-theme="dark"] .bottom-nav > a.active,
+[data-theme="dark"] .bottom-nav button[aria-current="page"],
+[data-theme="dark"] .bottom-nav > a[aria-current="page"]{
+  color:#9be0ff!important;
+  background:linear-gradient(180deg,#214963 0%,#17364d 100%)!important;
+  border:1px solid #38617b!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #091b2a,0 7px 15px rgba(0,0,0,.30)!important;
+  text-shadow:0 0 12px rgba(56,189,248,.18);
+}
+[data-theme="dark"] .bottom-nav button.active i,
+[data-theme="dark"] .bottom-nav > a.active i,
+[data-theme="dark"] .bottom-nav button[aria-current="page"] i,
+[data-theme="dark"] .bottom-nav > a[aria-current="page"] i{color:#9be0ff!important}
+
+</style>
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
@@ -3499,6 +3545,45 @@ body{letter-spacing:normal;text-rendering:auto;-webkit-font-smoothing:auto}
 </style>
 
 
+<script id="bankertips-nav-highlight-sync">
+
+/* Keep the navigation selection in sync for panel buttons and route-based links. */
+(function(){
+  function syncBankerBottomNav(){
+    const path=(location.pathname.replace(/\/+$/,'')||'/').toLowerCase();
+    const routeTwoPlus=path==='/2-plus-odds';
+    const activePanel=document.querySelector('.panel.active');
+    const panelId=activePanel?.id||'';
+    const items=document.querySelectorAll('.bottom-nav button[data-panel],.bottom-nav > a[data-route]');
+    items.forEach(item=>{
+      let selected=false;
+      if(item.matches('a[data-route]')){
+        const target=(item.getAttribute('data-route')||'').replace(/\/+$/,'').toLowerCase();
+        selected=(routeTwoPlus && target==='/2-plus-odds') ||
+          (!routeTwoPlus && target===path);
+      }else{
+        selected=item.dataset.panel===panelId;
+      }
+      item.classList.toggle('active',selected);
+      if(selected)item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('popstate',()=>setTimeout(syncBankerBottomNav,0));
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.bottom-nav'))setTimeout(syncBankerBottomNav,0);
+  });
+  const observer=new MutationObserver(syncBankerBottomNav);
+  document.addEventListener('DOMContentLoaded',()=>{
+    const main=document.querySelector('main');
+    if(main)observer.observe(main,{subtree:true,attributes:true,attributeFilter:['class']});
+    syncBankerBottomNav();
+  });
+  window.addEventListener('load',syncBankerBottomNav);
+  window.syncBankerBottomNav=syncBankerBottomNav;
+})();
+
+</script>
 </body></html>`);
   w.document.close();
 }
