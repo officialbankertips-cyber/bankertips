@@ -68,9 +68,6 @@ main{padding:26px 0}.hero{background:linear-gradient(125deg,#075985,#0284c7 70%,
 
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 12px}
 /* Free visitor counter: compact, responsive footer widget */
-.visitor-counter-title{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--ink);font-size:.8rem;font-weight:800;letter-spacing:.01em}
-.visitor-counter-title i{color:var(--blue);font-size:.95rem}
-.visitor-counter-description,.visitor-counter-help{margin:0;color:var(--muted);font-size:.76rem;line-height:1.5}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;justify-content:center;gap:0;background:var(--surface);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0f172a0b}.bottom-nav button{border:0;background:transparent;color:var(--muted);font-size:.72rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;max-width:180px;padding:5px}.bottom-nav button i{font-size:1.15rem}.bottom-nav button.active{color:var(--blue)}
 .bottom-nav>a{position:relative;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:800;display:flex;flex:1;max-width:180px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px}.bottom-nav>a i{font-size:1.15rem}.bottom-nav>a.active{color:var(--blue)}
 .modal{display:flex;visibility:hidden;opacity:0;pointer-events:none;position:fixed;inset:0;z-index:100;background:#071321b8;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center;transition:opacity .22s ease,visibility .22s ease}.modal.open{visibility:visible;opacity:1;pointer-events:auto}.modal-box{position:relative;width:min(460px,100%);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:0 25px 80px #0003;transform:translateY(12px) scale(.985);transition:transform .22s ease}.modal.open .modal-box{transform:translateY(0) scale(1)}.modal-box h2{font:700 1.45rem system-ui, sans-serif;margin:0 40px 6px 0}.modal-box>p{color:var(--muted);font-size:.88rem;margin:0 0 17px}.close{position:absolute;right:15px;top:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;width:36px;height:36px}.modal-box .btn{width:100%;margin-top:14px}
@@ -902,13 +899,6 @@ button, input, select, textarea {
 .premier-standings-body{padding:15px;overflow-x:auto}
 #fs-standings{width:100%;min-height:180px;color:var(--muted);font-size:.86rem}
 #fs-standings iframe,#fs-standings table{max-width:100%}
-.visitor-counter-widget{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 15px;padding:13px 16px;max-width:560px;border:1px solid #d8e8f5;border-radius:15px;background:linear-gradient(135deg,#f4faff,#fff);box-shadow:0 5px 18px rgba(20,68,105,.05)}
-.visitor-counter-widget[hidden]{display:none!important}
-.visitor-counter-label{display:flex;align-items:center;gap:8px;color:#315d7c;font-weight:800;font-size:.8rem}
-.visitor-counter-label i{color:#0879c9}
-.visitor-counter-widget a{font-size:.7rem;color:#7890a5;text-decoration:none}
-.visitor-counter-widget a:hover{text-decoration:underline}
-@media(max-width:600px){.premier-standings-heading{padding:15px}.premier-standings-body{padding:9px}.visitor-counter-widget{margin-left:10px;margin-right:10px}}
 </style>
 
 
@@ -2324,7 +2314,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
  </section>
 
  <section class="panel" id="adminPanel">
-  <div class="section-head"><div><h2><i class="fa-solid fa-shield-halved"></i> Admin Panel</h2><p>Manage tips, membership approvals and payment records. </p></div><div class="form-actions"><button class="btn secondary small" id="adminOpenVisitorAnalytics" type="button"><i class="fa-solid fa-chart-line"></i> Website Analytics</button><button class="btn secondary small" id="adminReload"><i class="fa-solid fa-rotate"></i> Reload tips</button></div></div>
+  <div class="section-head"><div><h2><i class="fa-solid fa-shield-halved"></i> Admin Panel</h2><p>Manage tips, membership approvals and payment records. </p></div><div class="form-actions"><button class="btn secondary small" id="adminReload"><i class="fa-solid fa-rotate"></i> Reload tips</button></div></div>
   <section class="section vip-pricing-admin" id="adminVipPricingSection">
    <div class="section-head"><div><h2><i class="fa-solid fa-tags"></i> VIP pricing settings</h2><p>Manage subscription prices for all supported countries. Updates apply to new registrations and payments.</p></div><button class="btn secondary small" type="button" id="vipPricesReload"><i class="fa-solid fa-rotate"></i> Reload prices</button></div>
    <div class="vip-pricing-banner"><span class="vip-pricing-icon"><i class="fa-solid fa-sliders"></i></span><div><strong>Centralised price control</strong><p>Saved prices are used by the website and verified payment checkout. Existing completed payments are not changed.</p></div><span class="vip-pricing-secure"><i class="fa-solid fa-lock"></i> Admin only</span></div>
@@ -2356,32 +2346,7 @@ html:not([data-theme="dark"]) .hero-visual {display:none !important}
    </form></div>
    <div class="card"><div class="pad"><div class="field"><label for="adminTipSearch">Search tips</label><input id="adminTipSearch" type="search" placeholder="Search by match, category or date"></div></div><div class="table-scroll"><table><thead><tr><th>Date / Match</th><th>Category</th><th>Result</th><th>Action</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">Load tips after admin authentication.</td></tr></tbody></table></div><div class="notice" id="adminNotice">Changes are available to authorized administrators only.</div></div>
   </div>
-  <section class="section" id="adminWebsiteAnalyticsSection">
-   <div class="section-head"><div><h2><i class="fa-solid fa-chart-line"></i> Website Analytics</h2><p>Private traffic statistics. Administrator visits are excluded from tracking.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="analyticsPeriod" aria-label="Analytics period" class="form-control" style="min-width:120px"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn secondary small" type="button" id="analyticsExportCsv"><i class="fa-solid fa-file-csv"></i> Export CSV</button><button class="btn secondary small" type="button" id="visitorAnalyticsReload"><i class="fa-solid fa-rotate"></i> Refresh</button></div></div>
-   <div class="section-head" style="margin-top:18px"><div><h3><i class="fa-solid fa-mobile-screen-button"></i> Web App Downloads</h3><p>Unique browsers that tapped Download and installations confirmed by the browser.</p></div></div>
-   <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
-    <div class="summary-tile"><strong id="appDownloadUsers">—</strong><span>Download attempts</span></div>
-    <div class="summary-tile"><strong id="appInstallAccepted">—</strong><span>Install prompts accepted</span></div>
-    <div class="summary-tile"><strong id="appConfirmedInstalls">—</strong><span>Browser-confirmed installs</span></div>
-    <div class="summary-tile"><strong id="appRegisteredDevices">—</strong><span>Recognised app devices</span></div>
-   </div>
-   <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
-    <div class="summary-tile"><strong id="appActiveDevices24h">—</strong><span>Active app devices · last 24 hours</span></div>
-    <div class="summary-tile"><strong id="appDownloadsToday">—</strong><span>Download attempts today</span></div>
-    <div class="summary-tile"><strong id="appInstallsToday">—</strong><span>Confirmed installs today</span></div>
-    <div class="summary-tile"><strong id="appInstallConversion">—</strong><span>Install confirmation rate</span></div>
-   </div>
-   <div class="notice" id="appInstallAnalyticsNotice" role="status">App installation analytics load with website analytics. Active means an installed app launch recorded within the last 24 hours.</div>
-   <div class="account-summary membership-summary visitor-metrics" style="padding:0 0 16px">
-    <div class="summary-tile"><strong id="visitorTotalViews">—</strong><span>Total page views</span></div>
-    <div class="summary-tile"><strong id="visitorUniqueTotal">—</strong><span>Unique visitors</span></div>
-    <div class="summary-tile"><strong id="visitorToday">—</strong><span>Today's unique visitors</span></div>
-    <div class="summary-tile"><strong id="visitorOnlineNow">—</strong><span>Online now · last 5 min</span></div>
-   </div>
-   <div class="card admin-members" style="margin-bottom:16px"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">Daily traffic</h3><p id="visitorPeriodCaption">Unique visitors and page views over the last 30 days.</p></div><span class="admin-ad-status active" id="visitorPeriodBadge">Last 30 days</span></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Unique visitors</th><th>Page views</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="3">Load analytics from your administrator account.</td></tr></tbody></table></div></div>
-   <div class="card admin-members" style="margin-bottom:16px"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">App installation activity</h3><p>Download attempts compared with browser-confirmed installs by day.</p></div></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Download attempts</th><th>Confirmed installs</th></tr></thead><tbody id="appInstallDailyRows"><tr><td colspan="3">Load analytics from your administrator account.</td></tr></tbody></table></div></div>
-   <div class="card admin-members"><div class="section-head" style="padding:16px 16px 0"><div><h3 style="margin:0">Most visited pages</h3><p>Top pages by recorded page views over the last 30 days.</p></div></div><div class="table-scroll"><table><thead><tr><th>Page</th><th>Page views</th></tr></thead><tbody id="visitorTopPagesRows"><tr><td colspan="2">No page data loaded.</td></tr></tbody></table></div><div class="notice" id="visitorAnalyticsNotice">Unique visitors use a random first-party browser identifier. No raw IP addresses are stored.</div></div>
-  </section>
+  
   <div class="section business-overview-section">
    <div class="section-head"><div><h2>Business overview</h2><p>Membership and verified payment activity across all supported registration countries.</p></div><button class="btn secondary small" id="adminOverviewReload"><i class="fa-solid fa-rotate"></i> Refresh overview</button></div>
    <div class="country-overview-grid">
@@ -2572,7 +2537,7 @@ function setPanel(panelId) {
   if(panelId==='paymentPanel' && typeof loadCustomerPayments==='function') loadCustomerPayments();
   if(panelId==='premiumPanel') loadPremium();
   if(panelId==='twoPlusPanel') loadTwoPlus();
-  if(panelId==='adminPanel') { loadAdminVipPricing(); loadAdminTips(); loadAdminUsers(); loadAdminAudit(); loadVisitorAnalytics(); if(typeof loadAdminOverview==='function'){loadAdminOverview();loadAdminPayments();} }
+  if(panelId==='adminPanel') { loadAdminVipPricing(); loadAdminTips(); loadAdminUsers(); loadAdminAudit(); if(typeof loadAdminOverview==='function'){loadAdminOverview();loadAdminPayments();} }
 }
 function showEmpty(tbodyId, columns, message) {
   $(tbodyId).innerHTML = `<tr><td colspan="${columns}">${escapeHTML(message)}</td></tr>`;
@@ -2883,7 +2848,6 @@ function updateAccountUI() {
   if(authButton){ authButton.innerHTML=currentUser?'<i class="fa-solid fa-right-from-bracket"></i> Logout':'<i class="fa-solid fa-right-to-bracket"></i> Login'; authButton.dataset.action=currentUser?'logout':'login'; authButton.removeAttribute('data-open'); if(!currentUser) authButton.dataset.open='loginModal'; }
   const registerButton=$('registerNavButton'); if(registerButton) registerButton.classList.toggle('hidden',!!currentUser);
   const admin=!!currentUser && String(currentUser.role||'').toLowerCase()==='admin';
-  const visitorCounter=$('adminVisitorCounter'); if(visitorCounter) visitorCounter.hidden=!admin;
   $('adminPanel').dataset.allowed=admin?'true':'false';
   // Only administrator accounts can use these management tools.
   const adminShortcut=$('accountAdminShortcut');
@@ -3814,71 +3778,6 @@ if($('vipTipDate')) $('vipTipDate').value=todayISO();
 function renderUserProfile(){const u=currentUser||{};const email=String(u.email||u.emailAddress||'').trim();const name=String(u.name||u.fullName||u.displayName||'').trim()||(email?email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):'Your Profile');const pkg=({daily:'Daily VIP',weekly:'Weekly VIP',monthly:'Monthly VIP'})[String(u.selectedPackage||u.package||'').toLowerCase()]||'No active plan';const active=u.isActivated===true||String(u.membershipStatus||'').toLowerCase()==='active';const expiry=u.vipExpiresAt?new Date(u.vipExpiresAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not set';const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'BT';const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};set('profileAvatar',initials);set('profileTitle',name);set('profileEmail',email||'Sign in to view your account details');set('profileEmailDetail',email||'—');set('profilePlan',active?pkg:(u.selectedPackage?pkg+' · Pending':'No active plan'));set('profileExpiry',expiry);const status=$('profileStatus');if(status){status.classList.toggle('is-active',active);status.innerHTML='<span class="status-dot"></span> '+(currentUser?(active?'Active':String(u.membershipStatus||'Pending').replace(/_/g,' ')):'Guest');}}
 async function loadCustomerPayments(){const body=$('customerPaymentsRows');if(!body||!currentUser){if(body)body.innerHTML='<tr><td colspan="5">Sign in to view your payment history.</td></tr>';return;}try{const d=await api('/api/payments/history');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'—')}</td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference||'—')}</td></tr>`).join(''):'<tr><td colspan="5">No payment history yet.</td></tr>';$('customerPaymentsNotice').textContent='Keep your M-Pesa receipt for your records.';}catch(e){$('customerPaymentsNotice').textContent=e.message||'Could not load payment history.';}}
 function checkExpiryReminder(){try{if(!currentUser?.vipExpiresAt||!('Notification'in window)||Notification.permission!=='granted')return;const expiry=new Date(currentUser.vipExpiresAt);const remaining=expiry-Date.now();if(remaining>0&&remaining<=3*86400000){const key='bt-expiry-reminder-'+currentUser.id+'-'+expiry.toISOString().slice(0,10);if(!sessionStorage.getItem(key)){new Notification('Banker Tips VIP expiry reminder',{body:'Your VIP membership expires '+expiry.toLocaleDateString()+'. Review your subscription to avoid interruption.'});sessionStorage.setItem(key,'1');}}}catch(e){console.debug('Expiry reminder unavailable',e);}}
-let analyticsPeriodDays=30;
-let analyticsExportCache={visitors:null,app:null};
-const analyticsNumber=v=>Number(v||0).toLocaleString();
-async function loadAppInstallAnalytics(days){
-  const appNotice=$('appInstallAnalyticsNotice');
-  try{
-    const appStats=await api('/api/admin/app-installs?days='+encodeURIComponent(days));
-    $('appDownloadUsers').textContent=analyticsNumber(appStats.downloadAttempts ?? appStats.downloadUsers);
-    $('appInstallAccepted').textContent=analyticsNumber(appStats.installAccepted);
-    $('appConfirmedInstalls').textContent=analyticsNumber(appStats.installedDevices);
-    $('appRegisteredDevices').textContent=analyticsNumber(appStats.registeredDevices ?? appStats.installedDevices);
-    $('appActiveDevices24h').textContent=analyticsNumber(appStats.activeDevices24h);
-    $('appDownloadsToday').textContent=analyticsNumber(appStats.todayDownloads);
-    $('appInstallsToday').textContent=analyticsNumber(appStats.todayInstalls);
-    $('appInstallConversion').textContent=analyticsNumber(appStats.confirmationRate ?? appStats.conversionRate)+'%';
-    if(appNotice)appNotice.textContent=(appStats.note||'')+' The period selector changes daily trends; headline totals are lifetime unless labelled today or last 24 hours.';
-    const daily=Array.isArray(appStats.daily)?appStats.daily:[];
-    analyticsExportCache.app=daily;
-    $('appInstallDailyRows').innerHTML=daily.length?daily.slice().reverse().map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${analyticsNumber(x.downloadUsers)}</td><td>${analyticsNumber(x.installedDevices)}</td></tr>`).join(''):'<tr><td colspan="3">No app installation activity in this period.</td></tr>';
-  }catch(e){
-    if(appNotice)appNotice.textContent=e.message||'App installation statistics could not be loaded.';
-    $('appInstallDailyRows').innerHTML='<tr><td colspan="3">App installation activity could not be loaded. You can still view website traffic.</td></tr>';
-  }
-}
-async function loadWebsiteTrafficAnalytics(days){
-  const notice=$('visitorAnalyticsNotice');
-  try{
-    const d=await api('/api/admin/visitors?days='+encodeURIComponent(days));
-    $('visitorTotalViews').textContent=analyticsNumber(d.totals?.pageViews);
-    $('visitorUniqueTotal').textContent=analyticsNumber(d.totals?.uniqueVisitors);
-    $('visitorToday').textContent=analyticsNumber(d.today?.uniqueVisitors);
-    $('visitorOnlineNow').textContent=analyticsNumber(d.onlineNow);
-    const daily=Array.isArray(d.daily)?d.daily:[];
-    const pages=Array.isArray(d.topPages)?d.topPages:[];
-    analyticsExportCache.visitors={daily,topPages:pages};
-    $('visitorDailyRows').innerHTML=daily.length?daily.slice().reverse().map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${analyticsNumber(x.uniqueVisitors)}</td><td>${analyticsNumber(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="3">No visitor activity recorded in this period.</td></tr>';
-    $('visitorTopPagesRows').innerHTML=pages.length?pages.map(x=>`<tr><td>${escapeHTML(x.path)}</td><td>${analyticsNumber(x.pageViews)}</td></tr>`).join(''):'<tr><td colspan="2">No page views recorded in this period.</td></tr>';
-    if(notice)notice.textContent=d.note||'Visitor analytics loaded. Unique visitors use a random first-party browser identifier; no raw IP addresses are stored.';
-  }catch(e){
-    if(notice)notice.textContent=e.message||'Website traffic analytics unavailable.';
-    $('visitorDailyRows').innerHTML='<tr><td colspan="3">Website analytics could not be loaded. App installation analytics may still be available.</td></tr>';
-  }
-}
-async function loadVisitorAnalytics(){
-  const days=[7,30,90].includes(Number($('analyticsPeriod')?.value))?Number($('analyticsPeriod').value):30;
-  analyticsPeriodDays=days;
-  const badge=$('visitorPeriodBadge');if(badge)badge.textContent='Last '+days+' days';
-  const caption=$('visitorPeriodCaption');if(caption)caption.textContent='Unique visitors and page views over the last '+days+' days.';
-  // Keep the two analytics panels independent: a failed endpoint must not hide the other report.
-  await Promise.allSettled([loadWebsiteTrafficAnalytics(days),loadAppInstallAnalytics(days)]);
-}
-function exportAnalyticsCsv(){
-  const rows=[['Section','Date','Metric','Value']];
-  const v=analyticsExportCache.visitors;
-  if(v?.daily)for(const x of v.daily) { rows.push(['Website traffic',x.date,'Unique visitors',x.uniqueVisitors],['Website traffic',x.date,'Page views',x.pageViews]); }
-  if(v?.topPages)for(const x of v.topPages)rows.push(['Top pages','',x.path,x.pageViews]);
-  if(Array.isArray(analyticsExportCache.app))for(const x of analyticsExportCache.app)rows.push(['App installs',x.date,'Download attempts',x.downloadUsers],['App installs',x.date,'Confirmed installs',x.installedDevices]);
-  if(rows.length===1){const n=$('visitorAnalyticsNotice');if(n)n.textContent='Load analytics before exporting a report.';return;}
-  const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='banker-tips-analytics-'+analyticsPeriodDays+'-days.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
-document.getElementById('analyticsPeriod')?.addEventListener('change',loadVisitorAnalytics);
-document.getElementById('analyticsExportCsv')?.addEventListener('click',exportAnalyticsCsv);
-document.getElementById('visitorAnalyticsReload')?.addEventListener('click',loadVisitorAnalytics);
-document.getElementById('adminOpenVisitorAnalytics')?.addEventListener('click',()=>{const section=document.getElementById('adminWebsiteAnalyticsSection');if(section){section.scrollIntoView({behavior:'smooth',block:'start'});loadVisitorAnalytics();}});
 async function loadAdminOverview(){try{const d=await api('/api/admin/overview');const countries=d.countries||{};for(const code of supportedPricingCountries){const x=countries[code]||{};const cfg=countryPackagePrices[code]||countryPackagePrices.OTHER;$('overview'+code+'Users').textContent=Number(x.users||0).toLocaleString(cfg.locale);$('overview'+code+'Vip').textContent=Number(x.activeVip||0).toLocaleString(cfg.locale);$('overview'+code+'Paid').textContent=formatCountryAmount(code,Number(x.verifiedAmount||0));$('overview'+code+'Count').textContent=Number(x.verifiedPayments||0).toLocaleString(cfg.locale)+' completed payment(s)';}$('overviewNotice').textContent='Collections are displayed in each country’s local currency. Older payments recorded in USD remain visible with their original currency in the payment ledger.';}catch(e){$('overviewNotice').textContent=e.message||'Overview unavailable.';}}
 async function loadAdminPayments(){const body=$('adminPaymentsRows');if(!body)return;body.innerHTML='<tr><td colspan="5">Loading payment records…</td></tr>';try{const d=await api('/api/admin/payments');const ps=d.payments||[];body.innerHTML=ps.length?ps.map(p=>`<tr><td>${escapeHTML(p.email)}<span class="subtext">${escapeHTML(p.country||'KE')} · ${escapeHTML(p.phone||'')}</span></td><td>${escapeHTML(packageLabel(p.package))}</td><td>${escapeHTML(p.currency||'KES')} ${Number(p.amount).toLocaleString()}</td><td>${escapeHTML(p.status)}</td><td>${escapeHTML(p.transactionCode||p.reference)}<span class="subtext">${escapeHTML(p.provider||'kenya_mpesa')} · ${escapeHTML(p.createdAt?new Date(p.createdAt).toLocaleString():'')}</span></td></tr>`).join(''):'<tr><td colspan="5">No payment records found.</td></tr>';$('paymentsNotice').textContent=`${ps.length} recent payment record(s).`;}catch(e){body.innerHTML=`<tr><td colspan="5">${escapeHTML(e.message)}</td></tr>`;}}
 
@@ -3890,7 +3789,7 @@ loadVipPricing();
 let adminTipsCache=[];
 let installPrompt=window.__btDeferredInstallPrompt||null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;window.__btDeferredInstallPrompt=e;const b=$('installAppButton');if(b)b.style.display='inline-grid';});
-/* The shared install handler is attached by the PWA analytics controller below. */
+/* Shared Web App installation handler. No download or visitor analytics are collected. */
 async function enableBankerPush(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){alert('Push notifications are not supported by this browser.');return;}const permission=await Notification.requestPermission();if(permission!=='granted'){alert('Please allow notifications in your browser settings.');return;}const keyResponse=await fetch('/api/push/public-key',{credentials:'include'});const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.message||'Push notifications are not configured on the server yet.');const registration=await navigator.serviceWorker.ready;const applicationServerKey=Uint8Array.from(atob(keyData.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let subscription=await registration.pushManager.getSubscription();if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});const saved=await fetch('/api/push/subscribe',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(subscription)});const savedData=await saved.json();if(!saved.ok)throw new Error(savedData.message||'Could not save notification settings.');$('notifyButton').classList.add('push-enabled');$('notifyButton').innerHTML='<i class="fa-solid fa-bell"></i>';alert('Banker Tips push notifications are enabled on this device.');}catch(e){console.warn('Push setup:',e);alert(e.message||'Could not enable notifications.');}}
 $('notifyButton').addEventListener('click',enableBankerPush);
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(e=>console.warn('PWA service worker registration failed',e)));}
@@ -3912,7 +3811,6 @@ checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder(
  function closeRouteModals(){document.querySelectorAll('.modal.open').forEach(m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true')})}
  function sectionFilter(section){const panel=document.getElementById('paymentPanel');if(!panel)return;const hero=panel.querySelector('.payment-hero');const steps=panel.querySelector('.payment-steps');const profile=panel.querySelector('.profile-card');const membership=panel.querySelector('.membership-card');const payments=panel.querySelector('.payment-history-card');const method=panel.querySelector('.payment-method-card');const upgrade=panel.querySelector('.upgrade-card');[hero,steps,profile,membership,upgrade,payments,method].forEach(el=>{if(el)el.classList.remove('route-subsection-hidden')});if(section==='membership'){[hero,steps,profile,payments,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='payments'){[hero,steps,profile,membership,upgrade,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='checkout'){[hero,steps,profile,membership,upgrade,payments].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}else if(section==='account'){[steps,payments,method].forEach(el=>el&&el.classList.add('route-subsection-hidden'))}}
  function ensureContact(){let el=document.getElementById('routeContactPage');if(!el){el=document.createElement('section');el.id='routeContactPage';el.className='panel';el.innerHTML='<div class="card pad" style="max-width:760px;margin:0 auto"><span class="eyebrow">BANKER TIPS SUPPORT</span><h1>Contact us</h1><p>For account, subscription or payment assistance, contact the support channel published by Banker Tips. Never share your M-Pesa PIN or password.</p><p>If you have paid, keep your transaction receipt and account email ready when contacting support.</p><p><a class="btn" href="/my-account" data-route="/my-account">Open My Account</a></p></div>';document.querySelector('main')?.appendChild(el)}return el}
- function trackPageView(path,heartbeat=false){try{fetch('/api/analytics/visit',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,heartbeat})}).catch(()=>{});}catch(_){}}
  function routeTo(path,opts={}){path=norm(path);const url=new URL(path,location.origin);const route=routes[url.pathname];if(!route){location.assign('/404');return}if(navigating)return;navigating=true;const loading=document.getElementById('routeLoadingBar');if(loading)loading.hidden=false;
   closeRouteModals();document.querySelectorAll('.panel').forEach(p=>{p.classList.remove('active','route-enter')});const oldContact=document.getElementById('routeContactPage');if(oldContact)oldContact.classList.remove('active');
    if(route.auth){
@@ -3934,7 +3832,7 @@ checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder(
   else if(route.panel==='contact'){const c=ensureContact();c.classList.add('active','route-enter')}
   else {if(route.panel==='adminPanel'&&String(currentUser?.role||'').toLowerCase()!=='admin'){routeTo('/login',{replace:true});navigating=false;return}if(typeof setPanel==='function')setPanel(route.panel);const panel=document.getElementById(route.panel);if(panel){panel.classList.add('route-enter');setTimeout(()=>panel.classList.remove('route-enter'),240)}if(route.panel==='paymentPanel')sectionFilter(route.section||'account');else sectionFilter('all')}
   document.querySelectorAll('[data-route]').forEach(a=>{const active=norm(a.getAttribute('href'))===path;a.toggleAttribute('aria-current',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(a.id==='bottomTwoPlus')a.classList.toggle('active',active)});document.title=route.title;const nav=document.getElementById('topLinks');if(nav)nav.classList.remove('open');const menu=document.getElementById('menuToggle');if(menu)menu.setAttribute('aria-expanded','false');
-  if(!opts.noHistory){if(opts.replace)history.replaceState({route:path},'',url.pathname+url.search);else history.pushState({route:path},'',url.pathname+url.search)}trackPageView(url.pathname);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>{if(loading)loading.hidden=true;navigating=false},220);
+  if(!opts.noHistory){if(opts.replace)history.replaceState({route:path},'',url.pathname+url.search);else history.pushState({route:path},'',url.pathname+url.search)}window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>{if(loading)loading.hidden=true;navigating=false},220);
  }
  window.navigateBankerTips=routeTo;
  document.addEventListener('click',function(e){const link=e.target.closest('a[data-route]');if(link){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopImmediatePropagation();routeTo(link.getAttribute('href'));return}const reg=e.target.closest('#registerNavButton');if(reg){e.preventDefault();e.stopImmediatePropagation();routeTo('/register');return}const auth=e.target.closest('#authNavButton');if(auth&&(!auth.dataset.action||auth.dataset.action==='login')){e.preventDefault();e.stopImmediatePropagation();routeTo('/login');return}const brand=e.target.closest('#brandHome');if(brand){e.preventDefault();e.stopImmediatePropagation();routeTo('/');return}const pkg=e.target.closest('.choose-package');if(pkg){const key=pkg.dataset.package;if(['daily','weekly','monthly'].includes(key)){e.preventDefault();if(currentUser){routeTo('/checkout');return}e.stopImmediatePropagation();routeTo('/register?package='+encodeURIComponent(key));return}}const sw=e.target.closest('[data-switch-auth]');if(sw){e.preventDefault();e.stopImmediatePropagation();routeTo(sw.dataset.switchAuth==='login'?'/login':'/register');return}},true);
@@ -3943,7 +3841,7 @@ checkSession().then(()=>{renderUserProfile();loadFreeTips();checkExpiryReminder(
  [['regPassword','registerForm'],['loginPassword','loginForm']].forEach(([id,formId])=>{const input=document.getElementById(id);if(!input||input.dataset.visibilityAdded)return;input.dataset.visibilityAdded='1';const btn=document.createElement('button');btn.type='button';btn.className='btn secondary small';btn.textContent='Show password';btn.style.marginTop='8px';btn.setAttribute('aria-controls',id);btn.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'Hide password':'Show password';btn.setAttribute('aria-pressed',String(show))});input.insertAdjacentElement('afterend',btn)});
  // Successful auth flows now land on meaningful independent URLs.
  const originalRegister=window.handleRegister; // Existing handlers remain authoritative; URL state is reconciled on navigation.
- window.addEventListener('load',()=>{document.getElementById('registerModal')?.classList.add('route-auth-ready');document.getElementById('loginModal')?.classList.add('route-auth-ready');routeTo(location.pathname+location.search,{noHistory:true});setInterval(()=>trackPageView(location.pathname,true),120000);});
+ window.addEventListener('load',()=>{document.getElementById('registerModal')?.classList.add('route-auth-ready');document.getElementById('loginModal')?.classList.add('route-auth-ready');routeTo(location.pathname+location.search,{noHistory:true});});
  // Package selection on the registration form stays in sync with canonical backend keys.
  document.querySelectorAll('[data-reg-package]').forEach(btn=>btn.addEventListener('click',()=>{registrationPackage=btn.dataset.regPackage;const field=document.getElementById('selectedPackage');if(field)field.value=registrationPackage;updateRegistrationFlow()}));
 })();
@@ -4031,8 +3929,6 @@ body[data-theme="dark"] {
 [data-theme="dark"] .subtext,
 [data-theme="dark"] footer,
 [data-theme="dark"] .section-head p,
-[data-theme="dark"] .visitor-counter-description,
-[data-theme="dark"] .visitor-counter-help,
 [data-theme="dark"] .field label {
   color:var(--muted)!important;
 }
@@ -4042,7 +3938,6 @@ body[data-theme="dark"] {
 [data-theme="dark"] .subscription-card h3,
 [data-theme="dark"] .payment-card-heading strong,
 [data-theme="dark"] .summary-tile strong,
-[data-theme="dark"] .visitor-counter-title {
   color:var(--ink)!important;
 }
 [data-theme="dark"] .btn.secondary,
@@ -5028,35 +4923,17 @@ header,.site-header,.topbar,.main-header{
  window.loadBankerMatchCentre=function(){return checkAdmin().then(loadMatches);};window.loadBankerMatchCentre();
 })();
 </script>
-<script id="bankertips-pwa-install-analytics">
+<script id="bankertips-pwa-install-controller">
 (function(){
   'use strict';
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var isAndroid=/android/i.test(navigator.userAgent);
-  var storageKey='bt-pwa-install-id-v1';
-  function getInstallId(){
-    try{
-      var id=localStorage.getItem(storageKey);
-      if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'bt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem(storageKey,id);}
-      return id;
-    }catch(e){return 'session-'+Math.random().toString(36).slice(2)+'-'+Date.now().toString(36);}
-  }
-  var installId=getInstallId();
-  function isStandalone(){
-    try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}catch(e){return false;}
-  }
-  var standalone=isStandalone();
-  function track(eventName,extra){
-    var payload=Object.assign({event:eventName,installId:installId,standalone:standalone,platform:isIOS?'ios':(isAndroid?'android':'other'),displayMode:standalone?'standalone':'browser',occurredAt:new Date().toISOString()},extra||{});
-    try{return fetch('/api/analytics/app-install',{method:'POST',credentials:'include',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(err){console.debug('App analytics delivery failed',err);});}catch(e){return Promise.resolve();}
-  }
   function manualInstructions(){
     if(isIOS)return 'To install Banker Tips: open this page in Safari, tap Share, choose Add to Home Screen, then tap Add.';
     if(isAndroid)return 'To install Banker Tips: open this page in Chrome, tap the menu ⋮, then choose Install app or Add to Home screen.';
     return 'Open this page in a supported browser and use its menu to choose Install app or Add to Home Screen.';
   }
   window.__btInstallBankerTips=async function(source){
-    track('download_click',{source:source||'header'});
     var button=document.getElementById('installAppButton');
     if(button)button.disabled=true;
     try{
@@ -5064,9 +4941,7 @@ header,.site-header,.topbar,.main-header{
       if(promptEvent){
         window.__btDeferredInstallPrompt=null;
         await promptEvent.prompt();
-        var result=await promptEvent.userChoice;
-        if(result&&result.outcome==='accepted')track('install_accepted',{source:source||'header'});
-        else track('install_dismissed',{source:source||'header'});
+        await promptEvent.userChoice;
       }else{
         window.alert(manualInstructions());
       }
@@ -5075,13 +4950,7 @@ header,.site-header,.topbar,.main-header{
   };
   var headerButton=document.getElementById('installAppButton');
   if(headerButton)headerButton.addEventListener('click',function(){window.__btInstallBankerTips('header');});
-  window.addEventListener('appinstalled',function(){track('installed');if(headerButton){headerButton.title='Banker Tips installed';headerButton.setAttribute('aria-label','Banker Tips installed');}});
-  if(standalone)track('app_launch',{launchSource:'standalone'});
-  var heartbeatTimer=null;
-  function heartbeat(){standalone=isStandalone();if(!standalone||document.visibilityState!=='visible')return;track('app_heartbeat');}
-  function startHeartbeat(){if(heartbeatTimer)clearInterval(heartbeatTimer);heartbeat();heartbeatTimer=setInterval(heartbeat,5*60*1000);}
-  if(standalone){startHeartbeat();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')startHeartbeat();});window.addEventListener('pageshow',function(){standalone=isStandalone();if(standalone)startHeartbeat();});}
-  window.__btPwaTracking={getInstallId:function(){return installId;},isStandalone:isStandalone};
+  window.addEventListener('appinstalled',function(){if(headerButton){headerButton.title='Banker Tips installed';headerButton.setAttribute('aria-label','Banker Tips installed');}});
 })();
 </script>
 
