@@ -2155,6 +2155,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#1594d0!import
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 </style>
+
+<style id="bankertips-account-card-spacing-fix">
+/* Keep a clear, consistent gap between the My Account hero and admin shortcut. */
+#paymentPanel .payment-hero + .account-admin-shortcut {
+  margin-top: 16px !important;
+}
+@media (max-width: 700px) {
+  #paymentPanel .payment-hero + .account-admin-shortcut {
+    margin-top: 14px !important;
+  }
+}
+</style>
+
 </head>
 <body data-theme="light">
 <div id="btSoccerLoader" role="status" aria-live="polite" aria-label="Loading Banker Tips">
